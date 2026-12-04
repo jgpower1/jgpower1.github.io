@@ -10,9 +10,11 @@
 1. 게임을 새 폴더에 올려요. 예: `sauce1/index.html`
 2. 게임 HTML의 `</body>` 바로 앞에 한 줄을 넣어요.
    ```html
-   <script src="../hub/link.js" defer></script>
+   <script src="../hub/link.js?v=20261204" defer></script>
    ```
    - 게임 목록에서 들어오면 첫 화면 오른쪽 위에 '🏠 게임 목록' 버튼이 생겨요.
+   - 게임을 끝내면 끝 화면에 명예의 전당(TOP 10)이 나와요(hub/rank.js). 끝 화면에 `#end .e-stats` · `#sheet .m-btns`가 없으면 자리에 `data-hub-rank`를 달아 주세요.
+   - `hub/link.js` · `hub/rank.js`를 고치면 모든 게임의 `?v=` 숫자를 올려 주세요(예전 저장본 대신 새 파일을 받게).
    - 게임마다 있는 설치 버튼 · 설치 안내는 숨겨져요(설치는 허브 앱 하나로).
    - 첫 화면은 `#title.show`(3D 게임), `#scr-title`(버거)로 찾아요. 다른 모양이면 첫 화면 요소에 `data-hub-title`을 달아 주세요.
 3. `hub/games.json`의 `games`에 한 줄을 더하고, 그림(900×415, JPG)을 `hub/img/`에 넣어요.
