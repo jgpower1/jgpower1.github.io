@@ -2,8 +2,16 @@
    게임 HTML의 </body> 바로 앞에 한 줄만 넣으면 돼요:  <script src="../hub/link.js" defer></script>
    • 게임 목록에서 들어온 게임: 첫 화면 오른쪽 위에 '🏠 게임 목록' 버튼이 생겨요.
    • 게임 목록 앱 하나로 설치하므로, 게임마다 있는 설치 버튼 · 설치 안내는 숨겨요.
+   • 명예의 전당(hub/rank.js)도 여기서 불러와요: 게임을 끝내면 끝 화면에 TOP 10과 내 순위.
    첫 화면 찾기: #title.show (3D 게임) · #scr-title (버거) · [data-hub-title] (새 게임은 첫 화면에 이 표시를 달아 주세요). */
 (function () {
+  try {                                                         // 명예의 전당(게임 끝 화면 TOP 10) — 게임 목록에서 오지 않아도 늘 불러와요
+    if (!document.getElementById('bhcRankJs')) {
+      var me = document.currentScript, rs = document.createElement('script');
+      rs.id = 'bhcRankJs'; rs.src = new URL('rank.js', me && me.src ? me.src : new URL('../hub/link.js', location.href).href).href; rs.defer = true;
+      (document.head || document.documentElement).appendChild(rs);
+    }
+  } catch (e) { }
   var fromHub = /[?&]from=hub(&|#|$)/.test(location.search);
   try { if (fromHub) sessionStorage.setItem('bhc_hub', '1'); else fromHub = sessionStorage.getItem('bhc_hub') === '1'; } catch (e) { }
   if (!fromHub) return;
