@@ -1054,10 +1054,10 @@ body{margin:0;background:#fff;color:#2b2a26;font-family:"Pretendard","Noto Sans 
     +'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
   function b64(u){var s='';for(var i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
 
-  /* ───── 매출 기록을 구글 시트로 (교육게임과 같은 기록 서버) ─────
+  /* ───── 매출 기록을 구글 시트로 (매출기록 시트 전용 기록 스크립트 · 교육게임과는 따로) ─────
      [시트에 기록하기] → 보낼 기록을 이 휴대폰의 대기열에 먼저 넣고 바로 보낸다.
      신호가 없거나 서버가 아직 준비 전이면 대기열에 남겨 두었다가 인터넷이 되면 저절로 다시 보낸다(같은 기록은 서버가 한 번만 적는다). */
-  var SHEET={endpoint:'https://script.google.com/macros/s/AKfycbwDNpqLTVXDC6z49m7cO9KeVCFlawxGNNv_KBMA1kJD2Mhlqfpu4qOXdn1s3lN2PU4BUA/exec',token:'bhc-edu-72c94b0f'};
+  var SHEET={endpoint:'',token:'sv-sales-5d81a3c2'};   // endpoint가 비어 있으면 아직 연결 전: 보내지 않고 휴대폰에 보관
   var KQ='sv-checklist-outbox', KSV='sv-checklist-sv', KLAST='sv-checklist-last-';
   var PERMANENT={'bad token':'앱 설정이 맞지 않아요. 교육팀에 알려 주세요.','no sv':'작성 SV 이름을 2자 이상 적어 주세요.','no store':'매장명을 2자 이상 적어 주세요.',
     'empty':'매출이나 특이사항을 하나 이상 적어 주세요.','bad number':'매출은 숫자로만 적어 주세요.','too large':'특이사항이 너무 길어요. 조금 줄여 주세요.'};
@@ -1071,22 +1071,24 @@ body{margin:0;background:#fff;color:#2b2a26;font-family:"Pretendard","Noto Sans 
   function outNotify(rec,res){outWatch.forEach(function(f){try{f(rec,res)}catch(e){}});renderQueueNote()}
   function postRec(rec,mode){
     return fetch(SHEET.endpoint,{method:'POST',mode:mode,redirect:'follow',credentials:'omit',cache:'no-store',
-      headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(rec)});
+      headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(rec,function(k,v){return k==='_key'?undefined:v})});   // _key는 휴대폰에만
   }
   // 결과: done(기록됨) · sent(보냈지만 답을 못 읽음) · reject(고쳐야 함) · wait(나중에 다시: 신호 없음 · 서버 준비 전)
   function sendRec(rec){
+    if(!SHEET.endpoint)return Promise.resolve({s:'wait',why:'server'});
+    rec.k=SHEET.token;   // 예전에 보관한 기록도 지금 토큰으로
     return postRec(rec,'cors').then(function(r){return r.text()}).then(function(t){
       var j;try{j=JSON.parse(t)}catch(e){return {s:'wait',why:'net'}}
       if(j&&j.ok)return {s:'done',dup:!!j.dup};
       if(j&&PERMANENT[j.error])return {s:'reject',err:j.error};
-      return {s:'wait',why:j&&j.error==='unknown game'?'server':'net'};   // unknown game = 기록 서버가 아직 매출을 받기 전 버전
+      return {s:'wait',why:'server'};   // 서버가 답은 했지만 아직 기록할 수 없는 상태(권한 · 설정 등) → 나중에 다시
     },function(){
       if(navigator.onLine===false)return {s:'wait',why:'net'};
       // 응답을 읽을 수 없는 경우에도 요청은 갔을 수 있다 → 답 없이 한 번 더 보낸다(서버가 접수ID로 중복을 막는다)
       return postRec(rec,'no-cors').then(function(){return {s:'sent'}},function(){return {s:'wait',why:'net'}});
     });
   }
-  var flushing=false, retryTimer=0, retryMs=20000, lastWhy='net';
+  var flushing=false, retryTimer=0, retryMs=20000, lastWhy=SHEET.endpoint?'net':'server';
   function flush(){
     if(flushing||!window.fetch)return;
     clearTimeout(retryTimer);
@@ -1407,7 +1409,7 @@ body{margin:0;background:#fff;color:#2b2a26;font-family:"Pretendard","Noto Sans 
         sal.st.appendChild(b);return;
       }
       again=false;
-      var rec={k:SHEET.token,type:'sales',sid:newSid(),ts:Date.now(),sv:sv,store:st,date:date.value,m1:m1,m3:m3,note:note,form:FORM};
+      var rec={k:SHEET.token,type:'sales',sid:newSid(),ts:Date.now(),sv:sv,store:st,date:date.value,m1:m1,m3:m3,note:note,form:FORM,_key:salesKey()};
       waiting[rec.sid]={key:salesKey(),store:st};
       sal.btn.disabled=true;setTimeout(function(){sal.btn.disabled=false},2500);
       sstat('시트에 보내는 중…','wait');
@@ -1418,7 +1420,7 @@ body{margin:0;background:#fff;color:#2b2a26;font-family:"Pretendard","Noto Sans 
       var sid=rec.sid, w=waiting[sid];
       if(!w){   // 지난번에 대기열에 남겨 둔 기록, 또는 다른 안(A·B)의 기록
         if(rec.form!==FORM)return;
-        if(res.s==='done'||res.s==='sent')lsSet(KLAST+FORM,JSON.stringify({t:Date.now(),store:rec.store,key:'',ok:res.s==='done'}));
+        if(res.s==='done'||res.s==='sent')lsSet(KLAST+FORM,JSON.stringify({t:Date.now(),store:rec.store,key:rec._key||'',ok:res.s==='done'}));
         if(res.s==='reject'){sstat('지난번 '+rec.store+' 기록은 시트에 남기지 못했어요. '+(PERMANENT[res.err]||''),'err');return}
         showLast();return;
       }
