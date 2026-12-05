@@ -476,8 +476,32 @@ body{margin:0;background:#fff;color:#2b2a26;font-family:"Pretendard","Noto Sans 
 @media screen and (max-width:360px){
   .ab-title small{display:none}
 }
+
+/* ───── 매출 기록(시트로 보내기): 방문 기록과 같은 노란 칸 모양 ───── */
+.view .sales{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+.view .sales .s-h{grid-column:1/-1;margin:0;font-size:17px;font-weight:800;letter-spacing:-.03em;line-height:1.3;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.view .sales .s-h small{font-size:12.5px;font-weight:700;color:#6b685f;letter-spacing:0}
+.view .sales .won{font-size:13px;font-weight:700;color:#6b685f;min-height:1.3em;line-height:1.3}
+.view .sales .s-send{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;margin-top:2px}
+.view .s-btn{appearance:none;-webkit-appearance:none;font:inherit;letter-spacing:-.01em;font-size:16.5px;font-weight:800;color:#fff;background:#2b2a26;border:0;border-radius:6px;padding:14px 16px;cursor:pointer;width:100%}
+.view .s-btn:active{filter:brightness(1.3)}
+.view .s-btn:disabled{opacity:.55;cursor:default}
+.view .s-btn:focus-visible{outline:3px solid #2b2a26;outline-offset:2px}
+.view .s-status{margin:0;font-size:14px;line-height:1.5;color:#6b685f;min-height:1.5em}
+.view .s-status[data-state=ok]{color:#1d6b34;font-weight:700}
+.view .s-status[data-state=wait]{color:#7a5200;font-weight:700}
+.view .s-status[data-state=err]{color:#b3261e;font-weight:700}
+.view .s-status .link{appearance:none;-webkit-appearance:none;background:none;border:0;padding:0 2px;font:inherit;font-weight:800;color:#2b2a26;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+@media screen and (min-width:721px){
+  .view .sales .s-send{flex-direction:row;align-items:center;gap:8px 14px}
+  .view .s-btn{width:auto;padding:12px 24px}
+}
+/* 첫 화면: 시트로 아직 못 보낸 기록 */
+.hq{margin:0;background:#fde7c2;border-radius:4px;padding:11px 14px;font-size:14px;line-height:1.5;font-weight:700;color:#5c3d00}
+
 @media print{
   .appbar,#home{display:none!important}
+  .view .sales{display:none!important}
 }
 </style>
 </head>
@@ -506,7 +530,8 @@ body{margin:0;background:#fff;color:#2b2a26;font-family:"Pretendard","Noto Sans 
       <span class="prog"><span class="pbar"><i></i></span><span class="meta"><span class="m-l"></span><span class="m-r"></span></span></span>
     </button>
   </div>
-  <p class="hnote" id="home-note">체크와 적은 내용은 <b>이 휴대폰에 자동으로 남습니다.</b> A안과 B안은 따로 남고, 매장별로 보관하려면 체크리스트 안의 <b>[엑셀로 저장]</b>을 누르세요.</p>
+  <p class="hq" id="home-q" hidden></p>
+  <p class="hnote" id="home-note">체크와 적은 내용은 <b>이 휴대폰에 자동으로 남습니다.</b> A안과 B안은 따로 남아요. 매장 매출과 특이사항은 체크리스트 안의 <b>[시트에 기록하기]</b>를 누르면 구글 시트에 쌓여요.</p>
   <footer class="hfoot">강의: 권민준 가맹거래사, 신윤석 변호사 · 사후 자료 2026.11.3~5 · 실제 법률 판단은 법무팀과 함께</footer>
 </main>
 
@@ -520,6 +545,14 @@ body{margin:0;background:#fff;color:#2b2a26;font-family:"Pretendard","Noto Sans 
       <div class="vf"><label for="a-v-store">매장명</label><input id="a-v-store" data-field type="text" autocomplete="off" placeholder="예: ○○점"><span class="pv" data-for="a-v-store"></span></div>
       <div class="vf"><label for="a-v-date">날짜</label><input id="a-v-date" data-field type="date"><span class="pv" data-for="a-v-date"></span></div>
       <div class="vf full"><label for="a-v-issue">이슈사항</label><textarea id="a-v-issue" data-field rows="3" placeholder="날짜, 숫자, 직접 본 행동으로 적습니다"></textarea><span class="pv" data-for="a-v-issue"></span></div>
+    </div>
+    <div class="visit sales" role="group" aria-labelledby="a-s-h">
+      <h3 class="s-h" id="a-s-h">매출 기록 <small>시트에 남겨요</small></h3>
+      <div class="vf"><label for="a-s-m1">오픈 1개월 후 매출</label><input id="a-s-m1" data-field data-sales data-money type="text" inputmode="numeric" autocomplete="off" placeholder="원 단위로"><span class="won" data-won-for="a-s-m1"></span></div>
+      <div class="vf"><label for="a-s-m3">오픈 후 3개월 매출</label><input id="a-s-m3" data-field data-sales data-money type="text" inputmode="numeric" autocomplete="off" placeholder="원 단위로"><span class="won" data-won-for="a-s-m3"></span></div>
+      <div class="vf full"><label for="a-s-note">특이사항</label><textarea id="a-s-note" data-field data-sales rows="3" placeholder="매출에 영향을 준 일, 점주와 나눈 이야기"></textarea></div>
+      <div class="vf full"><label for="a-s-sv">작성 SV</label><input id="a-s-sv" data-sv type="text" autocomplete="name" placeholder="이름 (한 번 적으면 기억해요)"></div>
+      <div class="s-send"><button class="s-btn" type="button" id="a-s-send">시트에 기록하기</button><p class="s-status" id="a-s-status" role="status" aria-live="polite"></p></div>
     </div>
     <div class="tools"><button class="btn pri" type="button" id="a-save">엑셀로 저장</button><button class="btn" type="button" id="a-share" hidden>공유</button><button class="btn" type="button" id="a-print">인쇄 (A4 2장)</button><button class="btn" type="reset" id="a-reset">모두 지우기</button><span class="status" id="a-status" role="status" aria-live="polite"></span></div>
     <div class="core"><h2>점검하는 사람에서, 매장의 성과를 돕는 파트너로</h2><p>성과는 방문 횟수가 아니라 점주의 행동과 매장의 숫자로 말합니다. 열 가지를 말해 하나라도 실행하게 만드는 사람이 SV입니다.</p></div>
@@ -695,6 +728,14 @@ body{margin:0;background:#fff;color:#2b2a26;font-family:"Pretendard","Noto Sans 
       <div class="vf"><label for="b-v-store">매장명</label><input id="b-v-store" data-field type="text" autocomplete="off" placeholder="예: ○○점"><span class="pv" data-for="b-v-store"></span></div>
       <div class="vf"><label for="b-v-date">날짜</label><input id="b-v-date" data-field type="date"><span class="pv" data-for="b-v-date"></span></div>
       <div class="vf full"><label for="b-v-issue">이슈사항</label><textarea id="b-v-issue" data-field rows="3" placeholder="날짜, 숫자, 직접 본 행동으로 적습니다"></textarea><span class="pv" data-for="b-v-issue"></span></div>
+    </div>
+    <div class="visit sales" role="group" aria-labelledby="b-s-h">
+      <h3 class="s-h" id="b-s-h">매출 기록 <small>시트에 남겨요</small></h3>
+      <div class="vf"><label for="b-s-m1">오픈 1개월 후 매출</label><input id="b-s-m1" data-field data-sales data-money type="text" inputmode="numeric" autocomplete="off" placeholder="원 단위로"><span class="won" data-won-for="b-s-m1"></span></div>
+      <div class="vf"><label for="b-s-m3">오픈 후 3개월 매출</label><input id="b-s-m3" data-field data-sales data-money type="text" inputmode="numeric" autocomplete="off" placeholder="원 단위로"><span class="won" data-won-for="b-s-m3"></span></div>
+      <div class="vf full"><label for="b-s-note">특이사항</label><textarea id="b-s-note" data-field data-sales rows="3" placeholder="매출에 영향을 준 일, 점주와 나눈 이야기"></textarea></div>
+      <div class="vf full"><label for="b-s-sv">작성 SV</label><input id="b-s-sv" data-sv type="text" autocomplete="name" placeholder="이름 (한 번 적으면 기억해요)"></div>
+      <div class="s-send"><button class="s-btn" type="button" id="b-s-send">시트에 기록하기</button><p class="s-status" id="b-s-status" role="status" aria-live="polite"></p></div>
     </div>
     <div class="tools"><button class="btn pri" type="button" id="b-save">엑셀로 저장</button><button class="btn" type="button" id="b-share" hidden>공유</button><button class="btn" type="button" id="b-print">인쇄 (A4 2장)</button><button class="btn" type="reset" id="b-reset">모두 지우기</button><span class="status" id="b-status" role="status" aria-live="polite"></span></div>
     <div class="core"><h2>오늘 딱 하나, 점주 행동 바꾸고 나오기</h2><p>성과 = 점주 행동 + 매장 숫자</p></div>
@@ -961,7 +1002,7 @@ body{margin:0;background:#fff;color:#2b2a26;font-family:"Pretendard","Noto Sans 
     });
     return n>1?Math.round(n*16.5+4):null;
   }
-  // 칸 모양(styles.xml의 순서): 1 제목, 2 항목 이름, 3 적은 값(노랑), 4 날짜 값, 5 표 머리, 6 표 내용, 7 체크, 8 흐린 글씨, 9 소제목
+  // 칸 모양(styles.xml의 순서): 1 제목, 2 항목 이름, 3 적은 값(노랑), 4 날짜 값, 5 표 머리, 6 표 내용, 7 체크, 8 흐린 글씨, 9 소제목, 10 금액(노랑, 쉼표)
   function sheet(o){
     var x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
       +'<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"'+(o.selected?' tabSelected="1"':'')+'>'
@@ -998,7 +1039,7 @@ body{margin:0;background:#fff;color:#2b2a26;font-family:"Pretendard","Noto Sans 
     +'<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>'
     +'<border><left style="thin"><color rgb="FFD9D5CA"/></left><right style="thin"><color rgb="FFD9D5CA"/></right>'
     +'<top style="thin"><color rgb="FFD9D5CA"/></top><bottom style="thin"><color rgb="FFD9D5CA"/></bottom><diagonal/></border></borders>'
-    +'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="10">'
+    +'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="11">'
     +'<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
     +'<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
     +'<xf numFmtId="0" fontId="1" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>'
@@ -1009,8 +1050,82 @@ body{margin:0;background:#fff;color:#2b2a26;font-family:"Pretendard","Noto Sans 
     +'<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf>'
     +'<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
     +'<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
+    +'<xf numFmtId="3" fontId="0" fillId="2" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="top"/></xf>'
     +'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
   function b64(u){var s='';for(var i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
+
+  /* ───── 매출 기록을 구글 시트로 (교육게임과 같은 기록 서버) ─────
+     [시트에 기록하기] → 보낼 기록을 이 휴대폰의 대기열에 먼저 넣고 바로 보낸다.
+     신호가 없거나 서버가 아직 준비 전이면 대기열에 남겨 두었다가 인터넷이 되면 저절로 다시 보낸다(같은 기록은 서버가 한 번만 적는다). */
+  var SHEET={endpoint:'https://script.google.com/macros/s/AKfycbwDNpqLTVXDC6z49m7cO9KeVCFlawxGNNv_KBMA1kJD2Mhlqfpu4qOXdn1s3lN2PU4BUA/exec',token:'bhc-edu-72c94b0f'};
+  var KQ='sv-checklist-outbox', KSV='sv-checklist-sv', KLAST='sv-checklist-last-';
+  var PERMANENT={'bad token':'앱 설정이 맞지 않아요. 교육팀에 알려 주세요.','no sv':'작성 SV 이름을 2자 이상 적어 주세요.','no store':'매장명을 2자 이상 적어 주세요.',
+    'empty':'매출이나 특이사항을 하나 이상 적어 주세요.','bad number':'매출은 숫자로만 적어 주세요.','too large':'특이사항이 너무 길어요. 조금 줄여 주세요.'};
+  var memQ=[], memStore={};
+  function lsGet(k){try{var v=localStorage.getItem(k);return v==null?(memStore[k]==null?null:memStore[k]):v}catch(e){return memStore[k]==null?null:memStore[k]}}
+  function lsSet(k,v){memStore[k]=v;try{localStorage.setItem(k,v)}catch(e){}}
+  function loadQ(){try{var q=JSON.parse(lsGet(KQ)||'[]');return Array.isArray(q)?q:[]}catch(e){return memQ}}
+  function saveQ(q){memQ=q.slice(-100);lsSet(KQ,JSON.stringify(memQ))}
+  function newSid(){return 'sv'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+  var outWatch=[];   // 결과를 기다리는 화면들: function(rec, result)
+  function outNotify(rec,res){outWatch.forEach(function(f){try{f(rec,res)}catch(e){}});renderQueueNote()}
+  function postRec(rec,mode){
+    return fetch(SHEET.endpoint,{method:'POST',mode:mode,redirect:'follow',credentials:'omit',cache:'no-store',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(rec)});
+  }
+  // 결과: done(기록됨) · sent(보냈지만 답을 못 읽음) · reject(고쳐야 함) · wait(나중에 다시: 신호 없음 · 서버 준비 전)
+  function sendRec(rec){
+    return postRec(rec,'cors').then(function(r){return r.text()}).then(function(t){
+      var j;try{j=JSON.parse(t)}catch(e){return {s:'wait',why:'net'}}
+      if(j&&j.ok)return {s:'done',dup:!!j.dup};
+      if(j&&PERMANENT[j.error])return {s:'reject',err:j.error};
+      return {s:'wait',why:j&&j.error==='unknown game'?'server':'net'};   // unknown game = 기록 서버가 아직 매출을 받기 전 버전
+    },function(){
+      if(navigator.onLine===false)return {s:'wait',why:'net'};
+      // 응답을 읽을 수 없는 경우에도 요청은 갔을 수 있다 → 답 없이 한 번 더 보낸다(서버가 접수ID로 중복을 막는다)
+      return postRec(rec,'no-cors').then(function(){return {s:'sent'}},function(){return {s:'wait',why:'net'}});
+    });
+  }
+  var flushing=false, retryTimer=0, retryMs=20000, lastWhy='net';
+  function flush(){
+    if(flushing||!window.fetch)return;
+    clearTimeout(retryTimer);
+    var q=loadQ();if(!q.length){renderQueueNote();return}
+    if(navigator.onLine===false){lastWhy='net';later();q.forEach(function(r){outNotify(r,{s:'wait',why:'net'})});return}
+    flushing=true;
+    var rec=q[0];
+    sendRec(rec).then(function(res){
+      flushing=false;
+      if(res.s==='wait'){lastWhy=res.why;later();outNotify(rec,res);return}
+      saveQ(loadQ().filter(function(x){return x.sid!==rec.sid}));
+      retryMs=20000;
+      outNotify(rec,res);
+      flush();
+    });
+  }
+  function later(){clearTimeout(retryTimer);retryTimer=setTimeout(flush,retryMs);retryMs=Math.min(retryMs*2,300000)}
+  function enqueue(rec){var q=loadQ();q.push(rec);saveQ(q);retryMs=20000;renderQueueNote();flush()}
+  function renderQueueNote(){
+    var el=document.getElementById('home-q');if(!el)return;
+    var n=loadQ().length;
+    el.hidden=!n;
+    if(n)el.textContent='시트로 아직 못 보낸 매출 기록이 '+n+'건 있어요. '+(lastWhy==='server'?'시트 연결이 준비되면':'인터넷이 연결되면')+' 저절로 보내요.';
+  }
+  window.addEventListener('online',function(){retryMs=20000;flush()});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden){retryMs=20000;flush()}});
+  // 돈: 숫자만 남기고 쉼표. 아래에 '3,520만 원'처럼 읽어 준다
+  function digits(v){return String(v||'').replace(/[^0-9]/g,'').replace(/^0+(?=\d)/,'').slice(0,12)}
+  function commas(d){return d.replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+  function wonText(d){
+    if(!d)return '';
+    var n=Number(d);if(!isFinite(n))return '';
+    if(n<10000)return '= '+commas(String(n))+'원';
+    var eok=Math.floor(n/1e8), man=Math.floor((n%1e8)/1e4), out=[];
+    if(eok)out.push(commas(String(eok))+'억');
+    if(man)out.push(commas(String(man))+'만');
+    return '= '+out.join(' ')+' 원';
+  }
+  function hhmm(t){var d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+pad(d.getHours())+':'+pad(d.getMinutes())}
   // 화면 글자 그대로 옮긴다: <br>은 띄어쓰기로, <small>은 앞에 한 칸 띄우거나(괄호) 뺀다
   function text(el,small){
     if(!el)return '';
@@ -1030,6 +1145,9 @@ body{margin:0;background:#fff;color:#2b2a26;font-family:"Pretendard","Noto Sans 
     var boxes=[].slice.call(root.querySelectorAll('.ck input'));
     var fields=[].slice.call(root.querySelectorAll('[data-field]'));
     var store=$('v-store'), date=$('v-date'), issue=$('v-issue'), status=$('status');
+    var FORM=P.charAt(0).toUpperCase(); // 'A' | 'B'
+    var sal={m1:$('s-m1'),m3:$('s-m3'),note:$('s-note'),sv:$('s-sv'),btn:$('s-send'),st:$('s-status')};
+    var areas=[].slice.call(root.querySelectorAll('.vf textarea'));
     var canStore=(function(){try{localStorage.setItem(KEY+':t','1');localStorage.removeItem(KEY+':t');return true}catch(e){return false}})();
     function shown(){return !root.hidden}
 
@@ -1048,7 +1166,7 @@ body{margin:0;background:#fff;color:#2b2a26;font-family:"Pretendard","Noto Sans 
     function read(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
     function write(){try{localStorage.setItem(KEY,JSON.stringify(state()))}catch(e){}if(onChange)onChange()}
 
-    function grow(){if(!shown())return;issue.style.height='auto';issue.style.height=issue.scrollHeight+'px'}
+    function grow(){if(!shown())return;areas.forEach(function(t){t.style.height='auto';t.style.height=t.scrollHeight+'px'})}
     function pv(x){return root.querySelector('.pv[data-for="'+x.id+'"]')}
 
     // 인쇄할 때 이슈사항이 정해진 줄 수(--pv-lines)를 넘으면 글자를 조금씩 줄여 A4 2장을 지킨다
@@ -1090,6 +1208,7 @@ body{margin:0;background:#fff;color:#2b2a26;font-family:"Pretendard","Noto Sans 
     // 인쇄용 글자, 탭 제목(PDF로 저장할 때 파일 이름이 된다), 입력칸 높이를 맞춘다
     function sync(){
       fields.forEach(function(x){var p=pv(x);if(p)p.textContent=x.type==='date'?nice(x.value):x.value});
+      [sal.m1,sal.m3].forEach(function(x){var w=root.querySelector('.won[data-won-for="'+x.id+'"]');if(w)w.textContent=wonText(digits(x.value))});
       if(shown())document.title=docTitle();
       grow();fit();fields.forEach(fitLine);
     }
@@ -1140,10 +1259,18 @@ body{margin:0;background:#fff;color:#2b2a26;font-family:"Pretendard","Noto Sans 
         {c:[{v:labelOf(date),s:2},dv?{v:dv,s:4}:{v:'',s:3}]},
         {c:[{v:labelOf(issue),s:2},{v:issue.value,s:3}],ht:rowHt(issue.value,70)},
         {c:[]},
+        // 매출 기록: 시트로 보내는 것과 같은 칸
+        {c:[{v:'매출 기록',s:9}]},
+        {c:[{v:'작성 SV',s:2},{v:sal.sv.value.trim(),s:3}]},
+        moneyRow('오픈 1개월 후 매출(원)',sal.m1),
+        moneyRow('오픈 후 3개월 매출(원)',sal.m3),
+        {c:[{v:'특이사항',s:2},{v:sal.note.value,s:3}],ht:rowHt(sal.note.value,70)},
+        {c:[]},
         {c:[{v:text(root.querySelector('.fill h3')),s:9}]}
       ];
+      function moneyRow(label,x){var d=digits(x.value);return {c:[{v:label,s:2},d?{v:Number(d),s:10}:{v:'',s:3}]}}
       fields.forEach(function(x){
-        if(x===store||x===date||x===issue)return;
+        if(x===store||x===date||x===issue||x.hasAttribute('data-sales'))return;
         rows1.push({c:[{v:labelOf(x),s:2},{v:x.value,s:3}],ht:rowHt(x.value,70)});
       });
       rows1.push({c:[]},
@@ -1242,6 +1369,73 @@ body{margin:0;background:#fff;color:#2b2a26;font-family:"Pretendard","Noto Sans 
     });
     $('save').addEventListener('click',save);
     $('share').addEventListener('click',share);
+
+    /* ───── 매출 기록 → 시트 ───── */
+    // 금액 칸: 적는 대로 쉼표를 넣는다(커서는 끝에)
+    [sal.m1,sal.m3].forEach(function(x){
+      x.addEventListener('input',function(){
+        var d=digits(x.value), f=d?commas(d):'';
+        if(x.value!==f){x.value=f;try{x.setSelectionRange(f.length,f.length)}catch(e){}}
+      });
+    });
+    // 작성 SV: A안·B안이 함께 쓰고, 모두 지우기에도 남는다
+    sal.sv.value=lsGet(KSV)||'';
+    sal.sv.addEventListener('input',function(){
+      lsSet(KSV,sal.sv.value.trim());
+      [].forEach.call(document.querySelectorAll('[data-sv]'),function(o){if(o!==sal.sv)o.value=sal.sv.value});
+    });
+    function sstat(msg,state){sal.st.textContent=msg;if(state)sal.st.setAttribute('data-state',state);else sal.st.removeAttribute('data-state')}
+    function lastSent(){try{return JSON.parse(lsGet(KLAST+FORM)||'null')}catch(e){return null}}
+    function salesKey(){return [sal.sv.value.trim(),store.value.trim(),date.value,digits(sal.m1.value),digits(sal.m3.value),sal.note.value.trim()].join('\u0001')}
+    function showLast(){
+      var l=lastSent(), pending=loadQ().filter(function(r){return r.form===FORM}).length;
+      if(pending)sstat('시트로 보낼 기록 '+pending+'건이 대기 중이에요. '+(lastWhy==='server'?'시트 연결이 준비되면':'인터넷이 연결되면')+' 저절로 보내요.','wait');
+      else if(l)sstat('마지막 기록: '+hhmm(l.t)+' · '+l.store+(l.ok?'':' (보냄)'),'');
+      else sstat('매출이나 특이사항을 적고 누르면 구글 시트에 한 줄로 남아요.','');
+    }
+    var waiting={}, again=false;
+    function sendSales(){
+      var sv=sal.sv.value.trim(), st=store.value.trim(), m1=digits(sal.m1.value), m3=digits(sal.m3.value), note=sal.note.value.trim();
+      if(sv.length<2){sstat('작성 SV 이름을 2자 이상 적어 주세요.','err');sal.sv.focus();return}
+      if(st.length<2){sstat('맨 위 매장명을 먼저 적어 주세요.','err');store.focus();try{store.scrollIntoView({block:'center'})}catch(e){}return}
+      if(!m1&&!m3&&!note){sstat('오픈 1개월 후 매출, 3개월 매출, 특이사항 중 하나 이상 적어 주세요.','err');sal.m1.focus();return}
+      var l=lastSent();
+      if(!again&&l&&l.key===salesKey()){
+        sstat('이 내용은 '+hhmm(l.t)+'에 이미 기록했어요. ','ok');
+        var b=document.createElement('button');b.type='button';b.className='link';b.textContent='한 번 더 남기기';
+        b.addEventListener('click',function(){again=true;sendSales()});
+        sal.st.appendChild(b);return;
+      }
+      again=false;
+      var rec={k:SHEET.token,type:'sales',sid:newSid(),ts:Date.now(),sv:sv,store:st,date:date.value,m1:m1,m3:m3,note:note,form:FORM};
+      waiting[rec.sid]={key:salesKey(),store:st};
+      sal.btn.disabled=true;setTimeout(function(){sal.btn.disabled=false},2500);
+      sstat('시트에 보내는 중…','wait');
+      enqueue(rec);
+    }
+    sal.btn.addEventListener('click',sendSales);
+    outWatch.push(function(rec,res){
+      var sid=rec.sid, w=waiting[sid];
+      if(!w){   // 지난번에 대기열에 남겨 둔 기록, 또는 다른 안(A·B)의 기록
+        if(rec.form!==FORM)return;
+        if(res.s==='done'||res.s==='sent')lsSet(KLAST+FORM,JSON.stringify({t:Date.now(),store:rec.store,key:'',ok:res.s==='done'}));
+        if(res.s==='reject'){sstat('지난번 '+rec.store+' 기록은 시트에 남기지 못했어요. '+(PERMANENT[res.err]||''),'err');return}
+        showLast();return;
+      }
+      sal.btn.disabled=false;
+      if(res.s==='done'||res.s==='sent'){
+        delete waiting[sid];
+        lsSet(KLAST+FORM,JSON.stringify({t:Date.now(),store:w.store,key:w.key,ok:res.s==='done'}));
+        sstat(res.s==='done'?'✓ 시트에 기록했어요 · '+w.store+' '+hhmm(Date.now()):'시트로 보냈어요 · '+w.store+' (시트에서 한 번 확인해 주세요)','ok');
+      }else if(res.s==='reject'){
+        delete waiting[sid];
+        sstat('기록하지 못했어요. '+(PERMANENT[res.err]||''),'err');
+      }else{
+        sstat(res.why==='server'?'시트 연결을 준비 중이에요. 이 기록은 휴대폰에 보관했다가 준비되면 저절로 보내요.'
+          :'인터넷이 연결되지 않았어요. 이 기록은 휴대폰에 보관했다가 연결되면 저절로 보내요.','wait');
+      }
+    });
+    showLast();
     $('print').addEventListener('click',function(){sync();window.print()});
     window.addEventListener('beforeprint',function(){if(shown())sync()});
     window.addEventListener('resize',grow);
@@ -1262,6 +1456,7 @@ body{margin:0;background:#fff;color:#2b2a26;font-family:"Pretendard","Noto Sans 
   var views={a:document.getElementById('view-a'),b:document.getElementById('view-b')};
   var apis={};
   function renderHome(){
+    renderQueueNote();
     ['a','b'].forEach(function(v){
       var s=apis[v].summary(), card=home.querySelector('.pick[data-go="'+v+'"]');
       card.querySelector('.pbar i').style.width=(s.total?Math.round(s.done/s.total*100):0)+'%';
@@ -1273,6 +1468,9 @@ body{margin:0;background:#fff;color:#2b2a26;font-family:"Pretendard","Noto Sans 
   }
   apis.a=Checklist(views.a,'a-','sv-checklist-261105',function(){});
   apis.b=Checklist(views.b,'b-','sv-checklist-261105-v2',function(){});
+  // 지난번에 못 보낸 매출 기록이 있으면 앱을 열 때 다시 보낸다
+  renderQueueNote();
+  setTimeout(flush,1200);
 
   var cur='';
   function show(v){

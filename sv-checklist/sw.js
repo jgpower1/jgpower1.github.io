@@ -1,6 +1,6 @@
 /* 매장현장체크리스트 — 홈 화면 앱용 서비스 워커
    화면(HTML)은 항상 최신을 먼저 받고, 신호가 안 잡히는 매장에서는 저장해 둔 화면으로 연다 */
-const CACHE = 'sv-checklist-v1';
+const CACHE = 'sv-checklist-v2';
 const CORE = ['./', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {}).then(() => self.skipWaiting()));
