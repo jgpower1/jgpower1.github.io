@@ -1,7 +1,7 @@
 /* 여권관리(관리자 앱) — 홈 화면 앱용 서비스 워커  made by J.G
    화면은 항상 최신을 먼저 받는다. 기록 서버 · 사진 요청은 건드리지 않는다. 파일을 바꾸면 CACHE 숫자를 올려 주세요. */
-const CACHE = 'pp-admin-v1';
-const CORE = ['./', './manifest.json', '../passport/core.js?v=1', '../passport/core.css?v=1', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png',
+const CACHE = 'pp-admin-v2';
+const CORE = ['./', './manifest.json', '../passport/core.js?v=2', '../passport/core.css?v=2', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png',
   '../passport/assets/emblem-gold.png', '../passport/assets/script.png', '../passport/assets/ink.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {}).then(() => self.skipWaiting()));

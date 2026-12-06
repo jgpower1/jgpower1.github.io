@@ -5,7 +5,7 @@
   var PP = window.PP = {};
   var here = (document.currentScript && document.currentScript.src) || location.href;
   PP.ASSET = new URL('assets/', here).href;
-  PP.CONFIG = { endpoint: "", token: 'bhc-passport-7c41' };
+  PP.CONFIG = { endpoint: "https://script.google.com/macros/s/AKfycbwklPVdOKFIdL-A9Dk9BY89VumbNcvfsCPt3MaQ5TL4fYMdB4K5V5Oph5J6TUCC76M/exec", token: 'bhc-passport-7c41' };
 
   /* 실습 체크 3 + 매뉴얼 인지 22 (서버 Code.gs의 STAMP_ITEMS와 같은 순서) */
   PP.PRAC = [
