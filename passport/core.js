@@ -81,7 +81,11 @@
     'bad score': '점수를 확인해 주세요. 이론·실기는 40점, 태도는 20점까지예요.',
     'cohort exists': '같은 이름의 기수가 이미 있어요.',
     'no trainee': '교육생을 찾지 못했어요. 목록을 새로 고쳐 주세요.',
-    'no photo': '이미 지워진 사진이에요.'
+    'no photo': '이미 지워진 사진이에요.',
+    'no cohort name': '기수 이름을 2자 이상 적어 주세요.',
+    'cohort has trainees': '이 기수로 여권을 만든 교육생이 있어요. 한 번 더 확인하고 지워 주세요.',
+    'chief only delete': '교육생이 있는 기수는 팀장만 지울 수 있어요.',
+    'unknown action': '기록 서버 코드가 예전 버전이에요. 시트의 Apps Script를 새 코드로 바꾸고 새 버전으로 배포해 주세요.'
   };
   PP.msg = function (e) { var c = (e && e.code) || String(e); return PP.MSG[c] || ('잠시 후 다시 해 주세요. (' + c + ')'); };
 

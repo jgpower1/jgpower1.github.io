@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Marcellus+SC&family=Nanum+Pen+Script&family=Cinzel:wght@700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../passport/core.css?v=2">
+<link rel="stylesheet" href="../passport/core.css?v=3">
 <style>
 body{background:#F1ECE4}
 .wrap{max-width:720px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
@@ -107,7 +107,11 @@ body{background:#F1ECE4}
 .signimg{max-width:100%;max-height:90px}
 .cohorts{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:8px}
 .cohorts li{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
-.cohorts li div{flex:1;min-width:0}
+.cohorts li{flex-wrap:wrap}
+.cohorts li .co-t{flex:1 1 160px;min-width:0}
+.co-btns{display:flex;gap:6px;flex-wrap:wrap}
+.co-btns .btn{min-height:40px;padding:6px 12px}
+.co-btns .btn.del{color:#A81D2E;border-color:#A81D2E}
 .cohorts b{display:block;font-size:15px}
 .cohorts small{color:var(--mute);font-size:12.5px}
 </style>
@@ -115,7 +119,7 @@ body{background:#F1ECE4}
 <body>
 <div class="wrap" id="app"></div>
 <div class="mdl" id="mdl" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="안내"></div></div>
-<script src="../passport/core.js?v=2"></script>
+<script src="../passport/core.js?v=3"></script>
 <script>
 (function () {
   'use strict';
@@ -176,7 +180,7 @@ body{background:#F1ECE4}
   }
   function loadHome() {
     return A('adminHome').then(function (j) {
-      S.me.name = j.me.name; S.me.role = j.me.role; S.cohorts = j.cohorts || []; S.sheet = j.sheet;
+      S.me.name = j.me.name; S.me.role = j.me.role; S.cohorts = j.cohorts || []; S.sheet = j.sheet; S.serverV = j.v || 1;
       if (!S.cohorts.some(function (c) { return c.name === S.cohort; })) { var open = S.cohorts.filter(function (c) { return c.open; })[0]; S.cohort = open ? open.name : (S.cohorts[0] ? S.cohorts[0].name : ''); }
       renderCohorts(); return loadList();
     }, function (e) { PP.toast(PP.msg(e)); renderList(); });
@@ -382,15 +386,38 @@ body{background:#F1ECE4}
   }
   function showCohorts(focusNew) {
     openModal('<p class="m-eb">교육생이 여권을 만들 때 고르는 목록이에요</p><h2>기수 관리</h2>'
+      + ((S.serverV || 1) < 2 ? '<p class="warn">기수 수정·삭제는 기록 서버를 새 코드로 바꾼 뒤에 쓸 수 있어요.</p>' : '')
       + '<div class="field"><label for="c-name">새 기수 이름</label><input class="inp" id="c-name" maxlength="40" placeholder="예: 2027-01 1차"></div>'
       + '<div class="field"><label for="c-per">교육기간</label><input class="inp" id="c-per" maxlength="40" placeholder="예: 2027.01.05 ~ 01.09"></div>'
       + '<p class="err" id="c-err" role="alert"></p><div class="m-btns"><button class="btn pri" type="button" data-act="addco">기수 만들기</button></div>'
-      + '<ul class="cohorts">' + S.cohorts.map(function (c) {
-        return '<li><div><b>' + esc(c.name) + '</b><small>' + esc(c.period) + ' · ' + c.n + '명 · ' + (c.open ? '진행중' : '종료') + '</small></div>'
-          + '<button class="btn sm" type="button" data-act="coopen" data-name="' + esc(c.name) + '" data-open="' + (c.open ? 0 : 1) + '">' + (c.open ? '종료로' : '다시 열기') + '</button></li>';
-      }).join('') + '</ul><p style="font-size:13px;color:var(--mute)">종료한 기수는 교육생 목록에서 안 보이지만, 기록과 사진은 그대로 남아요.</p>'
+      + '<ul class="cohorts">' + S.cohorts.map(function (c, i) {
+        return '<li><div class="co-t"><b>' + esc(c.name) + '</b><small>' + esc(c.period || '교육기간 없음') + ' · ' + c.n + '명 · ' + (c.open ? '진행중' : '종료') + '</small></div>'
+          + '<div class="co-btns"><button class="btn sm" type="button" data-act="coedit" data-i="' + i + '">수정</button>'
+          + '<button class="btn sm" type="button" data-act="coopen" data-i="' + i + '">' + (c.open ? '종료로' : '다시 열기') + '</button>'
+          + '<button class="btn sm del" type="button" data-act="codel" data-i="' + i + '">삭제</button></div></li>';
+      }).join('') + '</ul><p style="font-size:13px;color:var(--mute)">종료한 기수는 교육생 목록에서 안 보이지만, 기록과 사진은 그대로 남아요. 잘못 만든 기수는 [수정]이나 [삭제]로 고쳐요.</p>'
       + '<div class="m-btns"><button class="btn" type="button" data-act="close">닫기</button></div>');
     if (focusNew) setTimeout(function () { var i = document.getElementById('c-name'); if (i) i.focus(); }, 50);
+  }
+  function showCohortEdit(c) {
+    openModal('<p class="m-eb">기수 수정</p><h2>' + esc(c.name) + '</h2>'
+      + '<div class="field"><label for="e-name">기수 이름</label><input class="inp" id="e-name" maxlength="40" value="' + esc(c.name) + '"></div>'
+      + '<div class="field"><label for="e-per">교육기간</label><input class="inp" id="e-per" maxlength="40" value="' + esc(c.period) + '" placeholder="예: 2027.01.05 ~ 01.09"></div>'
+      + (c.n ? '<p class="check" style="margin-top:12px">이 기수로 여권을 만든 교육생 ' + c.n + '명의 기수 · 교육기간도 함께 바뀌어요.</p>' : '')
+      + '<p class="err" id="e-err" role="alert"></p><div class="m-btns"><button class="btn pri" type="button" data-act="cosave" data-name="' + esc(c.name) + '">저장</button>'
+      + '<button class="btn" type="button" data-act="cohorts">취소</button></div>');
+  }
+  function showCohortDelete(c) {
+    openModal('<p class="m-eb">기수 삭제</p><h2>' + esc(c.name) + '</h2>'
+      + '<p class="warn">이 기수로 여권을 만든 교육생 <b>' + c.n + '명</b>의 여권 기록(교육생 현황 · 사진기록 줄)이 함께 지워져요. 사진 폴더는 드라이브 휴지통으로 옮겨져 30일 안에는 되살릴 수 있어요.</p>'
+      + '<p>시험으로 만든 기수처럼 남길 필요가 없을 때만 지워 주세요. 교육이 끝난 기수는 [종료로]를 쓰면 기록이 남아요.</p>'
+      + '<div class="m-btns"><button class="btn pri" type="button" data-act="codel-all" data-name="' + esc(c.name) + '" style="background:#A81D2E;border-color:#A81D2E">교육생 ' + c.n + '명 기록까지 지우기</button>'
+      + '<button class="btn" type="button" data-act="cohorts" data-focus>취소</button></div>');
+  }
+  function afterCohorts(j, msg) {
+    S.cohorts = j.cohorts;
+    if (!S.cohorts.some(function (c) { return c.name === S.cohort; })) { var o = S.cohorts.filter(function (c) { return c.open; })[0]; S.cohort = o ? o.name : (S.cohorts[0] ? S.cohorts[0].name : ''); PP.store.set(KCO, S.cohort); }
+    renderCohorts(); loadList(); showCohorts(false); PP.toast(msg);
   }
   var lastFocus = null;
   function openModal(html) { lastFocus = document.activeElement; sheetEl.innerHTML = html; mdl.hidden = false; var f = sheetEl.querySelector('[data-focus]') || sheetEl.querySelector('button,a'); if (f) try { f.focus(); } catch (e) { } }
@@ -413,8 +440,27 @@ body{background:#F1ECE4}
       A('adminCohortAdd', { name: name, period: per }).then(function (j) { S.cohorts = j.cohorts; S.cohort = name; PP.store.set(KCO, name); closeModal(); renderCohorts(); loadList(); PP.toast('기수를 만들었어요'); },
         function (e2) { b.disabled = false; err.textContent = PP.msg(e2); });
     } else if (act === 'coopen') {
+      var co = S.cohorts[+b.getAttribute('data-i')]; if (!co) return;
       b.disabled = true;
-      A('adminCohortState', { name: b.getAttribute('data-name'), open: b.getAttribute('data-open') === '1' }).then(function (j) { S.cohorts = j.cohorts; renderCohorts(); showCohorts(false); }, function (e2) { b.disabled = false; PP.toast(PP.msg(e2)); });
+      A('adminCohortState', { name: co.name, open: !co.open }).then(function (j) { S.cohorts = j.cohorts; renderCohorts(); showCohorts(false); }, function (e2) { b.disabled = false; PP.toast(PP.msg(e2)); });
+    } else if (act === 'coedit') {
+      var ce = S.cohorts[+b.getAttribute('data-i')]; if (ce) showCohortEdit(ce);
+    } else if (act === 'cosave') {
+      var old = b.getAttribute('data-name'), nn = document.getElementById('e-name').value.trim(), np = document.getElementById('e-per').value.trim(), ee = document.getElementById('e-err');
+      if (nn.length < 2) return (ee.textContent = PP.MSG['no cohort name']);
+      b.disabled = true; b.textContent = '저장 중…';
+      A('adminCohortEdit', { old: old, name: nn, period: np }).then(function (j) { if (S.cohort === old) { S.cohort = nn; PP.store.set(KCO, nn); } afterCohorts(j, j.moved ? '기수를 고쳤어요. 교육생 ' + j.moved + '명 기록도 함께 바뀌었어요' : '기수를 고쳤어요'); },
+        function (e2) { b.disabled = false; b.textContent = '저장'; ee.textContent = PP.msg(e2); });
+    } else if (act === 'codel') {
+      var cd = S.cohorts[+b.getAttribute('data-i')]; if (!cd) return;
+      if (cd.n) { if (!isChief()) return PP.toast(PP.MSG['chief only delete'], 3500); return showCohortDelete(cd); }
+      if (b.getAttribute('data-sure') !== '1') { b.setAttribute('data-sure', '1'); b.textContent = '한 번 더'; return; }
+      b.disabled = true;
+      A('adminCohortDelete', { name: cd.name }).then(function (j) { afterCohorts(j, '기수를 지웠어요'); }, function (e2) { b.disabled = false; PP.toast(PP.msg(e2), 4000); });
+    } else if (act === 'codel-all') {
+      b.disabled = true; b.textContent = '지우는 중…';
+      A('adminCohortDelete', { name: b.getAttribute('data-name'), withTrainees: true }).then(function (j) { if (S.cur) S.cur = null; afterCohorts(j, '기수와 교육생 ' + j.removed + '명 기록을 지웠어요'); },
+        function (e2) { b.disabled = false; PP.toast(PP.msg(e2), 4000); showCohorts(false); });
     }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !mdl.hidden) closeModal(); });
