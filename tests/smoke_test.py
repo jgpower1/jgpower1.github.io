@@ -13,10 +13,13 @@ import json, os, re, shutil, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 fails = []
+passed = 0
 
 
 def check(ok, msg):
+    global passed
     print(('✅ ' if ok else '❌ ') + msg)
+    passed += bool(ok)
     if not ok:
         fails.append(msg)
     return ok
@@ -97,6 +100,7 @@ if check(bool(core), 'sw.js 에 CORE 목록 있음'):
         check(p == '' or exists(p), f'sw.js 미리 받기: ./{p} 있음')
 
 print()
+print(f'{passed} passed, {len(fails)} failed')   # AI 오피스가 검사 개수를 읽는 줄
 if fails:
     print(f'검사 실패 {len(fails)}개')
     sys.exit(1)
