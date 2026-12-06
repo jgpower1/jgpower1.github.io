@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-title" content="여권관리">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/app-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/app-apple-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Marcellus+SC&family=Nanum+Pen+Script&family=Cinzel:wght@700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -133,7 +133,7 @@ body{background:#F1ECE4}
 
   /* ───────── 로그인 ───────── */
   function showLogin() {
-    app.innerHTML = '<main class="form"><div class="brand"><img src="icons/apple-touch-icon.png" alt=""><div><h1>여권관리</h1><p>bhc 조리 수료 여권 · 관리자</p></div></div>'
+    app.innerHTML = '<main class="form"><div class="brand"><img src="icons/app-apple-180.png" alt=""><div><h1>여권관리</h1><p>bhc 조리 수료 여권 · 관리자</p></div></div>'
       + (PP.connected() ? '' : '<p class="notice">아직 기록 시트와 연결하기 전이에요.</p>')
       + '<div class="card"><div class="field"><label for="l-name">이름</label><input class="inp" id="l-name" autocomplete="username" maxlength="20" placeholder="예: 정해성"></div>'
       + '<div class="field"><label for="l-pin">PIN</label><input class="inp" id="l-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="current-password">'
@@ -435,7 +435,7 @@ body{background:#F1ECE4}
     else if (ENV.android && ENV.samsung) { steps = ['아래쪽 메뉴 [≡]를 눌러요', '[현재 페이지 추가] → [홈 화면]', '[추가]를 눌러요']; btns += chromeBtn(false); }
     else if (ENV.android) { steps = ['오른쪽 위 [⋮] 메뉴를 눌러요', '[홈 화면에 추가] 또는 [앱 설치]를 눌러요', '[설치]를 누르면 아이콘이 생겨요']; btns += chromeBtn(false); }
     else { steps = ['주소창 오른쪽의 [설치] 아이콘을 누르거나', '브라우저 메뉴 → [앱 설치]를 눌러요']; }
-    openModal('<p class="m-eb">홈 화면에 앱 설치</p><h2>아이콘으로 바로 열기</h2><div class="iconbox"><img src="icons/apple-touch-icon.png" alt="" width="56" height="56"><b>여권관리</b></div>'
+    openModal('<p class="m-eb">홈 화면에 앱 설치</p><h2>아이콘으로 바로 열기</h2><div class="iconbox"><img src="icons/app-apple-180.png" alt="" width="56" height="56"><b>여권관리</b></div>'
       + (warn ? '<p class="warn">' + warn + '</p>' : '') + '<ol>' + steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol><div class="m-btns">' + btns + '</div>');
   }
   function doInstall() { var ev = installEvt; if (!ev) return showInstallGuide(); installEvt = null; Promise.resolve().then(function () { return ev.prompt(); }).catch(function () { }).then(function () { closeModal(); renderInstallBtn(); }); }

@@ -12,8 +12,8 @@
 <meta name="apple-mobile-web-app-title" content="조리수료여권">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/app-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/app-apple-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Marcellus+SC&family=Nanum+Pen+Script&family=Cinzel:wght@700;900&family=Cormorant+Garamond:ital@1&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -794,7 +794,7 @@ main.pages{flex:1;padding:12px 12px 100px}
     var u = new URL(location.href); u.searchParams.set('install', '1'); u.hash = '';
     return 'intent://' + u.host + u.pathname + u.search + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(u.href) + ';end';
   }
-  var iconBox = '<div class="iconbox"><img src="icons/apple-touch-icon.png" alt="" width="56" height="56"><b>조리수료여권</b></div>';
+  var iconBox = '<div class="iconbox"><img src="icons/app-apple-180.png" alt="" width="56" height="56"><b>조리수료여권</b></div>';
   function showInstallReady() {
     openModal('<p class="m-eb">홈 화면에 앱 설치</p><h2>지금 바로 설치할 수 있어요</h2>' + iconBox
       + '<p>[설치하기]를 누르고, 뜨는 창에서 [설치]를 누르면 홈 화면에 <b>조리수료여권</b> 아이콘이 생겨요.</p>'
