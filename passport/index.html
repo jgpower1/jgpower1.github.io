@@ -132,6 +132,8 @@ main.pages{flex:1;padding:12px 12px 100px}
 .slot{--s:72px;flex:0 0 72px;width:72px;height:72px;border-radius:50%;border:1.5px dashed #C9B48A;display:flex;align-items:center;justify-content:center;color:#B5A27A;font-size:12.5px}
 .slot.on{border:0}
 .it-foot{margin:8px 0 0;font-size:13px;color:var(--mute)}
+.nophoto{align-self:center;font-size:13px;color:#B5A27A}
+.locknote{margin:-4px 0 14px;background:#EEF6F0;border:1px solid #BFDCC8;color:#245E3B;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.55}
 .it-foot.ok{color:var(--ok);font-weight:700}
 .it-foot.wait{color:#9A6200}
 .sec-prog{display:flex;align-items:center;gap:8px;margin:-4px 0 14px;font-size:14px;color:var(--br);font-weight:700}
@@ -535,22 +537,22 @@ main.pages{flex:1;padding:12px 12px 100px}
         + '<tr><th>5일차</th><td>사이드·비어존 실습, 나의 다짐, 수료식</td></tr></table></section>';
     },
     prac: function () {
-      return '<section class="pg">' + head('CHECK', '실습 체크', '') + secProg(PP.PRAC) + '<p class="lead">실습한 모습을 찍어 올리면 강사님이 확인하고 직인을 찍어 드려요.</p>'
+      return '<section class="pg">' + head('CHECK', '실습 체크', '') + secProg(PP.PRAC) + (S.t.cert ? '<p class="locknote">수료 인증이 끝난 여권이라 사진을 더 올리거나 지울 수 없어요. 올린 사진과 직인은 언제든 볼 수 있어요.</p>' : '') + '<p class="lead">실습한 모습을 찍어 올리면 강사님이 확인하고 직인을 찍어 드려요.</p>'
         + '<div class="items">' + PP.PRAC.map(function (it, i) { return itemCard(it[0], it[1], i + 1); }).join('') + '</div></section>';
     },
     man: function () {
-      return '<section class="pg">' + head('MANUAL', '매뉴얼 인지', '') + secProg(PP.MAN) + '<p class="lead">메뉴를 만들고 완성 사진을 올려 주세요. 매뉴얼대로 만들었는지 강사님이 확인해요.</p>'
+      return '<section class="pg">' + head('MANUAL', '매뉴얼 인지', '') + secProg(PP.MAN) + (S.t.cert ? '<p class="locknote">수료 인증이 끝난 여권이라 사진을 더 올리거나 지울 수 없어요. 올린 사진과 직인은 언제든 볼 수 있어요.</p>' : '') + '<p class="lead">메뉴를 만들고 완성 사진을 올려 주세요. 매뉴얼대로 만들었는지 강사님이 확인해요.</p>'
         + '<div class="items">' + PP.MAN.map(function (it, i) { return itemCard(it[0], it[1], i + 1); }).join('') + '</div></section>';
     },
     eval: function () {
       var h = '';
       for (var i = 1; i <= PP.EVAL; i++) h += cell('E' + i, i + '번 치킨', '실기평가 ' + i);
-      return '<section class="pg">' + head('TEST', '실기평가 사진', '') + '<p class="lead">4일차 복합주문 실기평가에서 만든 치킨 4마리를 한 마리씩 찍어 올려 주세요.</p><div class="grid">' + h + '</div></section>';
+      return '<section class="pg">' + head('TEST', '실기평가 사진', '') + (S.t.cert ? '<p class="locknote">수료 인증이 끝난 여권이라 사진을 더 올리거나 지울 수 없어요. 올린 사진과 직인은 언제든 볼 수 있어요.</p>' : '') + '<p class="lead">4일차 복합주문 실기평가에서 만든 치킨 4마리를 한 마리씩 찍어 올려 주세요.</p><div class="grid">' + h + '</div></section>';
     },
     beer: function () {
       var h = '';
       for (var i = 1; i <= PP.BEER; i++) h += cell('B' + i, '제품 ' + i, '비어존 제품 ' + i);
-      return '<section class="pg">' + head('BEER ZONE', '비어존 제품 사진', '') + '<p class="lead">비어존 실습에서 만든 제품을 10장까지 올릴 수 있어요.</p><div class="grid">' + h + '</div></section>';
+      return '<section class="pg">' + head('BEER ZONE', '비어존 제품 사진', '') + (S.t.cert ? '<p class="locknote">수료 인증이 끝난 여권이라 사진을 더 올리거나 지울 수 없어요. 올린 사진과 직인은 언제든 볼 수 있어요.</p>' : '') + '<p class="lead">비어존 실습에서 만든 제품을 10장까지 올릴 수 있어요.</p><div class="grid">' + h + '</div></section>';
     },
     p14: function () {
       var t = S.t, sc = t.scores || {}, c = t.cert, g = t.grade;
@@ -600,9 +602,10 @@ main.pages{flex:1;padding:12px 12px 100px}
     var t = S.t, ph = t.photos[key] || [], st = t.stamps[key], pend = pendOf(key), n = ph.length + pend.length;
     var shots = ph.map(function (p) { return '<button type="button" class="shot" data-ph="' + key + '" data-fid="' + esc(p.f) + '" aria-label="' + esc(name) + ' 사진 크게 보기">' + imgTag(p.f, name + ' 사진', 200) + '</button>'; }).join('')
       + pend.map(function (p) { return '<span class="shot" data-cid="' + p.cid + '"><img src="' + esc(p.dataUrl) + '" alt=""><span class="pend-o">' + (p.state === 'sending' ? '<span class="spin"></span>' : '대기 중') + '</span></span>'; }).join('')
-      + (!locked(key) && n < PP.MAX ? '<button type="button" class="shot add" data-add="' + key + '" aria-label="' + esc(name) + ' 사진 올리기">' + ICON.cam + '<span>사진</span></button>' : '');
+      + (!locked(key) && n < PP.MAX ? '<button type="button" class="shot add" data-add="' + key + '" aria-label="' + esc(name) + ' 사진 올리기">' + ICON.cam + '<span>사진</span></button>' : '')
+      + (!n && locked(key) ? '<span class="nophoto">올린 사진 없음</span>' : '');
     var foot = st ? '<p class="it-foot ok">' + esc(st.by) + ' 강사 확인 · ' + esc(PP.short(st.at)) + '</p>'
-      : n ? '<p class="it-foot wait">강사님 확인을 기다리고 있어요</p>' : '<p class="it-foot">실습하고 사진을 올려 주세요</p>';
+      : t.cert ? '' : n ? '<p class="it-foot wait">강사님 확인을 기다리고 있어요</p>' : '<p class="it-foot">실습하고 사진을 올려 주세요</p>';
     return '<div class="item' + (st ? ' done' : '') + '"><div class="it-head"><span class="n">' + no + '</span><b>' + esc(name) + '</b></div>'
       + '<div class="it-body"><div class="shots">' + shots + '</div><div class="slot' + (st ? ' on' : '') + '" aria-label="' + (st ? '직인 찍힘' : '직인 자리') + '">' + (st ? PP.stamp('good', key) : '직인') + '</div></div>' + foot + '</div>';
   }
