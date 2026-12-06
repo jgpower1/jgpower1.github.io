@@ -18,3 +18,9 @@
 2. 제작 키트를 풀어요: `tar xzf _build/kit-3d.tar.gz -C /home/claude` (`a3/` 생성)
 3. 테스트 도구를 풀어요: `tar xzf _build/kit-tests.tar.gz` (저장소 루트에 `test/` 생성 — `.gitignore`에 들어 있어 올라가지 않아요)
 4. 고친 뒤 `python3 port3.py` → 봇으로 확인 → 대상 파일만 커밋.
+
+## 조리 수료 여권 (passport/ · passport-admin/)
+
+`passport-kit.tar.gz` — 조리 수료 여권 기록 서버(Apps Script `Code.gs`)와 테스트 도구예요. `tar xzf _build/passport-kit.tar.gz -C /home/claude/pp`로 풀면 `kit/`이 생기고, 쓰는 법은 `kit/README.md`에 있어요.
+- 교육생 앱: `passport/` (아이콘 '조리수료여권') · 관리자 앱: `passport-admin/` (아이콘 '여권관리', 공통 코드는 `passport/core.js` · `core.css`)
+- 시트 주소를 바꾸면 `passport/core.js`의 CONFIG.endpoint를 고치고, 두 앱 index.html과 sw.js의 `?v=` 숫자 · CACHE 이름을 함께 올려 주세요.
