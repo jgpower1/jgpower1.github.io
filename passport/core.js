@@ -22,7 +22,7 @@
     ['M21', '골드킹 순살'], ['M22', '알싹킹 한마리']
   ];
   PP.ALL = PP.PRAC.concat(PP.MAN);
-  PP.EVAL = 4; PP.BEER = 10; PP.MAX = 3;
+  PP.EVAL = 10; PP.BEER = 10; PP.MAX = 3;
   PP.label = function (key) {
     for (var i = 0; i < PP.ALL.length; i++) if (PP.ALL[i][0] === key) return PP.ALL[i][1];
     if (key === 'PF') return '여권 사진';

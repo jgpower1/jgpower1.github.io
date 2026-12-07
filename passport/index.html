@@ -114,6 +114,10 @@ main.pages{flex:1;padding:12px 12px 100px}
 .days{width:100%;border-collapse:collapse;font-size:14px;background:rgba(255,255,255,.8)}
 .days th{width:64px;text-align:left;padding:8px;background:var(--cream);color:var(--br);vertical-align:top;border-bottom:1px solid var(--line)}
 .days td{padding:8px;line-height:1.5;border-bottom:1px solid var(--line)}
+.days-t{margin:4px 0 8px;font-size:15px;font-weight:700;color:var(--br)}
+.days-note{margin:8px 0 0;font-size:13px;color:var(--mute)}
+.viewer .v-bot{flex-wrap:wrap}
+.viewer .v-note{flex:1 0 100%;margin:0;font-size:13.5px;line-height:1.5;color:#E9DCC4;text-align:center}
 
 /* 실습·매뉴얼 항목 */
 .items{display:flex;flex-direction:column;gap:12px}
@@ -196,7 +200,7 @@ main.pages{flex:1;padding:12px 12px 100px}
 <div class="wrap" id="app"></div>
 <div class="mdl" id="mdl" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="안내"></div></div>
 <input type="file" id="file" accept="image/*" hidden>
-<script src="core.js?v=3"></script>
+<script src="core.js?v=4"></script>
 <script>
 (function () {
   'use strict';
@@ -214,7 +218,7 @@ main.pages{flex:1;padding:12px 12px 100px}
   var PAGES = [
     { id: 'cover', t: '표지', dish: 'bburinkle' },
     { id: 'p1', t: '1쪽 · 여권 정보', dish: 'yangnyeomking' },
-    { id: 'p2', t: '2쪽 · 사용법과 5일 일정', dish: 'banban' },
+    { id: 'p2', t: '2쪽 · 사용법', dish: 'banban' },
     { id: 'prac', t: '실습 CHECK', dish: 'hotfried' },
     { id: 'man', t: '매뉴얼 인지', dish: 'bburinkle' },
     { id: 'eval', t: '실기평가 사진', dish: 'kwasakmozza' },
@@ -505,29 +509,29 @@ main.pages{flex:1;padding:12px 12px 100px}
         + '<p class="save-note" id="save-note" role="status"></p></section>';
     },
     p2: function () {
-      return '<section class="pg">' + head('GUIDE', '사용법과 5일 일정', '2')
+      return '<section class="pg">' + head('GUIDE', '사용법', '2')
         + '<ol class="how"><li><span>실습을 마칠 때마다 <b>실습 강사님께 확인</b> 후 제품 <b>사진</b>을 올려요.</span></li>'
         + '<li><span>강사님이 확인하면 항목 옆에 <b>GOOD 직인</b>이 찍혀요. 위쪽 ↻을 누르면 바로 보여요.</span></li>'
-        + '<li><span>실습 조리 <b>실기평가</b> 사진을 강사님께 확인 후 올리면 <b>실기평가 수료</b>예요.</span></li>'
+        + '<li><span>실습 조리 <b>실기평가</b> 사진을 강사님께 모두 확인 후 승인되면 <b>실기평가 합격</b>.</span></li>'
         + '<li><span>매장에 돌아가서도 이 앱을 열면 내 사진과 직인을 <b>언제든</b> 다시 볼 수 있어요.</span></li></ol>'
-        + '<table class="days"><tr><th>1일차</th><td>실습장 안내, 소독액·기름 채우기, 야채 정선, 배터믹스·시즈닝·소스 준비</td></tr>'
+        + '<p class="days-t">간단한 일자별 프로그램</p><table class="days"><tr><th>1일차</th><td>실습장 안내, 소독액·기름 채우기, 야채 정선, 배터믹스·시즈닝·소스 준비</td></tr>'
         + '<tr><th>2일차</th><td>신선육 물빼기·절각, 뿌링클 계열, 맛초킹·레드킹, 닭똥집튀김, 기름 관리·CS 클레임</td></tr>'
         + '<tr><th>3일차</th><td>후라이드·양념킹, 핫후라이드, 스윗칠리킹, 콰삭킹 계열, 쏘이갈릭킹</td></tr>'
         + '<tr><th>4일차</th><td>골드킹·알싹킹, 복합주문 실기평가, 폐유·마감 점검</td></tr>'
-        + '<tr><th>5일차</th><td>사이드·비어존 실습, 나의 다짐, 수료식</td></tr></table></section>';
+        + '<tr><th>5일차</th><td>사이드·비어존 실습, 나의 다짐, 수료식</td></tr></table><p class="days-note">상기 프로그램은 일정상 변경될 수 있습니다.</p></section>';
     },
     prac: function () {
-      return '<section class="pg">' + head('CHECK', '실습 체크', '') + secProg(PP.PRAC) + (S.t.cert ? '<p class="locknote">수료 인증이 끝난 여권이라 사진을 더 올리거나 지울 수 없어요. 올린 사진과 직인은 언제든 볼 수 있어요.</p>' : '') + '<p class="lead">실습한 모습을 찍어 올리면 강사님이 확인하고 직인을 찍어 드려요.</p>'
+      return '<section class="pg">' + head('CHECK', '실습 체크', '') + secProg(PP.PRAC) + (S.t.cert ? '<p class="locknote">수료 인증이 끝난 여권이라 사진을 더 올리거나 지울 수 없어요. 올린 사진과 직인은 언제든 볼 수 있어요.</p>' : '') + '<p class="lead">실습한 모습을 찍어 올리면 강사님이 확인하고 직인을 찍어 드려요. 직인이 찍히기 전까지는 사진을 눌러 바꾸거나 지울 수 있어요.</p>'
         + '<div class="items">' + PP.PRAC.map(function (it, i) { return itemCard(it[0], it[1], i + 1); }).join('') + '</div></section>';
     },
     man: function () {
-      return '<section class="pg">' + head('MANUAL', '매뉴얼 인지', '') + secProg(PP.MAN) + (S.t.cert ? '<p class="locknote">수료 인증이 끝난 여권이라 사진을 더 올리거나 지울 수 없어요. 올린 사진과 직인은 언제든 볼 수 있어요.</p>' : '') + '<p class="lead">메뉴를 만들고 완성 사진을 올려 주세요. 매뉴얼대로 만들었는지 강사님이 확인해요.</p>'
+      return '<section class="pg">' + head('MANUAL', '매뉴얼 인지', '') + secProg(PP.MAN) + (S.t.cert ? '<p class="locknote">수료 인증이 끝난 여권이라 사진을 더 올리거나 지울 수 없어요. 올린 사진과 직인은 언제든 볼 수 있어요.</p>' : '') + '<p class="lead">메뉴를 만들고 완성 사진을 올려 주세요. 매뉴얼대로 만들었는지 강사님이 확인해요. 직인이 찍히기 전까지는 사진을 눌러 바꾸거나 지울 수 있어요.</p>'
         + '<div class="items">' + PP.MAN.map(function (it, i) { return itemCard(it[0], it[1], i + 1); }).join('') + '</div></section>';
     },
     eval: function () {
       var h = '';
-      for (var i = 1; i <= PP.EVAL; i++) h += cell('E' + i, i + '번 치킨', '실기평가 ' + i);
-      return '<section class="pg">' + head('TEST', '실기평가 사진', '') + (S.t.cert ? '<p class="locknote">수료 인증이 끝난 여권이라 사진을 더 올리거나 지울 수 없어요. 올린 사진과 직인은 언제든 볼 수 있어요.</p>' : '') + '<p class="lead">4일차 복합주문 실기평가에서 만든 치킨 4마리를 한 마리씩 찍어 올려 주세요.</p><div class="grid">' + h + '</div></section>';
+      for (var i = 1; i <= PP.EVAL; i++) h += cell('E' + i, '사진 ' + i, '실기평가 사진 ' + i);
+      return '<section class="pg">' + head('TEST', '실기평가 사진', '') + (S.t.cert ? '<p class="locknote">수료 인증이 끝난 여권이라 사진을 더 올리거나 지울 수 없어요. 올린 사진과 직인은 언제든 볼 수 있어요.</p>' : '') + '<p class="lead">4일차 복합주문 실기평가에서 만든 치킨 4마리를 한 마리씩 찍어 올려 주세요. 10장까지 올릴 수 있어요.</p><div class="grid">' + h + '</div></section>';
     },
     beer: function () {
       var h = '';
@@ -569,7 +573,7 @@ main.pages{flex:1;padding:12px 12px 100px}
       + (!locked(key) && n < PP.MAX ? '<button type="button" class="shot add" data-add="' + key + '" aria-label="' + esc(name) + ' 사진 올리기">' + ICON.cam + '<span>사진</span></button>' : '')
       + (!n && locked(key) ? '<span class="nophoto">올린 사진 없음</span>' : '');
     var foot = st ? '<p class="it-foot ok">' + esc(st.by) + ' 강사 확인 · ' + esc(PP.short(st.at)) + '</p>'
-      : t.cert ? '' : n ? '<p class="it-foot wait">강사님 확인을 기다리고 있어요</p>' : '<p class="it-foot">실습하고 사진을 올려 주세요</p>';
+      : t.cert ? '' : n ? '<p class="it-foot wait">강사님 확인을 기다리고 있어요 · 사진을 누르면 바꿀 수 있어요</p>' : '<p class="it-foot">실습하고 사진을 올려 주세요</p>';
     return '<div class="item' + (st ? ' done' : '') + '"><div class="it-head"><span class="n">' + no + '</span><b>' + esc(name) + '</b></div>'
       + '<div class="it-body"><div class="shots">' + shots + '</div><div class="slot' + (st ? ' on' : '') + '" aria-label="' + (st ? '직인 찍힘' : '직인 자리') + '">' + (st ? PP.stamp('good', key) : '직인') + '</div></div>' + foot + '</div>';
   }
@@ -623,25 +627,38 @@ main.pages{flex:1;padding:12px 12px 100px}
   }
 
   /* 사진 고르기 */
-  function pickPhoto(key) {
+  // replaceF: 실습·매뉴얼 항목에서 바꿀 사진(직인 전까지만)
+  function pickPhoto(key, replaceF) {
     if (!S.me) return;
+    if (locked(key)) return PP.toast(PP.MSG[S.t.cert ? 'certified' : 'stamped']);
     var left = 1;
-    if (/^(P|M)\d/.test(key)) left = PP.MAX - (S.t.photos[key] || []).length - pendOf(key).length;
+    if (!replaceF && /^(P|M)\d/.test(key)) left = PP.MAX - (S.t.photos[key] || []).length - pendOf(key).length;
     if (left <= 0) return PP.toast(PP.MSG.full);
-    S.fileKey = key; S.fileLeft = left;
+    S.fileKey = key; S.fileLeft = left; S.fileReplace = replaceF || '';
     fileIn.multiple = left > 1;
     fileIn.value = '';
     fileIn.click();
   }
   fileIn.addEventListener('change', function () {
-    var key = S.fileKey, files = [].slice.call(fileIn.files || [], 0, S.fileLeft || 1);
+    var key = S.fileKey, rf = S.fileReplace, files = [].slice.call(fileIn.files || [], 0, S.fileLeft || 1);
     if (!key || !files.length) return;
+    if (rf) return replacePhoto(key, rf, files[0]);
     if ((fileIn.files || []).length > files.length) PP.toast('한 항목에 사진은 ' + PP.MAX + '장까지라서 ' + files.length + '장만 올려요');
     var size = key === 'PF' ? 900 : 1600;
     files.reduce(function (p, f) {
       return p.then(function () { return PP.compress(f, size, 0.82).then(function (pic) { enqueue(key, pic); }, function (e) { PP.toast(PP.msg(e)); }); });
     }, Promise.resolve());
   });
+
+  // 바꾸기: 새 사진을 먼저 준비하고, 서버에서 예전 사진을 지운 뒤 새 사진을 올린다
+  function replacePhoto(key, oldF, file) {
+    PP.toast('사진을 바꾸는 중…');
+    PP.compress(file, 1600, 0.82).then(function (pic) {
+      return PP.api('removePhoto', { id: S.me.id, token: S.me.token, key: key, f: oldF }).then(function (j) {
+        setT(j.t, true); enqueue(key, pic); PP.toast('사진을 바꿨어요');
+      }, function (e) { PP.toast(PP.msg(e)); if (e.code === 'stamped' || e.code === 'certified') sync(false); });
+    }, function (e) { PP.toast(PP.msg(e)); });
+  }
 
   /* 사진 크게 보기 */
   function openViewer(key, f) {
@@ -651,7 +668,8 @@ main.pages{flex:1;padding:12px 12px 100px}
     v.className = 'viewer'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', label + ' 사진');
     v.innerHTML = '<div class="v-top"><b>' + esc(label) + '</b><button class="iconbtn" type="button" data-x aria-label="닫기">' + ICON.close + '</button></div>'
       + '<div class="v-img"><img src="' + esc(S.local[f] || PP.thumb(f, 1600)) + '" alt="' + esc(label) + ' 사진"></div>'
-      + '<div class="v-bot">' + (canDel ? (single ? '<button class="btn" type="button" data-re>다른 사진으로 바꾸기</button>' : '') + '<button class="btn" type="button" data-del>사진 지우기</button>' : '<a class="btn" href="' + esc(PP.full(f)) + '" target="_blank" rel="noopener">원본 열기</a>') + '</div>';
+      + '<div class="v-bot">' + (canDel ? '<button class="btn" type="button" data-re>다른 사진으로 바꾸기</button><button class="btn" type="button" data-del>사진 지우기</button>'
+        : '<p class="v-note">' + (S.t.cert ? '수료 인증이 끝나 사진을 바꿀 수 없어요.' : '강사님 직인이 찍혀서 사진을 바꿀 수 없어요.') + '</p><a class="btn" href="' + esc(PP.full(f)) + '" target="_blank" rel="noopener">원본 열기</a>') + '</div>';
     document.body.appendChild(v);
     var x = v.querySelector('[data-x]'); x.focus();
     function close() { v.remove(); document.removeEventListener('keydown', kd); }
@@ -659,7 +677,7 @@ main.pages{flex:1;padding:12px 12px 100px}
     document.addEventListener('keydown', kd);
     v.addEventListener('click', function (e) {
       if (e.target.closest('[data-x]') || e.target.classList.contains('v-img')) return close();
-      if (e.target.closest('[data-re]')) { close(); return pickPhoto(key); }
+      if (e.target.closest('[data-re]')) { close(); return pickPhoto(key, single ? '' : f); }
       var d = e.target.closest('[data-del]'); if (!d) return;
       if (d.getAttribute('data-sure') !== '1') { d.setAttribute('data-sure', '1'); d.textContent = '한 번 더 누르면 지워요'; d.classList.add('pri'); return; }
       d.disabled = true; d.textContent = '지우는 중…';

@@ -119,7 +119,7 @@ body{background:#F1ECE4}
 <body>
 <div class="wrap" id="app"></div>
 <div class="mdl" id="mdl" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="안내"></div></div>
-<script src="../passport/core.js?v=3"></script>
+<script src="../passport/core.js?v=4"></script>
 <script>
 (function () {
   'use strict';
@@ -204,6 +204,7 @@ body{background:#F1ECE4}
     var wn = S.list.filter(function (x) { return x.ready && !x.cert; }).length;
     document.getElementById('h-stats').innerHTML = S.cohort ? '<span><b>' + Object.keys(stores).length + '</b>개 점포</span><span><b>' + S.list.length + '</b>명</span><span>수료 인증 <b>' + nc + '</b>명</span>'
       + (wn ? '<span style="color:#8A3B00">직인 확인 기다림 <b>' + wn + '</b>명</span>' : '') : '';
+    if ((S.serverV || 1) < 3) document.getElementById('h-stats').innerHTML += '<span style="color:#B3261E">기록 서버를 새 코드(v3)로 바꿔 주세요</span>';
     if (!S.cohorts.length) { el.innerHTML = '<div class="empty">먼저 [+ 기수]로 이번 기수를 만들어 주세요.<br>교육생은 여권을 만들 때 이 기수를 골라요.</div>'; return; }
     if (!L.length) { el.innerHTML = '<div class="empty">' + (S.list.length ? '찾는 교육생이 없어요.' : '아직 여권을 만든 교육생이 없어요.<br>교육생에게 앱 링크를 보내 주세요.') + '</div>'; return; }
     el.innerHTML = L.map(function (x) {
@@ -268,7 +269,7 @@ body{background:#F1ECE4}
         return '<div class="grid">' + h + '</div>';
       }
       var ev = 0, bz = 0; for (var i = 1; i <= PP.EVAL; i++) if (t.photos['E' + i]) ev++; for (var j = 1; j <= PP.BEER; j++) if (t.photos['B' + j]) bz++;
-      return '<div class="sec-t">실기평가 · 치킨 4마리<span>' + ev + ' / ' + PP.EVAL + '</span></div>' + grid('E', PP.EVAL, '')
+      return '<div class="sec-t">실기평가 사진<span>' + ev + ' / ' + PP.EVAL + '</span></div>' + grid('E', PP.EVAL, '')
         + '<div class="sec-t">비어존 제품<span>' + bz + ' / ' + PP.BEER + '</span></div>' + grid('B', PP.BEER, '');
     },
     score: function (t) {
@@ -386,7 +387,7 @@ body{background:#F1ECE4}
   }
   function showCohorts(focusNew) {
     openModal('<p class="m-eb">교육생이 여권을 만들 때 고르는 목록이에요</p><h2>기수 관리</h2>'
-      + ((S.serverV || 1) < 2 ? '<p class="warn">기수 수정·삭제는 기록 서버를 새 코드로 바꾼 뒤에 쓸 수 있어요.</p>' : '')
+      + ((S.serverV || 1) < 3 ? '<p class="warn">' + ((S.serverV || 1) < 2 ? '기수 수정·삭제와 ' : '') + '실기평가 사진 5~10번째 칸은 기록 서버를 새 코드(v3)로 바꾼 뒤에 쓸 수 있어요.</p>' : '')
       + '<div class="field"><label for="c-name">새 기수 이름</label><input class="inp" id="c-name" maxlength="40" placeholder="예: 2027-01 1차"></div>'
       + '<div class="field"><label for="c-per">교육기간</label><input class="inp" id="c-per" maxlength="40" placeholder="예: 2027.01.05 ~ 01.09"></div>'
       + '<p class="err" id="c-err" role="alert"></p><div class="m-btns"><button class="btn pri" type="button" data-act="addco">기수 만들기</button></div>'
