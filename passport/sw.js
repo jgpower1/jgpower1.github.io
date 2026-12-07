@@ -1,8 +1,8 @@
 /* 조리 수료 여권(교육생 앱) — 홈 화면 앱용 서비스 워커  made by J.G
    화면은 항상 최신을 먼저 받고, 신호가 안 잡힐 때는 저장해 둔 화면으로 연다.
    기록 서버(구글) · 사진(드라이브) 요청은 건드리지 않는다. 파일을 바꾸면 CACHE 숫자를 올려 주세요. */
-const CACHE = 'pp-trainee-v7';
-const CORE = ['./', './manifest.json?v=8', './core.js?v=4', './core.css?v=3', './icons/app-192.png', './icons/app-512.png', './icons/app-maskable-512.png', './icons/app-apple-180.png', './icons/app-32.png',
+const CACHE = 'pp-trainee-v8';
+const CORE = ['./', './manifest.json?v=8', './core.js?v=5', './core.css?v=3', './icons/app-192.png', './icons/app-512.png', './icons/app-maskable-512.png', './icons/app-apple-180.png', './icons/app-32.png',
   './assets/emblem.png', './assets/emblem-gold.png', './assets/script.png', './assets/ink.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).catch(() => {}).then(() => self.skipWaiting()));

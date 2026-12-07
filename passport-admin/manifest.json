@@ -2,7 +2,7 @@
   "name": "여권관리 · bhc 조리 수료 여권 관리자",
   "short_name": "여권관리",
   "id": "./",
-  "description": "bhc 조리 수료 여권 관리자 — 교육생 사진 확인, 직인, 점수, 수료 인증",
+  "description": "bhc 조리 수료 여권 관리자 — 교육생 사진 확인, 직인, 실기평가·비어존 인증, 수료 인증",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",
