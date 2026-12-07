@@ -140,6 +140,8 @@ main.pages{flex:1;padding:12px 12px 100px}
 .locknote{margin:-4px 0 14px;background:#EEF6F0;border:1px solid #BFDCC8;color:#245E3B;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.55}
 .it-foot.ok{color:var(--ok);font-weight:700}
 .it-foot.wait{color:#9A6200}
+.it-foot.redo{color:#B4530F;font-weight:700}
+.item.redo{border-color:#D9822B;background:#FFF6EC}
 .sec-prog{display:flex;align-items:center;gap:8px;margin:-4px 0 14px;font-size:14px;color:var(--br);font-weight:700}
 .sec-prog .pbar{flex:1;height:8px;border-radius:5px;background:#EFE2C2;overflow:hidden}
 .sec-prog .pbar i{display:block;height:100%;background:var(--ok)}
@@ -495,7 +497,7 @@ main.pages{flex:1;padding:12px 12px 100px}
         + '<div><b>' + c.ph + '<small style="font-size:14px">장</small></b><span>올린 실습 사진</span></div>'
         + '<div><b>' + c.ev + '<small style="font-size:14px"> / ' + PP.EVAL + '</small></b><span>실기평가 사진' + ((t.approvals || {}).E ? ' · ✔ 합격' : '') + '</span></div>'
         + '<div><b>' + c.bz + '<small style="font-size:14px"> / ' + PP.BEER + '</small></b><span>비어존 사진' + ((t.approvals || {}).B ? ' · ✔ 인증' : '') + '</span></div>'
-        + '<div class="wide">' + (t.cert ? '<b style="color:var(--ok)">✔ 수료 인증 완료 · ' + esc(PP.day(t.cert.at)) + '</b>' : '<b>[다음 ›]을 눌러 여권을 넘겨 보세요</b>') + '</div></div>';
+        + '<div class="wide">' + (t.cert ? '<b style="color:var(--ok)">✔ 수료 인증 완료 · ' + esc(PP.day(t.cert.at)) + '</b>' : redoCount() ? '<b style="color:#B4530F">↺ 다시 만들어 올릴 항목이 ' + redoCount() + '개 있어요</b>' : '<b>[다음 ›]을 눌러 여권을 넘겨 보세요</b>') + '</div></div>';
     },
     p1: function () {
       var t = S.t, pf = t.profile, pfp = pendOf('PF')[0], sg = t.sign, sgp = pendOf('SG')[0];
@@ -571,25 +573,33 @@ main.pages{flex:1;padding:12px 12px 100px}
   function apOf(key) { var a = S.t.approvals || {}; return /^E\d+$/.test(key) ? a.E : /^B\d+$/.test(key) ? a.B : null; }
   function locked(key) { return !!S.t.cert || !!S.t.stamps[key] || !!apOf(key); }
   function lockMsg(key) { return S.t.cert ? '수료 인증이 끝나 사진을 바꿀 수 없어요.' : apOf(key) ? '강사님 인증이 끝나 사진을 바꿀 수 없어요.' : '강사님 직인이 찍혀서 사진을 바꿀 수 없어요.'; }
+  // 재인증 요청: 새 사진을 올렸는지에 따라 안내
+  function redoFoot(rd, ph, pend) {
+    var fresh = pend.length || ph.some(function (p) { return p.at > rd.at; });
+    return fresh ? '<p class="it-foot wait">새 사진을 올렸어요 · 강사님 확인을 기다리고 있어요</p>'
+      : '<p class="it-foot redo">↺ 다시 만들어 사진을 바꿔 올려 주세요 · ' + esc(rd.by) + ' 강사 요청</p>';
+  }
+  function redoCount(list) { var r = S.t.redo || {}; return (list ? list.map(function (i) { return i[0]; }) : Object.keys(r)).filter(function (k) { return r[k] && !S.t.stamps[k]; }).length; }
   function apBox(part) {
-    var a = (S.t.approvals || {})[part], E = part === 'E', n = 0, max = E ? PP.EVAL : PP.BEER;
+    var a = (S.t.approvals || {})[part], rd = !a && (S.t.redo || {})[part], E = part === 'E', n = 0, max = E ? PP.EVAL : PP.BEER, all = [], pend = [];
+    for (var j = 1; j <= max; j++) { all = all.concat(S.t.photos[part + j] || []); pend = pend.concat(pendOf(part + j)); }
     for (var i = 1; i <= max; i++) if ((S.t.photos[part + i] || []).length || pendOf(part + i).length) n++;
-    var title = E ? '실기평가 합격' : '비어존 인증', key = E ? 'EV' : 'BZ';
+    var title = rd ? (E ? '실기평가 다시 만들기' : '비어존 다시 만들기') : E ? '실기평가 합격' : '비어존 인증', key = E ? 'EV' : 'BZ';
     var body = a ? '<span class="ap-t">' + (E ? '강사님이 사진을 모두 확인하고 합격 인증을 했어요.' : '강사님이 사진을 모두 확인하고 인증했어요.') + '</span>'
       : '<span class="ap-t">' + (n ? '올린 사진 ' + n + '장을 강사님이 모두 확인하면 여기에 직인이 찍혀요.' : '사진을 올리면 강사님이 모두 확인하고 한 번에 인증해요.') + '</span>';
-    var foot = a ? '<p class="it-foot ok">' + esc(a.by) + ' 강사 인증 · ' + esc(PP.short(a.at)) + '</p>' : S.t.cert ? '' : n ? '<p class="it-foot wait">강사님 확인을 기다리고 있어요</p>' : '';
-    return '<div class="item apbox' + (a ? ' done' : '') + '"><div class="it-head"><b>' + title + '</b></div><div class="it-body"><div class="shots">' + body + '</div>'
+    var foot = a ? '<p class="it-foot ok">' + esc(a.by) + ' 강사 인증 · ' + esc(PP.short(a.at)) + '</p>' : S.t.cert ? '' : rd ? redoFoot(rd, all, pend) : n ? '<p class="it-foot wait">강사님 확인을 기다리고 있어요</p>' : '';
+    return '<div class="item apbox' + (a ? ' done' : rd ? ' redo' : '') + '"><div class="it-head"><b>' + title + '</b></div><div class="it-body"><div class="shots">' + body + '</div>'
       + '<div class="slot' + (a ? ' on' : '') + '" aria-label="' + (a ? '인증 직인 찍힘' : '직인 자리') + '">' + (a ? PP.stamp('good', key) : '직인') + '</div></div>' + foot + '</div>';
   }
   function itemCard(key, name, no) {
-    var t = S.t, ph = t.photos[key] || [], st = t.stamps[key], pend = pendOf(key), n = ph.length + pend.length;
+    var t = S.t, ph = t.photos[key] || [], st = t.stamps[key], pend = pendOf(key), n = ph.length + pend.length, rd = !st && (t.redo || {})[key];
     var shots = ph.map(function (p) { return '<button type="button" class="shot" data-ph="' + key + '" data-fid="' + esc(p.f) + '" aria-label="' + esc(name) + ' 사진 크게 보기">' + imgTag(p.f, name + ' 사진', 200) + '</button>'; }).join('')
       + pend.map(function (p) { return '<span class="shot" data-cid="' + p.cid + '"><img src="' + esc(p.dataUrl) + '" alt=""><span class="pend-o">' + (p.state === 'sending' ? '<span class="spin"></span>' : '대기 중') + '</span></span>'; }).join('')
       + (!locked(key) && n < PP.MAX ? '<button type="button" class="shot add" data-add="' + key + '" aria-label="' + esc(name) + ' 사진 올리기">' + ICON.cam + '<span>사진</span></button>' : '')
       + (!n && locked(key) ? '<span class="nophoto">올린 사진 없음</span>' : '');
     var foot = st ? '<p class="it-foot ok">' + esc(st.by) + ' 강사 확인 · ' + esc(PP.short(st.at)) + '</p>'
-      : t.cert ? '' : n ? '<p class="it-foot wait">강사님 확인을 기다리고 있어요 · 사진을 누르면 바꿀 수 있어요</p>' : '<p class="it-foot">실습하고 사진을 올려 주세요</p>';
-    return '<div class="item' + (st ? ' done' : '') + '"><div class="it-head"><span class="n">' + no + '</span><b>' + esc(name) + '</b></div>'
+      : t.cert ? '' : rd ? redoFoot(rd, ph, pend) : n ? '<p class="it-foot wait">강사님 확인을 기다리고 있어요 · 사진을 누르면 바꿀 수 있어요</p>' : '<p class="it-foot">실습하고 사진을 올려 주세요</p>';
+    return '<div class="item' + (st ? ' done' : rd ? ' redo' : '') + '"><div class="it-head"><span class="n">' + no + '</span><b>' + esc(name) + '</b></div>'
       + '<div class="it-body"><div class="shots">' + shots + '</div><div class="slot' + (st ? ' on' : '') + '" aria-label="' + (st ? '직인 찍힘' : '직인 자리') + '">' + (st ? PP.stamp('good', key) : '직인') + '</div></div>' + foot + '</div>';
   }
   function cell(key, title, alt) {
@@ -725,11 +735,12 @@ main.pages{flex:1;padding:12px 12px 100px}
   function pageStatus(id) {
     var t = S.t, c = counts();
     if (id === 'p1') return t.profile && t.sign ? ['✔', 1] : ['사진·서명', 0];
-    if (id === 'prac') { var n = PP.PRAC.filter(function (i) { return t.stamps[i[0]]; }).length; return [n + ' / 3', n === 3]; }
-    if (id === 'man') { var m = PP.MAN.filter(function (i) { return t.stamps[i[0]]; }).length; return [m + ' / 22', m === 22]; }
+    if (id === 'prac') { var n = PP.PRAC.filter(function (i) { return t.stamps[i[0]]; }).length, rp = redoCount(PP.PRAC); return [n + ' / 3' + (rp ? ' · ↺ ' + rp : ''), n === 3]; }
+    if (id === 'man') { var m = PP.MAN.filter(function (i) { return t.stamps[i[0]]; }).length, rm = redoCount(PP.MAN); return [m + ' / 22' + (rm ? ' · ↺ ' + rm : ''), m === 22]; }
     var ap = t.approvals || {};
-    if (id === 'eval') return [ap.E ? '✔ 합격' : c.ev + '장', !!ap.E];
-    if (id === 'beer') return [ap.B ? '✔ 인증' : c.bz + '장', !!ap.B];
+    var rd = t.redo || {};
+    if (id === 'eval') return [ap.E ? '✔ 합격' : rd.E ? '↺ 재인증' : c.ev + '장', !!ap.E];
+    if (id === 'beer') return [ap.B ? '✔ 인증' : rd.B ? '↺ 재인증' : c.bz + '장', !!ap.B];
     if (id === 'p15') return [(t.pledge && (t.pledge.a || t.pledge.c)) ? '✔' : '', !!(t.pledge && t.pledge.a)];
     if (id === 'p16') return [t.cert ? '✔ 금장 씰' : '', !!t.cert];
     return ['', 0];

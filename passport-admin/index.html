@@ -83,6 +83,17 @@ body{background:#F1ECE4}
 .act{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px}
 .act .stampbox{--s:64px;width:64px;height:64px}
 .act small{font-size:11.5px;color:var(--mute);text-align:center;line-height:1.3}
+.act .two{display:flex;gap:6px}
+.row.redo{border-color:#D9822B;background:#FFF6EC}
+.redo-b{font-size:12.5px;font-weight:700;color:#B4530F;text-align:center;line-height:1.3}
+.shot{position:relative}
+.newtag{position:absolute;left:3px;bottom:3px;background:#B4530F;color:#fff;border-radius:5px;padding:0 4px;font-size:10px;font-weight:700;line-height:1.5}
+.allbar{display:flex;gap:8px;margin:2px 0 2px}
+.allbar .btn{min-height:46px;font-size:14.5px}
+.allbar .btn.pri{flex:1 1 auto}
+.allbar .btn.ghost{flex:0 0 auto;width:auto;padding:6px 12px}
+.saving{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:var(--br);color:#fff;border-radius:20px;padding:7px 16px;font-size:13.5px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none}
+.saving.ok{background:var(--ok)}
 .btn.stampit{min-height:48px;padding:8px 12px;font-size:15px;width:auto}
 .btn.undo{min-height:34px;padding:4px 10px;font-size:12.5px;width:auto;border-width:1.5px;border-radius:9px}
 .apr-t{font-size:14px;line-height:1.55;color:var(--br)}
@@ -201,14 +212,14 @@ body{background:#F1ECE4}
     var wn = S.list.filter(function (x) { return x.ready && !x.cert; }).length;
     document.getElementById('h-stats').innerHTML = S.cohort ? '<span><b>' + Object.keys(stores).length + '</b>개 점포</span><span><b>' + S.list.length + '</b>명</span><span>수료 인증 <b>' + nc + '</b>명</span>'
       + (wn ? '<span style="color:#8A3B00">직인 확인 기다림 <b>' + wn + '</b>명</span>' : '') : '';
-    if ((S.serverV || 1) < 4) document.getElementById('h-stats').innerHTML += '<span style="color:#B3261E">기록 서버를 새 코드(v4)로 바꿔 주세요</span>';
+    if ((S.serverV || 1) < 5) document.getElementById('h-stats').innerHTML += '<span style="color:#B3261E">기록 서버를 새 코드(v5)로 바꿔 주세요</span>';
     if (!S.cohorts.length) { el.innerHTML = '<div class="empty">먼저 [+ 기수]로 이번 기수를 만들어 주세요.<br>교육생은 여권을 만들 때 이 기수를 골라요.</div>'; return; }
     if (!L.length) { el.innerHTML = '<div class="empty">' + (S.list.length ? '찾는 교육생이 없어요.' : '아직 여권을 만든 교육생이 없어요.<br>교육생에게 앱 링크를 보내 주세요.') + '</div>'; return; }
     el.innerHTML = L.map(function (x) {
       var pill = x.cert ? '<span class="pill ok">✔ 수료</span>' : '<span class="pill wait">진행 중</span>';
       return '<button class="tr" type="button" data-id="' + esc(x.id) + '"><span class="av">' + (x.profile ? '<img src="' + esc(PP.thumb(x.profile, 160)) + '" alt="" loading="lazy">' : esc(x.name.charAt(0))) + '</span>'
         + '<span class="tr-m"><b>' + esc(x.store) + '</b><span class="s">' + esc([x.name, x.type, x.kind].filter(Boolean).join(' · ')) + '</span>'
-        + '<span class="mini"><span>직인 ' + x.stamps + '/' + PP.ALL.length + '</span><span class="pbar"><i style="width:' + Math.round(x.stamps / PP.ALL.length * 100) + '%"></i></span><span>사진 ' + x.photos + '</span>' + (x.apE ? '<span style="color:var(--ok)">실기 ✔</span>' : '') + (x.apB ? '<span style="color:var(--ok)">비어존 ✔</span>' : '') + '</span>'
+        + '<span class="mini"><span>직인 ' + x.stamps + '/' + PP.ALL.length + '</span><span class="pbar"><i style="width:' + Math.round(x.stamps / PP.ALL.length * 100) + '%"></i></span><span>사진 ' + x.photos + '</span>' + (x.apE ? '<span style="color:var(--ok)">실기 ✔</span>' : '') + (x.apB ? '<span style="color:var(--ok)">비어존 ✔</span>' : '') + (x.rd ? '<span style="color:#B4530F">재인증 ' + x.rd + '</span>' : '') + '</span>'
         + (x.ready && !x.cert ? '<span class="wait-n">확인 기다리는 항목 ' + x.ready + '개</span>' : '') + '</span>' + pill + '</button>';
     }).join('');
   }
@@ -226,12 +237,69 @@ body{background:#F1ECE4}
     var id = S.cur.id;
     return A('adminGet', { id: id }).then(function (j) { if (S.cur && S.cur.id === id) { S.cur.t = j.t; renderDetail(); } }, function (e) { if (!quiet) PP.toast(PP.msg(e)); });
   }
+  function newSince(list, rd) { return (list || []).some(function (p) { return !rd || p.at > rd.at; }); }
+  function partPhotos(t, part) { var o = [], max = part === 'E' ? PP.EVAL : PP.BEER; for (var i = 1; i <= max; i++) o = o.concat(t.photos[part + i] || []); return o; }
   function setCur(t) {
-    S.cur.t = t; renderDetail();
-    var ap = t.approvals || {}, ready = PP.ALL.filter(function (it) { return !t.stamps[it[0]] && (t.photos[it[0]] || []).length; }).length
-      + (!ap.E && t.nE ? 1 : 0) + (!ap.B && t.nB ? 1 : 0);
-    S.list = S.list.map(function (x) { return x.id === t.id ? Object.assign({}, x, { stamps: t.nStamps, photos: t.nPhotos, cert: !!t.cert, apE: !!ap.E, apB: !!ap.B, ready: ready }) : x; });
+    if (S.cur && S.cur.id === t.id) { S.cur.t = t; renderDetail(); }
+    var ap = t.approvals || {}, rd = t.redo || {};
+    var ready = PP.ALL.filter(function (it) { return !t.stamps[it[0]] && newSince(t.photos[it[0]], rd[it[0]]); }).length
+      + (!ap.E && newSince(partPhotos(t, 'E'), rd.E) ? 1 : 0) + (!ap.B && newSince(partPhotos(t, 'B'), rd.B) ? 1 : 0);
+    S.list = S.list.map(function (x) { return x.id === t.id ? Object.assign({}, x, { stamps: t.nStamps, photos: t.nPhotos, cert: !!t.cert, apE: !!ap.E, apB: !!ap.B, rd: Object.keys(rd).length, ready: ready }) : x; });
   }
+
+  /* ───────── 누르면 바로 반영하고, 뒤에서 차례로 저장 ───────── */
+  var Q = { list: [], busy: false, done: 0 };
+  function nowStr() { var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+  function applyLocal(t, op) {
+    var mark = { by: S.me.name, at: nowStr() };
+    t.redo = t.redo || {}; t.approvals = t.approvals || {};
+    if (op.a === 'adminStamp') op.keys.forEach(function (k) { if (op.on) { if (!t.stamps[k]) t.stamps[k] = mark; delete t.redo[k]; } else delete t.stamps[k]; });
+    if (op.a === 'adminApprove') { if (op.on) { if (!t.approvals[op.part]) t.approvals[op.part] = mark; delete t.redo[op.part]; } else delete t.approvals[op.part]; }
+    if (op.a === 'adminRedo') op.keys.forEach(function (k) {
+      if (op.on !== false) { if (k === 'E' || k === 'B') delete t.approvals[k]; else delete t.stamps[k]; t.redo[k] = mark; } else delete t.redo[k];
+    });
+    t.nStamps = PP.ALL.filter(function (it) { return t.stamps[it[0]]; }).length;
+  }
+  function act(op) {
+    if (!S.cur || !S.cur.t) return;
+    op.id = S.cur.id;
+    applyLocal(S.cur.t, op); setCur(S.cur.t);
+    Q.list.push(op); pump();
+  }
+  function pump() {
+    showSaving();
+    if (Q.busy || !Q.list.length) return;
+    var op = Q.list.shift();
+    // 연달아 누른 직인(같은 교육생 · 같은 찍기/취소)은 한 번에 보낸다
+    while (op.a === 'adminStamp' && Q.list.length && Q.list[0].a === 'adminStamp' && Q.list[0].id === op.id && Q.list[0].on === op.on) {
+      var nx = Q.list.shift(); op = { a: op.a, id: op.id, on: op.on, keys: op.keys.concat(nx.keys.filter(function (k) { return op.keys.indexOf(k) < 0; })) };
+    }
+    Q.busy = true;
+    var d = {}; Object.keys(op).forEach(function (k) { if (k !== 'a' && k !== 'tries') d[k] = op[k]; });
+    A(op.a, d).then(function (j) {
+      Q.busy = false; Q.done++;
+      if (j.t && !Q.list.some(function (x) { return x.id === op.id; })) setCur(j.t);   // 다 저장되면 서버 기록으로 맞춤
+      pump();
+    }, function (e) {
+      Q.busy = false;
+      if ((e.code === 'network' || e.code === 'server') && (op.tries || 0) < 3) {   // 신호가 약하면 잠시 뒤 다시
+        op.tries = (op.tries || 0) + 1; Q.list.unshift(op); showSaving(); setTimeout(pump, 1500 * op.tries); return;
+      }
+      PP.toast('저장하지 못했어요 · ' + PP.msg(e), 4500);
+      if (S.cur && S.cur.id === op.id && !Q.list.some(function (x) { return x.id === op.id; })) loadDetail(true);   // 서버 기록으로 되돌림
+      pump();
+    });
+  }
+  var savT = 0;
+  function showSaving() {
+    var el = document.getElementById('saving'), n = Q.list.length + (Q.busy ? 1 : 0);
+    if (!el) { el = document.createElement('div'); el.id = 'saving'; el.className = 'saving'; el.setAttribute('role', 'status'); el.hidden = true; document.body.appendChild(el); }
+    clearTimeout(savT);
+    if (n) { el.className = 'saving'; el.textContent = '저장 중' + (n > 1 ? ' · ' + n : '') + '…'; el.hidden = false; }
+    else if (!el.hidden) { el.className = 'saving ok'; el.textContent = '✔ 저장됨'; savT = setTimeout(function () { el.hidden = true; }, 1200); }
+  }
+  window.addEventListener('beforeunload', function (e) { if (Q.busy || Q.list.length) { e.preventDefault(); e.returnValue = ''; } });
+
   function renderDetail() {
     var m = document.getElementById('d-main'); if (!m || !S.cur || !S.cur.t) return;
     var t = S.cur.t, y = window.scrollY;
@@ -248,12 +316,10 @@ body{background:#F1ECE4}
   function locked(t) { return !!t.cert; }
   var PANEL = {
     items: function (t) {
-      var ready = PP.ALL.filter(function (it) { return !t.stamps[it[0]] && (t.photos[it[0]] || []).length; });
-      var h = t.cert ? '<p class="check">수료 인증이 끝나 직인을 바꿀 수 없어요.' + (isChief() ? ' 고치려면 [수료 인증]에서 인증을 취소해 주세요.' : '') + '</p>'
-        : ready.length ? '<button class="btn pri" type="button" data-bulk="' + ready.map(function (r) { return r[0]; }).join(',') + '">사진 올린 ' + ready.length + '개 항목에 한 번에 직인 찍기</button>' : '';
-      h += '<div class="sec-t">실습 CHECK<span>' + PP.PRAC.filter(function (i) { return t.stamps[i[0]]; }).length + ' / 3</span></div>';
+      var h = t.cert ? '<p class="check">수료 인증이 끝나 직인을 바꿀 수 없어요.' + (isChief() ? ' 고치려면 [수료 인증]에서 인증을 취소해 주세요.' : '') + '</p>' : '';
+      h += '<div class="sec-t">실습 CHECK<span>' + PP.PRAC.filter(function (i) { return t.stamps[i[0]]; }).length + ' / 3</span></div>' + allBar(t, PP.PRAC, '실습');
       h += PP.PRAC.map(function (it, i) { return row(t, it, i + 1); }).join('');
-      h += '<div class="sec-t">매뉴얼 인지<span>' + PP.MAN.filter(function (i) { return t.stamps[i[0]]; }).length + ' / 22</span></div>';
+      h += '<div class="sec-t">매뉴얼 인지<span>' + PP.MAN.filter(function (i) { return t.stamps[i[0]]; }).length + ' / 22</span></div>' + allBar(t, PP.MAN, '매뉴얼');
       h += PP.MAN.map(function (it, i) { return row(t, it, i + 1); }).join('');
       return h;
     },
@@ -262,19 +328,25 @@ body{background:#F1ECE4}
         var h = '';
         for (var i = 1; i <= n; i++) {
           var p = (t.photos[prefix + i] || [])[0];
-          h += p ? '<button class="cell has" type="button" data-ph="' + prefix + i + '" data-fid="' + esc(p.f) + '" aria-label="' + esc(PP.label(prefix + i)) + '"><img src="' + esc(PP.thumb(p.f, 300)) + '" alt="" loading="lazy"><span class="tag">' + lab + i + '</span></button>'
+          var rdp = (t.redo || {})[prefix];
+          h += p ? '<button class="cell has" type="button" data-ph="' + prefix + i + '" data-fid="' + esc(p.f) + '" aria-label="' + esc(PP.label(prefix + i)) + '"><img src="' + esc(PP.thumb(p.f, 300)) + '" alt="" loading="lazy"><span class="tag">' + lab + i + '</span>' + (rdp && p.at > rdp.at ? '<span class="newtag">새 사진</span>' : '') + '</button>'
             : '<span class="cell">' + lab + i + '</span>';
         }
         return '<div class="grid">' + h + '</div>';
       }
       function apr(part, n) {
-        var a = (t.approvals || {})[part], E = part === 'E', name = E ? '실기평가' : '비어존';
+        var a = (t.approvals || {})[part], rd = (t.redo || {})[part], E = part === 'E', name = E ? '실기평가' : '비어존';
+        var redoBtn = (S.serverV || 1) >= 5 ? '<button class="btn undo" type="button" data-redo="' + part + '">재인증</button>' : '';
         if (a) return '<div class="row done"><div class="row-h"><span>' + (E ? '실기평가 합격' : '비어존 인증') + '</span></div><div class="row-b"><div class="shots"><span class="apr-t">사진 ' + n + '장 전체 인증</span></div><div class="act"><span class="stampbox">' + PP.stamp('good', E ? 'EV' : 'BZ') + '</span><small>' + esc(a.by) + ' · ' + esc(PP.short(a.at)) + '</small>'
-          + (locked(t) ? '' : '<button class="btn undo" type="button" data-apr="' + part + '" data-on="0">취소</button>') + '</div></div></div>';
+          + (locked(t) ? '' : '<span class="two"><button class="btn undo" type="button" data-apr="' + part + '" data-on="0">취소</button>' + redoBtn + '</span>') + '</div></div></div>';
         if (locked(t)) return '';
+        if (rd) return '<div class="row redo"><div class="row-h"><span>' + name + ' 재인증 요청</span></div><div class="row-b"><div class="shots"><span class="apr-t">' + (newSince(partPhotos(t, part), rd) ? '새 사진이 올라왔어요. 확인하고 다시 인증해 주세요.' : '교육생이 다시 만들어 올리기를 기다리고 있어요.') + '</span></div>'
+          + '<div class="act"><span class="redo-b">↺ 재인증</span><small>' + esc(rd.by) + ' · ' + esc(PP.short(rd.at)) + '</small><button class="btn undo" type="button" data-redo-off="' + part + '">요청 취소</button></div></div></div>'
+          + (n ? '<button class="btn pri apr" type="button" data-apr="' + part + '" data-on="1">' + name + ' 사진 ' + n + '장 모두 확인 · 전체 인증</button>' : '');
         if (!n) return '<p class="check">아직 올린 ' + name + ' 사진이 없어요.</p>';
-        if ((S.serverV || 1) < 4) return '<p class="check">' + name + ' 전체 인증은 기록 서버를 새 코드(v4)로 바꾼 뒤에 쓸 수 있어요.</p>';
-        return '<button class="btn pri apr" type="button" data-apr="' + part + '" data-on="1">' + name + ' 사진 ' + n + '장 모두 확인 · 전체 인증</button>';
+        if ((S.serverV || 1) < 4) return '<p class="check">' + name + ' 전체 인증은 기록 서버를 새 코드로 바꾼 뒤에 쓸 수 있어요.</p>';
+        return '<div class="allbar"><button class="btn pri apr" type="button" data-apr="' + part + '" data-on="1">' + name + ' 사진 ' + n + '장 모두 확인 · 전체 인증</button>'
+          + ((S.serverV || 1) >= 5 ? '<button class="btn ghost" type="button" data-redo="' + part + '">재인증</button>' : '') + '</div>';
       }
       var ev = 0, bz = 0; for (var i = 1; i <= PP.EVAL; i++) if (t.photos['E' + i]) ev++; for (var j = 1; j <= PP.BEER; j++) if (t.photos['B' + j]) bz++;
       return '<div class="sec-t">실기평가 사진<span>' + ev + ' / ' + PP.EVAL + '</span></div>' + grid('E', PP.EVAL, '') + apr('E', ev)
@@ -306,13 +378,25 @@ body{background:#F1ECE4}
         + p('포부', pl.a) + p('1달 뒤 내 모습', pl.b) + p('1년 후 나에게', pl.c);
     }
   };
+  function allBar(t, list, name) {
+    if (locked(t)) return '';
+    var un = list.filter(function (it) { return !t.stamps[it[0]]; }), done = list.length - un.length;
+    var h = '';
+    if (un.length) h += '<button class="btn pri" type="button" data-all="' + un.map(function (r) { return r[0]; }).join(',') + '" data-on="1">' + name + ' ' + (done ? '남은 ' + un.length + '개' : un.length + '개') + ' 전체 인증</button>';
+    if (done) h += '<button class="btn ghost" type="button" data-all="' + list.filter(function (it) { return t.stamps[it[0]]; }).map(function (r) { return r[0]; }).join(',') + '" data-on="0">전체 취소</button>';
+    return '<div class="allbar">' + h + '</div>';
+  }
   function row(t, it, no) {
-    var key = it[0], ph = t.photos[key] || [], st = t.stamps[key];
-    var shots = ph.length ? ph.map(function (p) { return '<button class="shot" type="button" data-ph="' + key + '" data-fid="' + esc(p.f) + '" aria-label="' + esc(it[1]) + ' 사진 크게 보기"><img src="' + esc(PP.thumb(p.f, 200)) + '" alt="" loading="lazy"></button>'; }).join('')
+    var key = it[0], ph = t.photos[key] || [], st = t.stamps[key], rd = !st && (t.redo || {})[key], v5 = (S.serverV || 1) >= 5;
+    var shots = ph.length ? ph.map(function (p) { return '<button class="shot" type="button" data-ph="' + key + '" data-fid="' + esc(p.f) + '" aria-label="' + esc(it[1]) + ' 사진 크게 보기"><img src="' + esc(PP.thumb(p.f, 200)) + '" alt="" loading="lazy">' + (rd && p.at > rd.at ? '<span class="newtag">새 사진</span>' : '') + '</button>'; }).join('')
       : '<span class="nophoto">사진 없음</span>';
-    var act = st ? '<span class="stampbox">' + PP.stamp('good', key) + '</span><small>' + esc(st.by) + ' · ' + esc(PP.short(st.at)) + '</small>' + (locked(t) ? '' : '<button class="btn undo" type="button" data-stamp="' + key + '" data-on="0">취소</button>')
-      : locked(t) ? '<small>직인 없음</small>' : '<button class="btn pri stampit" type="button" data-stamp="' + key + '" data-on="1">직인 찍기</button>';
-    return '<div class="row' + (st ? ' done' : '') + '"><div class="row-h"><span class="n">' + no + '</span><span>' + esc(it[1]) + '</span></div><div class="row-b"><div class="shots">' + shots + '</div><div class="act">' + act + '</div></div></div>';
+    var act;
+    if (st) act = '<span class="stampbox">' + PP.stamp('good', key) + '</span><small>' + esc(st.by) + ' · ' + esc(PP.short(st.at)) + '</small>'
+      + (locked(t) ? '' : '<span class="two"><button class="btn undo" type="button" data-stamp="' + key + '" data-on="0">취소</button>' + (v5 ? '<button class="btn undo" type="button" data-redo="' + key + '">재인증</button>' : '') + '</span>');
+    else if (locked(t)) act = '<small>직인 없음</small>';
+    else if (rd) act = '<span class="redo-b">↺ 재인증 요청</span><small>' + esc(rd.by) + ' · ' + esc(PP.short(rd.at)) + '</small><button class="btn pri stampit" type="button" data-stamp="' + key + '" data-on="1">직인 찍기</button><button class="btn undo" type="button" data-redo-off="' + key + '">요청 취소</button>';
+    else act = '<button class="btn pri stampit" type="button" data-stamp="' + key + '" data-on="1">직인 찍기</button>' + (v5 && ph.length ? '<button class="btn undo" type="button" data-redo="' + key + '">재인증</button>' : '');
+    return '<div class="row' + (st ? ' done' : rd ? ' redo' : '') + '"><div class="row-h"><span class="n">' + no + '</span><span>' + esc(it[1]) + '</span></div><div class="row-b"><div class="shots">' + shots + '</div><div class="act">' + act + '</div></div></div>';
   }
 
   /* ───────── 누르기 ───────── */
@@ -325,30 +409,21 @@ body{background:#F1ECE4}
     if (b.hasAttribute('data-id')) return showDetail(b.getAttribute('data-id'));
     if (b.hasAttribute('data-tab')) { S.tab = b.getAttribute('data-tab'); renderDetail(); return; }
     if (b.hasAttribute('data-ph')) return openViewer(b.getAttribute('data-ph'), b.getAttribute('data-fid'));
-    if (b.hasAttribute('data-stamp')) return stamp([b.getAttribute('data-stamp')], b.getAttribute('data-on') === '1', b);
-    if (b.hasAttribute('data-bulk')) {
-      if (b.getAttribute('data-sure') !== '1') { b.setAttribute('data-sure', '1'); b.textContent = '한 번 더 누르면 ' + b.getAttribute('data-bulk').split(',').length + '개에 직인을 찍어요'; return; }
-      return stamp(b.getAttribute('data-bulk').split(','), true, b);
+    if (b.hasAttribute('data-stamp')) return stamp([b.getAttribute('data-stamp')], b.getAttribute('data-on') === '1');
+    if (b.hasAttribute('data-all')) {   // 전체 인증 · 전체 취소는 한 번 더 눌러 확인
+      var keys = b.getAttribute('data-all').split(','), on = b.getAttribute('data-on') === '1';
+      if (b.getAttribute('data-sure') !== '1') { b.setAttribute('data-sure', '1'); b.textContent = on ? '한 번 더 누르면 ' + keys.length + '개 인증' : '한 번 더 누르면 취소'; return; }
+      return stamp(keys, on);
     }
-    if (b.hasAttribute('data-apr')) return approve(b.getAttribute('data-apr'), b.getAttribute('data-on') === '1', b);
+    if (b.hasAttribute('data-redo')) { act({ a: 'adminRedo', keys: [b.getAttribute('data-redo')], on: true }); PP.toast('재인증을 요청했어요. 교육생 여권에 다시 만들기가 표시돼요'); return; }
+    if (b.hasAttribute('data-redo-off')) { act({ a: 'adminRedo', keys: [b.getAttribute('data-redo-off')], on: false }); return; }
+    if (b.hasAttribute('data-apr')) { act({ a: 'adminApprove', part: b.getAttribute('data-apr'), on: b.getAttribute('data-on') === '1' }); return; }
     if (b.hasAttribute('data-cert')) return certify(b.getAttribute('data-cert') === '1', b);
   });
   function spin(b) { b.classList.add('turn'); } function stop(b) { b.classList.remove('turn'); }
-  function stamp(keys, on, b) {
-    b.disabled = true;
-    A('adminStamp', { id: S.cur.id, keys: keys, on: on }).then(function (j) {
-      setCur(j.t);
-      if (on) { var el = document.querySelector('[data-stamp="' + keys[0] + '"][data-on="0"]'); var s = el && el.parentNode.querySelector('.stamp'); if (s && keys.length === 1) s.classList.add('pop'); }
-      PP.toast(on ? (keys.length > 1 ? j.changed + '개 항목에 직인을 찍었어요' : '직인을 찍었어요') : '직인을 취소했어요');
-    }, function (e) { b.disabled = false; PP.toast(PP.msg(e)); });
-  }
-  function approve(part, on, b) {
-    var name = part === 'E' ? '실기평가' : '비어존';
-    if (b.getAttribute('data-sure') !== '1') { b.setAttribute('data-sure', '1'); b.textContent = on ? '한 번 더 누르면 ' + name + ' 전체 인증을 해요' : '한 번 더 누르면 취소'; return; }
-    b.disabled = true;
-    A('adminApprove', { id: S.cur.id, part: part, on: on }).then(function (j) {
-      setCur(j.t); PP.toast(on ? name + ' 사진 전체를 인증했어요' : name + ' 인증을 취소했어요');
-    }, function (e) { b.disabled = false; PP.toast(PP.msg(e), 4000); });
+  function stamp(keys, on) {
+    act({ a: 'adminStamp', keys: keys, on: on });
+    if (on && keys.length === 1) { var el = document.querySelector('[data-stamp="' + keys[0] + '"][data-on="0"]'); var s = el && el.closest('.act').querySelector('.stamp'); if (s) s.classList.add('pop'); }
   }
   function certify(on, b) {
     if (b.getAttribute('data-sure') !== '1') { b.setAttribute('data-sure', '1'); b.textContent = on ? '한 번 더 누르면 금장 씰을 찍어요' : '한 번 더 누르면 인증을 취소해요'; return; }
