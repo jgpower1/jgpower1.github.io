@@ -240,7 +240,7 @@ body{background:#F1ECE4}
     m.innerHTML = '<div class="who"><button class="pf" type="button" ' + (t.profile ? 'data-ph="PF" data-fid="' + esc(t.profile) + '"' : 'disabled') + ' aria-label="여권 사진">' + (t.profile ? '<img src="' + esc(PP.thumb(t.profile, 300)) + '" alt="">' : '사진 없음') + '</button>'
       + '<dl><dt>이름</dt><dd>' + esc(t.name) + '</dd><dt>점포</dt><dd>' + esc(t.store) + '</dd><dt>기수</dt><dd>' + esc(t.cohort) + '</dd>'
       + '<dt>매장</dt><dd>' + esc([t.type, t.kind].filter(Boolean).join(' · ') || '-') + '</dd><dt>직책</dt><dd>' + esc(t.role || '-') + '</dd>'
-      + '<dt>강사</dt><dd>' + esc(t.coach || '-') + '</dd><dt>번호</dt><dd>뒤 ' + esc(t.phone4) + '</dd></dl></div>'
+      + '<dt>번호</dt><dd>뒤 ' + esc(t.phone4) + '</dd></dl></div>'
       + '<div class="tabs" role="tablist">' + tabs.map(function (b) { return '<button class="tab" type="button" role="tab" data-tab="' + b[0] + '" aria-selected="' + (S.tab === b[0]) + '">' + b[1] + '</button>'; }).join('') + '</div>'
       + '<div class="panel" role="tabpanel">' + PANEL[S.tab](t) + '</div>';
     window.scrollTo(0, y);

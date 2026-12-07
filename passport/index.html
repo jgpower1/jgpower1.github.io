@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="icons/app-apple-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Marcellus+SC&family=Nanum+Pen+Script&family=Cinzel:wght@700;900&family=Cormorant+Garamond:ital@1&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Marcellus+SC&family=Nanum+Pen+Script&family=Cinzel:wght@700;900&family=Cormorant+Garamond:ital,wght@0,700;1,400&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="core.css?v=3">
 <style>
 body{background:#EFE5D0}
@@ -150,26 +150,6 @@ main.pages{flex:1;padding:12px 12px 100px}
 .cell.has img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cell .tag{position:absolute;left:8px;top:8px;background:rgba(43,33,24,.7);color:#fff;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700}
 
-/* 14쪽 */
-.score{width:100%;border-collapse:collapse;font-size:15px;background:rgba(255,255,255,.85)}
-.score th{background:var(--cream);color:var(--br);text-align:left;padding:8px;border-bottom:1px solid #C9B48A}
-.score td{padding:9px 8px;border-bottom:1px solid var(--line);line-height:1.4}
-.score .r{text-align:right;width:52px}
-.score .c{text-align:center;width:64px;border-left:1px solid var(--line);font-weight:700;font-family:var(--ui)}
-.score tr.tot td{font-weight:700;border-bottom:1.5px solid var(--br)}
-.grades{display:flex;align-items:center;gap:8px;margin:16px 0;font-size:14px;flex-wrap:wrap}
-.gp{display:inline-flex;align-items:center;gap:6px;border:1.5px solid currentColor;border-radius:16px;padding:5px 12px;opacity:.45}
-.gp.on{opacity:1;font-weight:700;box-shadow:0 0 0 3px rgba(255,198,45,.45)}
-.gp.g1{color:var(--br)} .gp.g2{color:var(--silver)} .gp.g3{color:var(--gold)}
-.p14-st{display:flex;justify-content:space-around;margin:10px 0 16px}
-.st-box{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13.5px;color:var(--mute)}
-.st-box .ring{--s:96px;width:96px;height:96px;border-radius:50%;border:1.5px dashed #C9B48A;display:flex;align-items:center;justify-content:center}
-.st-box .ring.on{border:0}
-.sig-row{display:grid;grid-template-columns:auto 1fr;gap:12px 14px;align-items:end;font-size:15px}
-.sig-row span:nth-child(odd){color:var(--mute)}
-.sig-row span:nth-child(even){border-bottom:1px solid var(--br2);min-height:30px;display:flex;align-items:center;justify-content:space-between}
-.inbox{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:2px solid var(--red);color:var(--red);font-weight:900;font-size:15px;transform:rotate(-8deg);font-family:var(--ui)}
-
 /* 15쪽 */
 .pl{display:flex;flex-direction:column;gap:6px;margin-bottom:18px}
 .pl label{font-size:15px;font-weight:700;color:var(--br)}
@@ -182,18 +162,21 @@ main.pages{flex:1;padding:12px 12px 100px}
 
 /* 16쪽 */
 .cert{border:3px double var(--br);border-radius:6px;padding:20px 14px 18px;text-align:center;background:rgba(255,255,255,.88)}
-.cert h2{margin:0;font-family:var(--cz);font-size:19px;letter-spacing:.08em;color:var(--br)}
-.cert .en{margin:10px 0 4px;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:16px;color:#5A4A3D;line-height:1.35}
+.cert h2{margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:31px;line-height:1.08;letter-spacing:.01em;color:var(--br)}
+.cert .en{margin:4px 0 4px;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:16px;color:#5A4A3D;line-height:1.35}
 .cert .ko{margin:4px 0 16px;font-size:15px;line-height:1.6}
-.cert .who{display:grid;grid-template-columns:auto 1fr;gap:10px 12px;text-align:left;font-size:15.5px;margin:0 6px 10px}
+.cert .who{display:grid;grid-template-columns:auto 1fr;gap:10px 12px;text-align:left;font-size:15.5px;margin:18px 6px 14px}
+.cert .who.date{margin:0 6px 4px}
+.cert .who span.tbd{color:#B5A27A;font-weight:400;font-size:13px}
 .cert .who span:nth-child(odd){color:var(--mute)}
 .cert .who span:nth-child(even){border-bottom:1px solid var(--br2);font-weight:700}
 .seal-wrap{position:relative;width:62%;max-width:240px;margin:14px auto 34px}
 .seal-wrap svg.ribbon{position:absolute;left:18%;width:64%;top:80%;height:auto;z-index:0}
 .seal-wrap .seal{z-index:1}
 .seal-empty{width:62%;max-width:240px;aspect-ratio:1;margin:14px auto 18px;border-radius:50%;border:2px dashed #C9B48A;display:flex;align-items:center;justify-content:center;
-  text-align:center;color:var(--mute);font-size:14px;line-height:1.5;padding:18px}
+  text-align:center;color:var(--mute);font-size:14px;line-height:1.5;padding:18px;word-break:keep-all}
 .cert .when{font-size:14px;color:var(--mute)}
+.cert .prm{margin:14px 0 0;padding-top:10px;border-top:1px dashed #C9B48A;font-size:12.5px;line-height:1.5;color:var(--mute)}
 
 /* 서명 창 */
 .pad{width:100%;height:190px;border:1.5px solid #C9B48A;border-radius:12px;background:#fff;touch-action:none;display:block}
@@ -236,7 +219,6 @@ main.pages{flex:1;padding:12px 12px 100px}
     { id: 'man', t: '매뉴얼 인지', dish: 'bburinkle' },
     { id: 'eval', t: '실기평가 사진', dish: 'kwasakmozza' },
     { id: 'beer', t: '비어존 제품 사진', dish: 'alssakking' },
-    { id: 'p14', t: '14쪽 · 수료 확인', dish: 'yangnyeomking' },
     { id: 'p15', t: '15쪽 · 나의 다짐', dish: 'banban' },
     { id: 'p16', t: '16쪽 · 수료 인증', dish: 'kwasakmozza' }
   ];
@@ -341,7 +323,7 @@ main.pages{flex:1;padding:12px 12px 100px}
     renderInstallBtn();
   }
 
-  var CH = { type: ['딜리버리', '비어존', '기타'], kind: ['신규 개설', '양도양수'], role: ['점주', '점장·매니저', '직원'] };
+  var CH = { type: ['딜리버리', '비어존', '면특화 비어존', '면특화 딜리버리', '직원 교육', '기타'], kind: ['신규 개설', '양도양수'], role: ['점주', '점장·매니저', '직원'] };
   function chips(group, cur) {
     return '<div class="chips" role="group" data-group="' + group + '">' + CH[group].map(function (v) {
       return '<button type="button" class="chip" aria-pressed="' + (v === cur) + '" data-v="' + esc(v) + '">' + esc(v) + '</button>';
@@ -516,19 +498,17 @@ main.pages{flex:1;padding:12px 12px 100px}
       return '<section class="pg">' + head('PASSPORT', '여권 정보', '1') + '<div class="p1-top"><button type="button" class="pf" data-add="PF" aria-label="여권 사진 넣기">' + photo + '</button>'
         + '<dl class="dl"><dt>성명</dt><dd>' + esc(t.name) + '</dd><dt>점포명</dt><dd>' + esc(t.store) + '</dd><dt>기수</dt><dd>' + esc(t.cohort) + '</dd></dl></div>'
         + '<div class="p1-f"><div class="field"><span class="lab">직책</span>' + chips('role', t.role) + '</div>'
-        + '<div class="field"><label for="f-coach">담당 강사</label><input class="inp" id="f-coach" data-info="coach" value="' + esc(t.coach) + '" maxlength="20" placeholder="강사님 이름"></div>'
         + '<div class="field"><span class="lab">구분</span>' + chips('kind', t.kind) + '</div>'
         + '<div class="field"><span class="lab">매장 타입</span>' + chips('type', t.type) + '</div></div>'
-        + '<div class="oath"><span class="oath-t">나의 서약</span><p class="pen">bhc와 함께 매뉴얼을 준수하면서 운영하겠습니다. 내가 bhc의 얼굴이고 대표다라고 생각하며 운영할 것을 다짐합니다.</p>'
+        + '<div class="oath"><span class="oath-t">나의 서약</span><p class="pen">교육 기간 동안 배운 bhc 매뉴얼에 맞게 매장에서도 동일하게 조리하고 매뉴얼 준수하며 운영하겠습니다.</p>'
         + '<div class="sign"><span>소지자 서명</span><button type="button" class="sign-box" data-sign aria-label="서명하기">' + sign + '</button></div></div>'
         + '<p class="save-note" id="save-note" role="status"></p></section>';
     },
     p2: function () {
       return '<section class="pg">' + head('GUIDE', '사용법과 5일 일정', '2')
-        + '<ol class="how"><li><span>실습을 마칠 때마다 그 항목에 <b>사진</b>을 올려요. 한 항목에 3장까지예요.</span></li>'
+        + '<ol class="how"><li><span>실습을 마칠 때마다 <b>실습 강사님께 확인</b> 후 제품 <b>사진</b>을 올려요.</span></li>'
         + '<li><span>강사님이 확인하면 항목 옆에 <b>GOOD 직인</b>이 찍혀요. 위쪽 ↻을 누르면 바로 보여요.</span></li>'
-        + '<li><span>4일차 <b>실기평가</b> 치킨 4마리와 <b>비어존 제품</b> 사진(10장까지)도 올려요.</span></li>'
-        + '<li><span>마지막 날 <b>나의 다짐</b>을 쓰고, 가맹교육팀장이 수료 인증을 하면 <b>금장 씰</b>이 찍혀요.</span></li>'
+        + '<li><span>실습 조리 <b>실기평가</b> 사진을 강사님께 확인 후 올리면 <b>실기평가 수료</b>예요.</span></li>'
         + '<li><span>매장에 돌아가서도 이 앱을 열면 내 사진과 직인을 <b>언제든</b> 다시 볼 수 있어요.</span></li></ol>'
         + '<table class="days"><tr><th>1일차</th><td>실습장 안내, 소독액·기름 채우기, 야채 정선, 배터믹스·시즈닝·소스 준비</td></tr>'
         + '<tr><th>2일차</th><td>신선육 물빼기·절각, 뿌링클 계열, 맛초킹·레드킹, 닭똥집튀김, 기름 관리·CS 클레임</td></tr>'
@@ -554,24 +534,6 @@ main.pages{flex:1;padding:12px 12px 100px}
       for (var i = 1; i <= PP.BEER; i++) h += cell('B' + i, '제품 ' + i, '비어존 제품 ' + i);
       return '<section class="pg">' + head('BEER ZONE', '비어존 제품 사진', '') + (S.t.cert ? '<p class="locknote">수료 인증이 끝난 여권이라 사진을 더 올리거나 지울 수 없어요. 올린 사진과 직인은 언제든 볼 수 있어요.</p>' : '') + '<p class="lead">비어존 실습에서 만든 제품을 10장까지 올릴 수 있어요.</p><div class="grid">' + h + '</div></section>';
     },
-    p14: function () {
-      var t = S.t, sc = t.scores || {}, c = t.cert, g = t.grade;
-      function v(x) { return x == null ? '' : x; }
-      var gp = [['수료', 'g1'], ['실버', 'g2'], ['골드', 'g3']].map(function (x) { return '<span class="gp ' + x[1] + (t.scored && g === x[0] ? ' on' : '') + '">' + (t.scored && g === x[0] ? '☑' : '☐') + ' ' + x[0] + '</span>'; }).join('');
-      var st2 = c && (c.grade === '골드' || c.grade === '실버') ? PP.stamp(c.grade === '골드' ? 'gold' : 'silver', 'cert2') : '';
-      return '<section class="pg">' + head('FINAL', '수료 확인', '14')
-        + '<table class="score"><tr><th>항목</th><th class="r">배점</th><th class="c">점수</th></tr>'
-        + '<tr><td>이론 TEST (4회 평균)</td><td class="r">40</td><td class="c">' + v(sc.t) + '</td></tr>'
-        + '<tr><td>복합주문 실기평가</td><td class="r">40</td><td class="c">' + v(sc.p) + '</td></tr>'
-        + '<tr><td>청소·산가관리·<br>고객 대하는 미소 등</td><td class="r">20</td><td class="c">' + v(sc.a) + '</td></tr>'
-        + '<tr class="tot"><td>합계</td><td class="r">100</td><td class="c">' + (t.scored ? t.total : '') + '</td></tr></table>'
-        + (t.scored ? '' : '<p class="lead" style="margin:10px 0 0">점수는 강사님이 입력하면 나타나요.</p>')
-        + '<div class="grades"><span style="color:var(--mute)">인증 등급</span>' + gp + '</div>'
-        + '<div class="p14-st"><div class="st-box"><span class="ring' + (c ? ' on' : '') + '">' + (c ? PP.stamp('done', 'cert1') : '') + '</span>수료 도장</div>'
-        + '<div class="st-box"><span class="ring' + (st2 ? ' on' : '') + '">' + st2 + '</span>인증 도장</div></div>'
-        + '<div class="sig-row"><span>수료일</span><span>' + (c ? esc(PP.day(c.at)) : '') + '</span>'
-        + '<span>가맹교육팀장</span><span>' + (c ? '<b class="pen" style="margin:0;font-size:26px">' + esc(c.by) + '</b><span class="inbox">인</span>' : '<span></span><span style="color:var(--mute)">(인)</span>') + '</span></div></section>';
-    },
     p15: function () {
       var t = S.t, d = PP.store.get(KDRAFT, null), pl = t.pledge || {};
       if (d && d.id === t.id) pl = { a: d.a, b: d.b, c: d.c };
@@ -584,12 +546,14 @@ main.pages{flex:1;padding:12px 12px 100px}
     p16: function () {
       var t = S.t, c = t.cert;
       var ribbon = '<svg class="ribbon" viewBox="0 0 100 60" aria-hidden="true"><path d="M14 0 L34 0 L30 60 L20 48 L8 58 Z" fill="#4E352A"/><path d="M66 0 L86 0 L92 58 L80 48 L70 60 Z" fill="#FFC62D" stroke="#4E352A" stroke-width="1.2"/></svg>';
-      return '<section class="pg">' + head('', '수료 인증', '16') + '<div class="cert"><h2>CERTIFICATE<br>OF COMPLETION</h2>'
-        + '<p class="en">This certifies that the bearer has completed the bhc Basic Course with excellence.</p>'
-        + '<p class="ko">위 사람은 bhc 가맹점 기초과정을<br>우수하게 수료하였음을 인증합니다.</p>'
+      return '<section class="pg">' + head('', '수료 인증', '16') + '<div class="cert"><h2>Certificate<br>of Completion</h2>'
         + '<div class="who"><span>성명</span><span>' + esc(t.name) + '</span><span>점포명</span><span>' + esc(t.store) + '</span></div>'
-        + (c ? '<div class="seal-wrap">' + ribbon + PP.seal() + '</div><p class="when">' + esc(PP.day(c.at)) + ' · bhc 가맹교육팀</p>'
-          : '<div class="seal-empty">가맹교육팀장이 수료 인증을 하면<br>여기에 금장 씰이 찍혀요</div>')
+        + '<p class="en">This certifies that the above-named has completed the bhc Basic Course.</p>'
+        + '<p class="ko">위 사람은 bhc 가맹점 기초과정을<br>수료하였음을 인증합니다.</p>'
+        + '<div class="who date"><span>수료일</span><span>' + (c ? esc(PP.day(c.at)) : '<span class="tbd">수료 인증 때 함께 나와요</span>') + '</span></div>'
+        + (c ? '<div class="seal-wrap">' + ribbon + PP.seal() + '</div><p class="when">bhc 가맹교육팀</p>'
+          : '<div class="seal-empty">가맹교육팀장이<br>수료 인증을 하면<br>여기에 금장 씰과<br>수료일이 함께 나와요</div>')
+        + '<p class="prm">공식 수료증은 PRM에 업로드되니 확인 부탁드립니다.</p>'
         + '</div></section>';
     }
   };
@@ -641,7 +605,7 @@ main.pages{flex:1;padding:12px 12px 100px}
   function saveInfoSoon() { clearTimeout(infoT); note('저장 중…'); infoT = setTimeout(saveInfo, 700); }
   function saveInfo() {
     var root = document.getElementById('pages');
-    var d = { id: S.me.id, token: S.me.token, role: chipVal(root, 'role'), kind: chipVal(root, 'kind'), type: chipVal(root, 'type'), coach: valOf('f-coach').trim() };
+    var d = { id: S.me.id, token: S.me.token, role: chipVal(root, 'role'), kind: chipVal(root, 'kind'), type: chipVal(root, 'type') };
     PP.api('saveInfo', d).then(function (j) { S.t = j.t; PP.store.set(KT, j.t); note('저장했어요 ✓'); }, function (e) { note(PP.msg(e), true); });
   }
   function flushDraft() { if (S.page === 'p15' && document.getElementById('pl-a')) { clearTimeout(plT); savePledge(false); } }
@@ -732,7 +696,6 @@ main.pages{flex:1;padding:12px 12px 100px}
     if (id === 'man') { var m = PP.MAN.filter(function (i) { return t.stamps[i[0]]; }).length; return [m + ' / 22', m === 22]; }
     if (id === 'eval') return [c.ev + ' / 4', c.ev === 4];
     if (id === 'beer') return [c.bz + '장', 0];
-    if (id === 'p14') return [t.scored ? t.total + '점' : '', t.cert];
     if (id === 'p15') return [(t.pledge && (t.pledge.a || t.pledge.c)) ? '✔' : '', !!(t.pledge && t.pledge.a)];
     if (id === 'p16') return [t.cert ? '✔ 금장 씰' : '', !!t.cert];
     return ['', 0];
