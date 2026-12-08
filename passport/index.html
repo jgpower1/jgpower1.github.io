@@ -315,6 +315,10 @@ main.pages{flex:1;padding:12px 12px 100px}
     if (!typing) renderPage();
     renderProg(); renderBar();
   }
+  window.PPbusy = function () {
+    var ae = document.activeElement;
+    return !!(S.pend.length || S.memUp.length || document.querySelector('.viewer') || !mdl.hidden || (ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName)));
+  };
   var syncing = false;
   function sync(manual) {
     if (!S.me || syncing) return Promise.resolve();
@@ -949,6 +953,20 @@ main.pages{flex:1;padding:12px 12px 100px}
   window.__pp = S;
 })();
 </script>
-<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
+<script>
+/* 새 버전이 올라오면: 앱을 다시 켜거나 돌아올 때 확인하고, 하던 일이 없으면 저절로 새 화면으로 */
+if ('serviceWorker' in navigator) {
+  var swHad = !!navigator.serviceWorker.controller, swDone = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!swHad || swDone || (window.PPbusy && window.PPbusy())) return;
+    swDone = true; location.reload();
+  });
+  addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) reg.update().catch(function () {}); });
+    }).catch(function () {});
+  });
+}
+</script>
 </body>
 </html>
