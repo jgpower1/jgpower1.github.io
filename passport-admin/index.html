@@ -92,6 +92,8 @@ body{background:#F1ECE4}
 .allbar .btn{min-height:46px;font-size:14.5px}
 .allbar .btn.pri{flex:1 1 auto}
 .allbar .btn.ghost{flex:0 0 auto;width:auto;padding:6px 12px}
+.allbar .btn:disabled{opacity:.45}
+.panel .row.done,.panel .row.redo{margin-bottom:8px}
 .saving{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:var(--br);color:#fff;border-radius:20px;padding:7px 16px;font-size:13.5px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none}
 .saving.ok{background:var(--ok)}
 .mem-btn{margin:2px 0 12px;min-height:52px;font-size:15px}
@@ -416,18 +418,18 @@ body{background:#F1ECE4}
         var redoBtn = (S.serverV || 1) >= 5 ? '<button class="btn undo" type="button" data-redo="' + part + '">재인증</button>' : '';
         if (a) return '<div class="row done"><div class="row-h"><span>' + (E ? '실기평가 합격' : '비어존 인증') + '</span></div><div class="row-b"><div class="shots"><span class="apr-t">사진 ' + n + '장 전체 인증</span></div><div class="act"><span class="stampbox">' + PP.stamp('good', E ? 'EV' : 'BZ') + '</span><small>' + esc(a.by) + ' · ' + esc(PP.short(a.at)) + '</small>'
           + (locked(t) ? '' : '<span class="two"><button class="btn undo" type="button" data-apr="' + part + '" data-on="0">취소</button>' + redoBtn + '</span>') + '</div></div></div>';
-        if (locked(t)) return '';
+        if (locked(t)) return '<p class="check">수료 인증이 끝나 ' + name + ' 인증을 바꿀 수 없어요.</p>';
         if (rd) return '<div class="row redo"><div class="row-h"><span>' + name + ' 재인증 요청</span></div><div class="row-b"><div class="shots"><span class="apr-t">' + (newSince(partPhotos(t, part), rd) ? '새 사진이 올라왔어요. 확인하고 다시 인증해 주세요.' : '교육생이 다시 만들어 올리기를 기다리고 있어요.') + '</span></div>'
           + '<div class="act"><span class="redo-b">↺ 재인증</span><small>' + esc(rd.by) + ' · ' + esc(PP.short(rd.at)) + '</small><button class="btn undo" type="button" data-redo-off="' + part + '">요청 취소</button></div></div></div>'
           + (n ? '<button class="btn pri apr" type="button" data-apr="' + part + '" data-on="1">' + name + ' 사진 ' + n + '장 모두 확인 · 전체 인증</button>' : '');
-        if (!n) return '<p class="check">아직 올린 ' + name + ' 사진이 없어요.</p>';
+        if (!n) return '<div class="allbar"><button class="btn pri apr" type="button" disabled>' + name + ' 전체 인증 · 사진이 올라오면 누를 수 있어요</button></div>';
         if ((S.serverV || 1) < 4) return '<p class="check">' + name + ' 전체 인증은 기록 서버를 새 코드로 바꾼 뒤에 쓸 수 있어요.</p>';
         return '<div class="allbar"><button class="btn pri apr" type="button" data-apr="' + part + '" data-on="1">' + name + ' 사진 ' + n + '장 모두 확인 · 전체 인증</button>'
           + ((S.serverV || 1) >= 5 ? '<button class="btn ghost" type="button" data-redo="' + part + '">재인증</button>' : '') + '</div>';
       }
       var ev = 0, bz = 0; for (var i = 1; i <= PP.EVAL; i++) if (t.photos['E' + i]) ev++; for (var j = 1; j <= PP.BEER; j++) if (t.photos['B' + j]) bz++;
-      return '<div class="sec-t">실기평가 사진<span>' + ev + ' / ' + PP.EVAL + '</span></div>' + grid('E', PP.EVAL, '') + apr('E', ev)
-        + '<div class="sec-t">비어존 제품<span>' + bz + ' / ' + PP.BEER + '</span></div>' + grid('B', PP.BEER, '') + apr('B', bz);
+      return '<div class="sec-t">실기평가 사진<span>' + ev + ' / ' + PP.EVAL + '</span></div>' + apr('E', ev) + grid('E', PP.EVAL, '')
+        + '<div class="sec-t">비어존 제품<span>' + bz + ' / ' + PP.BEER + '</span></div>' + apr('B', bz) + grid('B', PP.BEER, '');
     },
     cert: function (t) {
       var c = t.cert, ap = t.approvals || {};
