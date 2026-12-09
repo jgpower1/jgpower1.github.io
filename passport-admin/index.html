@@ -113,6 +113,20 @@ body{background:#F1ECE4}
 .vmeta b{font-size:15px}.vmeta small{font-size:12.5px;color:var(--mute)}
 .vbar{display:block;height:6px;border-radius:3px;background:#EFE5D2;overflow:hidden}.vbar i{display:block;height:100%;background:var(--br)}
 .hint{margin:4px 0 12px;font-size:12.5px;color:var(--mute)}
+.hbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 8px}
+.hbtns .btn{min-height:48px;font-size:14.5px}
+.nform{display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid var(--line);border-radius:16px;background:#fff;margin-bottom:16px}
+.nform textarea.inp{min-height:120px;resize:vertical;line-height:1.55;font-size:16px}
+.ntc{padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:10px;display:flex;flex-direction:column;gap:6px}
+.ntc-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ntc-h small{color:var(--mute);font-size:12.5px}
+.ntc b{font-size:16px;color:var(--br)}
+.ntc p{margin:0;font-size:14px;line-height:1.55;color:#5A4A3D;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ntc-r{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--br);font-weight:700}
+.ntc .btn.undo{align-self:flex-end}
+.lrow{display:flex;flex-direction:column;gap:4px;padding:10px 0;border-bottom:1px solid var(--line)}
+.lrow label{font-size:13.5px;font-weight:700;color:var(--br)}
+.lrow .inp{min-height:42px;font-size:14px;padding:8px 10px}
 .viewer .v-frame{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px}
 .viewer .v-frame iframe{width:100%;aspect-ratio:4/3;max-height:100%;border:0;border-radius:6px;background:#000}
 .btn.stampit{min-height:48px;padding:8px 12px;font-size:15px;width:auto}
@@ -148,7 +162,7 @@ body{background:#F1ECE4}
 <body>
 <div class="wrap" id="app"></div>
 <div class="mdl" id="mdl" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="안내"></div></div>
-<script src="../passport/core.js?v=7"></script>
+<script src="../passport/core.js?v=8"></script>
 <script>
 (function () {
   'use strict';
@@ -233,8 +247,9 @@ body{background:#F1ECE4}
     var wn = S.list.filter(function (x) { return x.ready && !x.cert; }).length;
     document.getElementById('h-stats').innerHTML = S.cohort ? '<span><b>' + Object.keys(stores).length + '</b>개 점포</span><span><b>' + S.list.length + '</b>명</span><span>수료 인증 <b>' + nc + '</b>명</span>'
       + (wn ? '<span style="color:#8A3B00">직인 확인 기다림 <b>' + wn + '</b>명</span>' : '') : '';
-    if ((S.serverV || 1) < 7) document.getElementById('h-stats').innerHTML += '<span style="color:#B3261E">기록 서버를 새 코드(v7)로 바꿔 주세요</span>';
-    var hm = document.getElementById('h-mem'); if (hm) hm.innerHTML = S.cohort ? '<button class="btn mem-btn" type="button" data-mem>📷 추억 사진 · 🎬 수료 동영상 올리기</button>' : '';
+    if ((S.serverV || 1) < 8) document.getElementById('h-stats').innerHTML += '<span style="color:#B3261E">기록 서버를 새 코드(v8)로 바꿔 주세요</span>';
+    var hm = document.getElementById('h-mem'); if (hm) hm.innerHTML = '<div class="hbtns"><button class="btn" type="button" data-notice>📢 공지 보내기</button><button class="btn" type="button" data-links>📖 매뉴얼 링크</button></div>'
+      + (S.cohort ? '<button class="btn mem-btn" type="button" data-mem>📷 추억 사진 · 🎬 수료 동영상 올리기</button>' : '');
     if (!S.cohorts.length) { el.innerHTML = '<div class="empty">먼저 [+ 기수]로 이번 기수를 만들어 주세요.<br>교육생은 여권을 만들 때 이 기수를 골라요.</div>'; return; }
     if (!L.length) { el.innerHTML = '<div class="empty">' + (S.list.length ? '찾는 교육생이 없어요.' : '아직 여권을 만든 교육생이 없어요.<br>교육생에게 앱 링크를 보내 주세요.') + '</div>'; return; }
     el.innerHTML = L.map(function (x) {
@@ -299,6 +314,81 @@ body{background:#F1ECE4}
       }, function (e) { PP.toast(PP.msg(e), 4000); }).then(function () { S.memUp = S.memUp.filter(function (x) { return x !== u; }); renderMem(); });
     }, function (e) { PP.toast(PP.msg(e)); });
   }
+  /* ───────── 공지 보내기 ───────── */
+  function needV(v, what) { if ((S.serverV || 1) >= v) return false; PP.toast(what + '은(는) 기록 서버를 새 코드(v' + v + ')로 바꾼 뒤에 쓸 수 있어요', 4500); return true; }
+  function showNotice() {
+    if (needV(8, '공지')) return;
+    S.cur = null; S.view = 'notice';
+    var opts = '<option value="전체">전체 교육생 (모든 기수)</option>' + S.cohorts.map(function (c) { return '<option value="' + esc(c.name) + '">' + esc(c.name) + ' 기수 · ' + c.n + '명</option>'; }).join('');
+    app.innerHTML = bar('공지 보내기', '교육생 앱을 열면 팝업으로 떠요', true) + '<main class="main">'
+      + '<div class="nform"><div class="field"><label for="nt-to">받는 사람</label><select class="inp" id="nt-to">' + opts + '</select></div>'
+      + '<div class="field"><label for="nt-title">제목</label><input class="inp" id="nt-title" maxlength="60" placeholder="예: 12월 신제품 미션 안내"></div>'
+      + '<div class="field"><label for="nt-body">내용</label><textarea class="inp" id="nt-body" maxlength="1500" placeholder="교육생에게 알릴 내용을 적어 주세요"></textarea></div>'
+      + '<div class="field"><label for="nt-link">링크 <span style="font-weight:400;color:var(--mute)">(선택 · https://로 시작)</span></label><input class="inp" id="nt-link" inputmode="url" maxlength="500" placeholder="https://"></div>'
+      + '<button class="btn pri" type="button" data-ntsend>공지 보내기</button></div>'
+      + '<div class="sec-t">보낸 공지<span id="nt-cnt"></span></div><div id="nt-list"><div class="empty">불러오는 중…</div></div></main>';
+    window.scrollTo(0, 0);
+    return loadNotice();
+  }
+  function loadNotice() { return A('adminNotices', {}).then(function (j) { S.ntData = j; renderNotice(); }, function (e) { PP.toast(PP.msg(e)); }); }
+  function renderNotice() {
+    var el = document.getElementById('nt-list'); if (!el || S.view !== 'notice') return;
+    var list = (S.ntData && S.ntData.notices) || [];
+    document.getElementById('nt-cnt').textContent = list.length + '개';
+    el.innerHTML = list.length ? list.map(function (n) {
+      var pct = n.target ? Math.round(n.read * 100 / n.target) : 0;
+      return '<div class="ntc"><div class="ntc-h"><span class="pill ' + (n.to === '전체' ? 'ok' : 'wait') + '">' + (n.to === '전체' ? '전체' : esc(n.to) + ' 기수') + '</span><small>' + esc(PP.short(n.at)) + ' · ' + esc(n.by) + '</small></div>'
+        + '<b>' + esc(n.title) + '</b>' + (n.body ? '<p>' + esc(n.body) + '</p>' : '') + (n.link ? '<small style="color:var(--mute);word-break:break-all">🔗 ' + esc(n.link) + '</small>' : '')
+        + '<div class="ntc-r"><span>읽음 ' + n.read + ' / ' + n.target + '명 · 점포 ' + n.readStores + ' / ' + n.targetStores + '곳</span><span class="vbar"><i style="width:' + pct + '%"></i></span></div>'
+        + '<button class="btn undo" type="button" data-ntdel="' + esc(n.id) + '">공지 지우기</button></div>';
+    }).join('') : '<div class="empty">아직 보낸 공지가 없어요.</div>';
+  }
+  function sendNotice(b) {
+    var to = document.getElementById('nt-to').value, title = document.getElementById('nt-title').value.trim(), body = document.getElementById('nt-body').value.trim(), link = document.getElementById('nt-link').value.trim();
+    if (!title) { PP.toast(PP.MSG['no title']); document.getElementById('nt-title').focus(); return; }
+    if (link && !/^https:\/\/\S+$/.test(link)) { PP.toast(PP.MSG['bad link']); document.getElementById('nt-link').focus(); return; }
+    if (b.getAttribute('data-sure') !== '1') { b.setAttribute('data-sure', '1'); b.textContent = '한 번 더 누르면 [' + (to === '전체' ? '전체 교육생' : to + ' 기수') + ']에게 보내요'; return; }
+    b.disabled = true; b.textContent = '보내는 중…';
+    A('adminNoticeAdd', { to: to, title: title, body: body, link: link }).then(function (j) {
+      S.ntData = j; ['nt-title', 'nt-body', 'nt-link'].forEach(function (id) { document.getElementById(id).value = ''; });
+      b.disabled = false; b.removeAttribute('data-sure'); b.textContent = '공지 보내기'; renderNotice(); PP.toast('공지를 보냈어요. 교육생이 앱을 열면 팝업으로 떠요', 4000);
+    }, function (e) { b.disabled = false; b.removeAttribute('data-sure'); b.textContent = '공지 보내기'; PP.toast(PP.msg(e), 4000); });
+  }
+  function delNotice(b) {
+    if (b.getAttribute('data-sure') !== '1') { b.setAttribute('data-sure', '1'); b.textContent = '한 번 더 누르면 지워요'; return; }
+    b.disabled = true;
+    A('adminNoticeDel', { nid: b.getAttribute('data-ntdel') }).then(function (j) { S.ntData = j; renderNotice(); PP.toast('공지를 지웠어요'); }, function (e) { b.disabled = false; PP.toast(PP.msg(e)); });
+  }
+
+  /* ───────── 매뉴얼 보기 링크 (관리자 앱에서만 바꿈) ───────── */
+  function showLinks() {
+    if (needV(8, '매뉴얼 링크')) return;
+    S.cur = null; S.view = 'links';
+    app.innerHTML = bar('매뉴얼 링크', '교육생 여권의 [📖 매뉴얼] 버튼', true) + '<main class="main" id="lk-main"><div class="empty">불러오는 중…</div></main>';
+    window.scrollTo(0, 0);
+    return A('adminNotices', {}).then(function (j) { S.ntData = j; renderLinks(); }, function (e) { PP.toast(PP.msg(e)); });
+  }
+  function renderLinks() {
+    var el = document.getElementById('lk-main'); if (!el || S.view !== 'links') return;
+    var L = (S.ntData && S.ntData.links) || { def: '', items: {} };
+    function rowL(it) { return '<div class="lrow"><label for="lk-' + it[0] + '">' + esc(PP.label(it[0])) + '</label><input class="inp" id="lk-' + it[0] + '" data-lk="' + it[0] + '" inputmode="url" maxlength="500" placeholder="비워 두면 기본 링크" value="' + esc((L.items || {})[it[0]] || '') + '"></div>'; }
+    el.innerHTML = '<p class="check">교육생 여권의 실습·매뉴얼 항목마다 [📖 매뉴얼] 버튼이 있어요. 누르면 아래 링크가 열려요. 항목별 링크를 비워 두면 기본 링크가 열려요.</p>'
+      + '<div class="nform"><div class="field"><label for="lk-def">기본 링크 (모든 항목)</label><input class="inp" id="lk-def" inputmode="url" maxlength="500" placeholder="비우면 [📖 매뉴얼] 버튼이 사라져요" value="' + esc(L.def || '') + '"></div>'
+      + (L.def ? '<a class="btn" href="' + esc(L.def) + '" target="_blank" rel="noopener">기본 링크 열어 보기</a>' : '') + '</div>'
+      + '<div class="sec-t">실습 CHECK<span>항목별 링크</span></div>' + PP.PRAC.map(rowL).join('')
+      + '<div class="sec-t" style="margin-top:14px">매뉴얼 인지<span>항목별 링크</span></div>' + PP.MAN.map(rowL).join('')
+      + '<div style="position:sticky;bottom:0;padding:12px 0;background:#F1ECE4"><button class="btn pri" type="button" data-lksave>링크 저장 · 교육생 앱에 바로 반영</button></div>';
+  }
+  function saveLinks(b) {
+    var def = document.getElementById('lk-def').value.trim(), items = {}, bad = '';
+    [].forEach.call(document.querySelectorAll('[data-lk]'), function (i) { var v = i.value.trim(); if (v) { items[i.getAttribute('data-lk')] = v; if (!/^https:\/\/\S+$/.test(v)) bad = bad || i.id; } });
+    if (def && !/^https:\/\/\S+$/.test(def)) bad = 'lk-def';
+    if (bad) { PP.toast(PP.MSG['bad link']); document.getElementById(bad).focus(); return; }
+    b.disabled = true; b.textContent = '저장하는 중…';
+    A('adminLinksSet', { def: def, items: items }).then(function (j) { S.ntData = Object.assign({}, S.ntData, { links: j.links }); renderLinks(); PP.toast('저장했어요. 교육생 앱에 바로 반영돼요', 4000); },
+      function (e) { b.disabled = false; b.textContent = '링크 저장 · 교육생 앱에 바로 반영'; PP.toast(PP.msg(e), 4000); });
+  }
+
   /* 수료 동영상: 기수에 한 번 올리면 그 기수 교육생 모두 본다 */
   function mb(n) { return (n / 1048576).toFixed(n < 10485760 ? 1 : 0); }
   function vidSec(list) {
@@ -554,11 +644,16 @@ body{background:#F1ECE4}
     var b = e.target.closest('button'); if (!b) return;
     if (b.hasAttribute('data-back')) { showHome(); return; }
     if (b.hasAttribute('data-mem')) return showMem();
+    if (b.hasAttribute('data-notice')) return showNotice();
+    if (b.hasAttribute('data-links')) return showLinks();
+    if (b.hasAttribute('data-ntsend')) return sendNotice(b);
+    if (b.hasAttribute('data-ntdel')) return delNotice(b);
+    if (b.hasAttribute('data-lksave')) return saveLinks(b);
     if (b.hasAttribute('data-madd')) return memPick(b.getAttribute('data-madd'), b.getAttribute('data-store'));
     if (b.hasAttribute('data-memv')) return openMem(b.getAttribute('data-memv'));
     if (b.hasAttribute('data-vadd')) return vidPick();
     if (b.hasAttribute('data-vidv')) return openVid(b.getAttribute('data-vidv'));
-    if (b.hasAttribute('data-sync')) { spin(b); (S.cur ? loadDetail() : S.view === 'mem' ? loadMem() : loadHome()).then(function () { stop(b); PP.toast('새로 고쳤어요'); }); return; }
+    if (b.hasAttribute('data-sync')) { spin(b); (S.cur ? loadDetail() : S.view === 'mem' ? loadMem() : S.view === 'notice' ? loadNotice() : S.view === 'links' ? showLinks() : loadHome()).then(function () { stop(b); PP.toast('새로 고쳤어요'); }); return; }
     if (b.hasAttribute('data-menu')) return showMenu();
     if (b.hasAttribute('data-newco')) return showCohorts(true);
     if (b.hasAttribute('data-id')) return showDetail(b.getAttribute('data-id'));
@@ -736,7 +831,7 @@ if ('serviceWorker' in navigator) {
   });
   addEventListener('load', function () {
     navigator.serviceWorker.register('sw.js').then(function (reg) {
-      document.addEventListener('visibilitychange', function () { if (!document.hidden) reg.update().catch(function () {}); });
+      document.addEventListener('visibilitychange', function () { if (!document.hidden && reg && reg.update) reg.update().catch(function () {}); });
     }).catch(function () {});
   });
 }

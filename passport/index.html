@@ -142,7 +142,24 @@ main.pages{flex:1;padding:12px 12px 100px}
 .item.done{border-color:#CDB88E;background:#FFFBF0}
 .it-head{display:flex;align-items:flex-start;gap:8px;font-size:16px;line-height:1.4;color:var(--ink)}
 .it-head .n{flex:0 0 26px;height:26px;border-radius:50%;background:var(--cream);color:var(--br);font-family:var(--ui);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:1px}
-.it-head b{font-weight:700}
+.it-head b{font-weight:700;flex:1}
+.man-link{flex:0 0 auto;align-self:center;padding:5px 10px;border:1.5px solid var(--br);border-radius:9px;background:#fff;color:var(--br);font-family:var(--ui);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
+.bell{position:relative}
+.bell .nt-n{position:absolute;top:5px;right:4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#D93B2B;color:#fff;font-family:var(--ui);font-size:11px;font-weight:700;line-height:18px;text-align:center}
+.ntpop,.ntlist{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(43,33,24,.55)}
+.nt-card{width:100%;max-width:440px;max-height:86vh;overflow:auto;padding:22px 20px 18px;border-radius:18px;background:#FFFDF7;box-shadow:0 12px 40px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:10px}
+.nt-k{margin:0;font-size:13px;font-weight:700;color:#B4530F}
+.nt-card h2{margin:0;font-family:var(--ui);font-size:20px;line-height:1.35;color:var(--br)}
+.nt-m{margin:0;font-size:12.5px;color:var(--mute)}
+.nt-b{margin:2px 0 4px;font-size:15px;line-height:1.65;color:var(--ink);white-space:pre-wrap;word-break:keep-all}
+.ntlist .nt-card{align-self:stretch;max-height:none;gap:0;padding:0}
+.ntl-h{display:flex;align-items:center;justify-content:space-between;padding:14px 12px 10px 18px;border-bottom:1px solid var(--line)}
+.ntl-h b{font-size:17px;color:var(--br)}
+.ntl-i{padding:14px 18px;border-bottom:1px solid var(--line)}
+.ntl-i h3{margin:0 0 4px;font-family:var(--ui);font-size:16px;color:var(--br)}
+.ntl-i.new h3::before{content:'';display:inline-block;width:8px;height:8px;margin:0 6px 2px 0;border-radius:50%;background:#D93B2B}
+.ntl-i .nt-b{font-size:14.5px}
+.ntl-i a{font-size:14px;font-weight:700;color:var(--br)}
 .it-body{display:flex;gap:10px;align-items:center;margin-top:10px}
 .shots{flex:1;display:flex;gap:8px;flex-wrap:wrap}
 .shot{position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#F6F0E2;padding:0;display:flex;align-items:center;justify-content:center}
@@ -221,17 +238,18 @@ main.pages{flex:1;padding:12px 12px 100px}
 <div class="wrap" id="app"></div>
 <div class="mdl" id="mdl" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="안내"></div></div>
 <input type="file" id="file" accept="image/*" hidden>
-<script src="core.js?v=7"></script>
+<script src="core.js?v=8"></script>
 <script>
 (function () {
   'use strict';
   var esc = PP.esc, app = document.getElementById('app'), mdl = document.getElementById('mdl'), sheetEl = document.getElementById('sheet');
   var fileIn = document.getElementById('file');
-  var KME = 'pp-me', KT = 'pp-t', KPG = 'pp-page', KDRAFT = 'pp-draft', KSEAL = 'pp-seal-seen', KMEM = 'pp-mem';
-  var S = { me: PP.store.get(KME, null), t: PP.store.get(KT, null), page: PP.store.get(KPG, 'cover'), pend: [], local: {}, fileKey: '', mem: PP.store.get(KMEM, null), memUp: [], memAt: 0 };
+  var KME = 'pp-me', KT = 'pp-t', KPG = 'pp-page', KDRAFT = 'pp-draft', KSEAL = 'pp-seal-seen', KMEM = 'pp-mem', KNT = 'pp-nt';
+  var S = { me: PP.store.get(KME, null), t: PP.store.get(KT, null), page: PP.store.get(KPG, 'cover'), pend: [], local: {}, fileKey: '', mem: PP.store.get(KMEM, null), memUp: [], memAt: 0, nt: PP.store.get(KNT, null) };
   var ICON = {
     cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
     sync: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>',
+    bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>',
     menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'
@@ -324,7 +342,7 @@ main.pages{flex:1;padding:12px 12px 100px}
   }
   window.PPbusy = function () {
     var ae = document.activeElement;
-    return !!(S.pend.length || S.memUp.length || document.querySelector('.viewer') || !mdl.hidden || (ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName)));
+    return !!(S.pend.length || S.memUp.length || document.querySelector('.viewer,.ntpop,.ntlist') || !mdl.hidden || (ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName)));
   };
   var syncing = false;
   function sync(manual) {
@@ -332,6 +350,7 @@ main.pages{flex:1;padding:12px 12px 100px}
     syncing = true;
     var b = document.getElementById('btn-sync'); if (b) b.classList.add('turn');
     if (S.page === 'mem') loadMem(manual);
+    loadNotices(manual);
     return PP.api('me', { id: S.me.id, token: S.me.token }).then(function (j) { setT(j.t); if (manual) PP.toast('최신 내용으로 바꿨어요'); }, function (e) {
       if (e.code === 'bad login') lostPassport();
       else if (manual) PP.toast(PP.msg(e));
@@ -429,6 +448,7 @@ main.pages{flex:1;padding:12px 12px 100px}
     document.body.classList.add('in-book');
     window.scrollTo(0, 0);
     app.innerHTML = '<header class="bar"><img class="bar-emb" src="assets/emblem.png" alt=""><div class="bar-t"><b>조리 수료 여권</b><span id="bar-sub"></span></div>'
+      + '<button class="iconbtn bell" type="button" id="btn-nt" aria-label="공지 보기">' + ICON.bell + '<span class="nt-n" id="nt-n" hidden></span></button>'
       + '<button class="iconbtn" type="button" id="btn-sync" aria-label="새로 고침">' + ICON.sync + '</button>'
       + '<button class="iconbtn" type="button" id="btn-menu" aria-label="목차 열기">' + ICON.menu + '</button></header>'
       + '<div class="prog" id="prog"></div><main class="pages" id="pages"></main>'
@@ -436,6 +456,8 @@ main.pages{flex:1;padding:12px 12px 100px}
       + '<button class="pn-mid" type="button" id="pn" aria-label="목차 열기"></button><button class="btn sm pri" type="button" id="nx">다음 ›</button></nav>';
     document.getElementById('btn-sync').addEventListener('click', function () { sync(true); pump(); });
     document.getElementById('btn-menu').addEventListener('click', showToc);
+    document.getElementById('btn-nt').addEventListener('click', showNtList);
+    ntBadge(); setTimeout(function () { loadNotices(true); }, 300);
     document.getElementById('pn').addEventListener('click', showToc);
     document.getElementById('pv').addEventListener('click', function () { go(pidx(S.page) - 1); });
     document.getElementById('nx').addEventListener('click', function () { go(pidx(S.page) + 1); });
@@ -509,6 +531,67 @@ main.pages{flex:1;padding:12px 12px 100px}
     });
   }
   function src(f, w) { return S.local[f] || PP.thumb(f, w || 400); }
+  /* ───────── 공지 (앱을 열면 새 공지가 팝업으로) · 매뉴얼 링크 ───────── */
+  function ntOf() { return S.nt && S.me && S.nt.id === S.me.id ? S.nt : { list: [], links: { def: '', items: {} } }; }
+  function manualUrl(key) { var l = ntOf().links || {}; return (l.items && l.items[key]) || l.def || ''; }
+  var ntLoading = false, ntShown = {};
+  function loadNotices(force) {
+    if (!S.me || ntLoading) return;
+    var cur = ntOf();
+    if (!force && cur.at && Date.now() - cur.at < 30000) return ntPopup();
+    ntLoading = true;
+    PP.api('notices', { id: S.me.id, token: S.me.token }).then(function (j) {
+      var oldL = JSON.stringify(cur.links || {});
+      S.nt = { id: S.me.id, list: j.notices || [], links: j.links || { def: '', items: {} }, at: Date.now() }; PP.store.set(KNT, S.nt);
+      ntBadge();
+      if ((S.page === 'prac' || S.page === 'man') && JSON.stringify(S.nt.links) !== oldL) renderPage();
+      ntPopup();
+    }, function () { }).then(function () { ntLoading = false; });
+  }
+  function ntBadge() { var b = document.getElementById('nt-n'); if (!b) return; var n = ntOf().list.filter(function (x) { return !x.read; }).length; b.textContent = n > 9 ? '9+' : n; b.hidden = !n; }
+  function ntRead(ids) {
+    if (!ids.length || !S.me) return;
+    ntOf().list.forEach(function (n) { if (ids.indexOf(n.id) >= 0) n.read = true; }); if (S.nt) PP.store.set(KNT, S.nt); ntBadge();
+    PP.api('noticeRead', { id: S.me.id, token: S.me.token, nids: ids }).catch(function () { });
+  }
+  function ntBodyHTML(n) {
+    return (n.body ? '<div class="nt-b">' + esc(n.body) + '</div>' : '') + (n.link ? '<a class="btn" href="' + esc(n.link) + '" target="_blank" rel="noopener">자세히 보기 ›</a>' : '');
+  }
+  // 등록한 뒤 나온 안 읽은 공지를 하나씩 팝업으로
+  function ntPopup() {
+    var list = ntOf().list.filter(function (n) { return !n.read && n.pop && !ntShown[n.id]; });
+    if (!list.length || !document.body.classList.contains('in-book') || document.querySelector('.ntpop,.ntlist,.viewer') || !mdl.hidden) return;
+    showNtPop(list, 0);
+  }
+  function showNtPop(list, i) {
+    var n = list[i]; ntShown[n.id] = 1;
+    var v = document.createElement('div');
+    v.className = 'ntpop'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', '공지');
+    v.innerHTML = '<div class="nt-card"><p class="nt-k">📢 새 공지' + (list.length > 1 ? ' · ' + (i + 1) + ' / ' + list.length : '') + '</p><h2>' + esc(n.title) + '</h2>'
+      + '<p class="nt-m">' + esc(n.by) + ' · ' + esc(PP.short(n.at)) + '</p>' + ntBodyHTML(n)
+      + '<button class="btn pri" type="button" data-ok>' + (i + 1 < list.length ? '확인 · 다음 공지' : '확인했어요') + '</button></div>';
+    document.body.appendChild(v);
+    var ok = v.querySelector('[data-ok]'); ok.focus();
+    ok.addEventListener('click', function () { ntRead([n.id]); v.remove(); if (i + 1 < list.length) showNtPop(list, i + 1); });
+  }
+  // 종: 모든 공지 보기 (열면 모두 읽음)
+  function showNtList() {
+    var list = ntOf().list, v = document.createElement('div');
+    v.className = 'ntlist'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', '공지');
+    v.innerHTML = '<div class="nt-card"><div class="ntl-h"><b>📢 공지</b><button class="iconbtn" type="button" data-x aria-label="닫기">' + ICON.close + '</button></div>'
+      + (list.length ? list.map(function (n) {
+        return '<div class="ntl-i' + (n.read ? '' : ' new') + '"><h3>' + esc(n.title) + '</h3><p class="nt-m">' + esc(n.by) + ' · ' + esc(PP.short(n.at)) + '</p>' + ntBodyHTML(n) + '</div>';
+      }).join('') : '<p class="mnone" style="margin:16px">아직 공지가 없어요.</p>') + '</div>';
+    document.body.appendChild(v);
+    v.querySelector('[data-x]').focus();
+    function close() { v.remove(); document.removeEventListener('keydown', kd); }
+    function kd(e) { if (e.key === 'Escape') close(); }
+    document.addEventListener('keydown', kd);
+    v.addEventListener('click', function (e) { if (e.target === v || e.target.closest('[data-x]')) close(); });
+    ntRead(list.filter(function (n) { return !n.read; }).map(function (n) { return n.id; }));
+    if (S.me) loadNotices(false);
+  }
+
   /* ───────── 추억 사진 ───────── */
   function memSec(kind, title, list) {
     var up = S.memUp.filter(function (u) { return u.k === kind; }), n = list.length + up.length;
@@ -704,7 +787,9 @@ main.pages{flex:1;padding:12px 12px 100px}
       + (!n && locked(key) ? '<span class="nophoto">올린 사진 없음</span>' : '');
     var foot = st ? '<p class="it-foot ok">' + esc(st.by) + ' 강사 확인 · ' + esc(PP.short(st.at)) + '</p>'
       : t.cert ? '' : rd ? redoFoot(rd, ph, pend) : n ? '<p class="it-foot wait">강사님 확인을 기다리고 있어요 · 사진을 누르면 바꿀 수 있어요</p>' : '<p class="it-foot">실습하고 사진을 올려 주세요</p>';
-    return '<div class="item' + (st ? ' done' : rd ? ' redo' : '') + '"><div class="it-head"><span class="n">' + no + '</span><b>' + esc(name) + '</b></div>'
+    var mu = manualUrl(key);
+    return '<div class="item' + (st ? ' done' : rd ? ' redo' : '') + '"><div class="it-head"><span class="n">' + no + '</span><b>' + esc(name) + '</b>'
+      + (mu ? '<a class="man-link" href="' + esc(mu) + '" target="_blank" rel="noopener" aria-label="' + esc(name) + ' 매뉴얼 보기">📖 매뉴얼</a>' : '') + '</div>'
       + '<div class="it-body"><div class="shots">' + shots + '</div><div class="slot' + (st ? ' on' : '') + '" aria-label="' + (st ? '직인 찍힘' : '직인 자리') + '">' + (st ? PP.stamp('good', key) : '직인') + '</div></div>' + foot + '</div>';
   }
   function cell(key, title, alt) {
@@ -889,10 +974,10 @@ main.pages{flex:1;padding:12px 12px 100px}
     else if (act === 'install') { closeModal(); if (installEvt) doInstall(); else showInstallGuide(); }
     else if (act === 'do-install') doInstall();
     else if (act === 'to16') { closeModal(); go(pidx('p16')); }
-    else if (act === 'logout-now') { PP.store.del(KME); PP.store.del(KT); PP.store.del(KPG); PP.store.del(KSEAL); PP.store.del(KMEM); S.mem = null; S.me = null; S.t = null; S.page = 'cover'; S.lostShown = false; closeModal(); showWelcome(); }
+    else if (act === 'logout-now') { PP.store.del(KME); PP.store.del(KT); PP.store.del(KPG); PP.store.del(KSEAL); PP.store.del(KMEM); PP.store.del(KNT); S.mem = null; S.nt = null; S.me = null; S.t = null; S.page = 'cover'; S.lostShown = false; closeModal(); showWelcome(); }
     else if (act === 'logout') {
       if (b.getAttribute('data-sure') !== '1') { b.setAttribute('data-sure', '1'); b.textContent = '한 번 더 누르면 닫아요 (사진·직인은 서버에 그대로 있어요)'; return; }
-      PP.store.del(KME); PP.store.del(KT); PP.store.del(KPG); PP.store.del(KSEAL); PP.store.del(KMEM); S.mem = null; S.me = null; S.t = null; S.page = 'cover'; closeModal(); showWelcome();
+      PP.store.del(KME); PP.store.del(KT); PP.store.del(KPG); PP.store.del(KSEAL); PP.store.del(KMEM); PP.store.del(KNT); S.mem = null; S.nt = null; S.me = null; S.t = null; S.page = 'cover'; closeModal(); showWelcome();
     }
     else if (act === 'open-chrome') location.href = chromeIntentURL();
     else if (act === 'open-external') location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href.split('#')[0]);
@@ -986,7 +1071,7 @@ if ('serviceWorker' in navigator) {
   });
   addEventListener('load', function () {
     navigator.serviceWorker.register('sw.js').then(function (reg) {
-      document.addEventListener('visibilitychange', function () { if (!document.hidden) reg.update().catch(function () {}); });
+      document.addEventListener('visibilitychange', function () { if (!document.hidden && reg && reg.update) reg.update().catch(function () {}); });
     }).catch(function () {});
   });
 }
