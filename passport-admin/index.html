@@ -93,6 +93,9 @@ body{background:#F1ECE4}
 .allbar .btn.pri{flex:1 1 auto}
 .allbar .btn.ghost{flex:0 0 auto;width:auto;padding:6px 12px}
 .allbar .btn:disabled{opacity:.45}
+.seen-t{font-size:14px;font-weight:700;color:var(--ok)}
+.seen-t.no{color:#9A6200;font-weight:400}
+.stampit:disabled{opacity:.4}
 .panel .row.done,.panel .row.redo{margin-bottom:8px}
 .saving{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:var(--br);color:#fff;border-radius:20px;padding:7px 16px;font-size:13.5px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none}
 .saving.ok{background:var(--ok)}
@@ -162,7 +165,7 @@ body{background:#F1ECE4}
 <body>
 <div class="wrap" id="app"></div>
 <div class="mdl" id="mdl" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="안내"></div></div>
-<script src="../passport/core.js?v=8"></script>
+<script src="../passport/core.js?v=9"></script>
 <script>
 (function () {
   'use strict';
@@ -247,7 +250,7 @@ body{background:#F1ECE4}
     var wn = S.list.filter(function (x) { return x.ready && !x.cert; }).length;
     document.getElementById('h-stats').innerHTML = S.cohort ? '<span><b>' + Object.keys(stores).length + '</b>개 점포</span><span><b>' + S.list.length + '</b>명</span><span>수료 인증 <b>' + nc + '</b>명</span>'
       + (wn ? '<span style="color:#8A3B00">직인 확인 기다림 <b>' + wn + '</b>명</span>' : '') : '';
-    if ((S.serverV || 1) < 8) document.getElementById('h-stats').innerHTML += '<span style="color:#B3261E">기록 서버를 새 코드(v8)로 바꿔 주세요</span>';
+    if ((S.serverV || 1) < 9) document.getElementById('h-stats').innerHTML += '<span style="color:#B3261E">기록 서버를 새 코드(v9)로 바꿔 주세요</span>';
     var hm = document.getElementById('h-mem'); if (hm) hm.innerHTML = '<div class="hbtns"><button class="btn" type="button" data-notice>📢 공지 보내기</button><button class="btn" type="button" data-links>📖 매뉴얼 링크</button></div>'
       + (S.cohort ? '<button class="btn mem-btn" type="button" data-mem>📷 추억 사진 · 🎬 수료 동영상 올리기</button>' : '');
     if (!S.cohorts.length) { el.innerHTML = '<div class="empty">먼저 [+ 기수]로 이번 기수를 만들어 주세요.<br>교육생은 여권을 만들 때 이 기수를 골라요.</div>'; return; }
@@ -476,12 +479,15 @@ body{background:#F1ECE4}
     var id = S.cur.id;
     return A('adminGet', { id: id }).then(function (j) { if (S.cur && S.cur.id === id) { S.cur.t = j.t; renderDetail(); } }, function (e) { if (!quiet) PP.toast(PP.msg(e)); });
   }
+  var SEEN = { P2: 1, P3: 1 };
+  function seenOk(t, k) { var s = (t.seen || {})[k], rd = (t.redo || {})[k]; return !!s && (!rd || s.at > rd.at); }
+  function canStamp(t, k) { return !SEEN[k] || seenOk(t, k); }
   function newSince(list, rd) { return (list || []).some(function (p) { return !rd || p.at > rd.at; }); }
   function partPhotos(t, part) { var o = [], max = part === 'E' ? PP.EVAL : PP.BEER; for (var i = 1; i <= max; i++) o = o.concat(t.photos[part + i] || []); return o; }
   function setCur(t) {
     if (S.cur && S.cur.id === t.id) { S.cur.t = t; renderDetail(); }
     var ap = t.approvals || {}, rd = t.redo || {};
-    var ready = PP.ALL.filter(function (it) { return !t.stamps[it[0]] && newSince(t.photos[it[0]], rd[it[0]]); }).length
+    var ready = PP.ALL.filter(function (it) { var k = it[0]; return !t.stamps[k] && (SEEN[k] ? seenOk(t, k) : newSince(t.photos[k], rd[k])); }).length
       + (!ap.E && newSince(partPhotos(t, 'E'), rd.E) ? 1 : 0) + (!ap.B && newSince(partPhotos(t, 'B'), rd.B) ? 1 : 0);
     S.list = S.list.map(function (x) { return x.id === t.id ? Object.assign({}, x, { stamps: t.nStamps, photos: t.nPhotos, cert: !!t.cert, apE: !!ap.E, apB: !!ap.B, rd: Object.keys(rd).length, ready: ready }) : x; });
   }
@@ -495,7 +501,7 @@ body{background:#F1ECE4}
     if (op.a === 'adminStamp') op.keys.forEach(function (k) { if (op.on) { if (!t.stamps[k]) t.stamps[k] = mark; delete t.redo[k]; } else delete t.stamps[k]; });
     if (op.a === 'adminApprove') { if (op.on) { if (!t.approvals[op.part]) t.approvals[op.part] = mark; delete t.redo[op.part]; } else delete t.approvals[op.part]; }
     if (op.a === 'adminRedo') op.keys.forEach(function (k) {
-      if (op.on !== false) { if (k === 'E' || k === 'B') delete t.approvals[k]; else delete t.stamps[k]; t.redo[k] = mark; } else delete t.redo[k];
+      if (op.on !== false) { if (k === 'E' || k === 'B') delete t.approvals[k]; else { delete t.stamps[k]; if (t.seen) delete t.seen[k]; } t.redo[k] = mark; } else delete t.redo[k];
     });
     t.nStamps = PP.ALL.filter(function (it) { return t.stamps[it[0]]; }).length;
   }
@@ -620,7 +626,7 @@ body{background:#F1ECE4}
   };
   function allBar(t, list, name) {
     if (locked(t)) return '';
-    var un = list.filter(function (it) { return !t.stamps[it[0]]; }), done = list.length - un.length;
+    var un = list.filter(function (it) { return !t.stamps[it[0]] && canStamp(t, it[0]); }), done = list.filter(function (it) { return t.stamps[it[0]]; }).length;
     var h = '';
     if (un.length) h += '<button class="btn pri" type="button" data-all="' + un.map(function (r) { return r[0]; }).join(',') + '" data-on="1">' + name + ' ' + (done ? '남은 ' + un.length + '개' : un.length + '개') + ' 전체 인증</button>';
     if (done) h += '<button class="btn ghost" type="button" data-all="' + list.filter(function (it) { return t.stamps[it[0]]; }).map(function (r) { return r[0]; }).join(',') + '" data-on="0">전체 취소</button>';
@@ -628,6 +634,16 @@ body{background:#F1ECE4}
   }
   function row(t, it, no) {
     var key = it[0], ph = t.photos[key] || [], st = t.stamps[key], rd = !st && (t.redo || {})[key], v5 = (S.serverV || 1) >= 5;
+    if (SEEN[key]) {
+      var ok = seenOk(t, key), sn = (t.seen || {})[key];
+      var info = ok ? '<span class="seen-t">👀 교육생이 안내 사진을 봤어요 · ' + esc(PP.short(sn.at)) + '</span>' : '<span class="seen-t no">교육생이 아직 [다 봤어요]를 누르지 않았어요</span>';
+      var a2;
+      if (st) a2 = '<span class="stampbox">' + PP.stamp('good', key) + '</span><small>' + esc(st.by) + ' · ' + esc(PP.short(st.at)) + '</small>'
+        + (locked(t) ? '' : '<span class="two"><button class="btn undo" type="button" data-stamp="' + key + '" data-on="0">취소</button>' + (v5 ? '<button class="btn undo" type="button" data-redo="' + key + '">재인증</button>' : '') + '</span>');
+      else if (locked(t)) a2 = '<small>직인 없음</small>';
+      else a2 = (rd ? '<span class="redo-b">↺ 재인증 요청</span>' : '') + '<button class="btn pri stampit" type="button" data-stamp="' + key + '" data-on="1"' + (ok ? '' : ' disabled') + '>직인 찍기</button>' + (ok ? '' : '<small>확인 후 찍을 수 있어요</small>');
+      return '<div class="row' + (st ? ' done' : rd ? ' redo' : '') + '"><div class="row-h"><span class="n">' + no + '</span><span>' + esc(it[1]) + '</span></div><div class="row-b"><div class="shots">' + info + '</div><div class="act">' + a2 + '</div></div></div>';
+    }
     var shots = ph.length ? ph.map(function (p) { return '<button class="shot" type="button" data-ph="' + key + '" data-fid="' + esc(p.f) + '" aria-label="' + esc(it[1]) + ' 사진 크게 보기"><img src="' + esc(PP.thumb(p.f, 200)) + '" alt="" loading="lazy">' + (rd && p.at > rd.at ? '<span class="newtag">새 사진</span>' : '') + '</button>'; }).join('')
       : '<span class="nophoto">사진 없음</span>';
     var act;
