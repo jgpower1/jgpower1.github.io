@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>/* 예전 주소(jgpower1.github.io/qcs)를 브라우저로 열면 새 주소로 보낸다: 교육게임 앱과 주소가 겹치면 폰에 따로 설치되지 않아서.
    교육게임 앱 안(홈 화면 앱 화면)에서 연 경우는 그대로 둔다. */
 (function(){try{if(location.hostname==='jgpower1.github.io'&&!(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true))location.replace('https://bhc-qcs.netlify.app/'+location.search+location.hash)}catch(e){}})();</script>
@@ -35,13 +35,16 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Noto Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,.disp{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
-button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+html,body{overscroll-behavior-y:none}
+.actbar{position:sticky;bottom:0;z-index:15;display:flex;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(0,0,0,.07)}
+.actbar .btn{flex:1;min-width:0}.actbar .btn[hidden]{display:none}button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 #app{max-width:760px;margin:0 auto;min-height:100vh;background:var(--bg)}
 .view{display:none}.view.on{display:block}
-.wm{position:fixed;top:4px;left:8px;z-index:90;font-size:11px;font-weight:700;color:var(--mut);opacity:.7;pointer-events:none}
+.wm{position:fixed;top:calc(4px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));z-index:90;font-size:11px;font-weight:700;color:var(--mut);opacity:.7;pointer-events:none}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:12px 20px;border-radius:14px;border:0;background:var(--y);color:var(--yk);font-weight:900;font-size:19px;width:100%}
 .btn:disabled{background:var(--soft);color:var(--mut);cursor:not-allowed}.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg)}
-.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:20px 14px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(20px + env(safe-area-inset-top)) 14px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
 .top .back{min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:16px;flex:none}
 .top .tt{flex:1;font-weight:900;font-size:17px;line-height:1.25}.top .tt small{display:block;font-weight:500;font-size:13px;color:var(--mut)}
 .top .pill{flex:none;background:var(--ink);color:var(--bg);border-radius:99px;padding:6px 12px;font-weight:900;font-size:15px}
@@ -71,7 +74,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focu
 .pledge b{display:block;font-size:17px}.pledge span{font-size:14px;color:var(--mut)}
 .note{font-size:13px;color:var(--mut);margin:0}
 .req{font-size:12px;font-weight:900;color:var(--red);margin-left:4px}
-@media(max-width:420px){.steps{grid-template-columns:1fr}.steps li{display:flex;gap:10px;align-items:center}.steps b{margin:0;flex:none}}
+@media(max-width:420px){.steps li{font-size:13.5px;padding:10px 8px}.steps b{width:26px;height:26px;margin-bottom:4px}.hero p{font-size:15px}.intro{padding:16px 14px 24px;gap:14px}}
 </style>
 <section id="v-intro" class="view on">
   <div class="hero"><div class="in">
@@ -83,7 +86,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focu
     <button class="inst" data-act="install" hidden></button>
     <ol class="steps">
       <li><b>1</b>지도에서 다음 장소로 이동</li>
-      <li><b>2</b>깜빡이는 점검포인트를 누르고 우리 매장 상태 체크</li>
+      <li><b>2</b>깜빡이는 곳을 눌러 우리 매장 체크</li>
       <li><b>3</b>퀴즈를 맞히면 OK도장 쾅!</li>
     </ol>
     <div class="two">
@@ -92,25 +95,24 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focu
     </div>
     <label class="pledge" for="in-pledge"><input type="checkbox" id="in-pledge">
       <div><b>QCS 점검에 성실히 협조하겠습니다</b><span>점검거부, 점검자에 대한 폭언·완력행위 시 점검이 중단되고 KO포인트 0점입니다 (가맹계약 제13조 제5항).</span></div></label>
-    <button class="btn" id="btn-start" data-act="start" disabled>투어 출발하기 ▶</button>
-    <button class="btn ghost" id="btn-resume" data-act="resume" hidden>이어서 하기</button>
     <p class="note">기준: BHC QCS CHECK LIST · 가이드라인 ver.261203. 이 게임의 점수는 점주님이 직접 매긴 예상치이며, 실제 점수는 SV 점검 결과를 따릅니다. 8곳을 모두 돌면 결과가 본사 시트로 자동 전송돼요.</p>
   </div>
+  <div class="actbar"><button class="btn ghost" id="btn-resume" data-act="resume" hidden>이어서 하기</button><button class="btn" id="btn-start" data-act="start" disabled>투어 출발하기 ▶</button></div>
 </section>
 
 <!-- ===== 투어 지도 ===== -->
 <style>
 .pass{margin:16px 14px 6px;border-radius:18px;background:var(--y);color:var(--yk);position:relative;overflow:hidden}
 .pass .ph{display:flex;justify-content:space-between;gap:12px;align-items:flex-end;padding:16px 18px 14px}
-.pass h2{font-size:26px}.pass .meta{font-size:14px;font-weight:700;text-align:right;line-height:1.35}
+.pass h2{font-size:clamp(20px,6vw,26px);white-space:nowrap}.pass .meta{font-size:13px;font-weight:700;text-align:right;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pass .perf{border-top:3px dashed rgba(42,34,0,.35);margin:0 14px;position:relative}
 .pass .perf::before,.pass .perf::after{content:"";position:absolute;top:-13px;width:24px;height:24px;border-radius:50%;background:var(--bg)}
 .pass .perf::before{left:-26px}.pass .perf::after{right:-26px}
 .pass .pb{padding:12px 18px 16px;display:grid;gap:8px}
 .bar{height:12px;border-radius:99px;background:rgba(42,34,0,.18);overflow:hidden}.bar i{display:block;height:100%;background:var(--yk);border-radius:99px;transition:width .5s}
 .pass .nums{display:flex;justify-content:space-between;font-weight:900;font-size:15px}
-.stamps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:4px 14px 0}
-.slot{aspect-ratio:1;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;color:var(--mut);font-weight:900;font-size:13px;text-align:center;line-height:1.2;padding:6px}
+.stamps{display:grid;grid-template-columns:repeat(4,minmax(0,72px));justify-content:space-around;gap:8px;padding:6px 14px 0}
+.slot{aspect-ratio:1;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;color:var(--mut);font-weight:900;font-size:12px;text-align:center;line-height:1.2;padding:6px}
 .slot.got{border:0;color:var(--red);padding:0}.slot svg{width:100%;height:100%}
 .route{list-style:none;margin:14px 0 0;padding:0 14px 20px;position:relative}
 .route li{position:relative;padding-left:46px}
@@ -120,11 +122,11 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focu
 .route li.done .num{background:var(--red);border-color:var(--red);color:#fff}.route li.next .num{background:var(--y);border-color:var(--yk);color:var(--yk)}
 .stop{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px;margin:8px 0}
 .route li.next .stop{border-color:var(--yk);box-shadow:0 0 0 3px var(--y)}
-.stop img{width:104px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;flex:none;background:#333}
-.stop .sx{flex:1}.stop .sn{display:block;font-weight:900;font-size:18px;line-height:1.25}.stop .sm{display:block;font-size:14px;color:var(--mut)}
+.stop img{width:clamp(76px,24vw,104px);aspect-ratio:16/9;object-fit:cover;border-radius:10px;flex:none;background:#333}
+.stop .sx{flex:1}.stop .sn{display:block;font-weight:900;font-size:17px;line-height:1.25;word-break:keep-all}.stop .sm{display:block;font-size:14px;color:var(--mut)}
 .stop .st{flex:none;font-size:13px;font-weight:900;padding:4px 8px;border-radius:8px;background:var(--soft)}
 .route li.done .st{background:var(--redbg);color:var(--red)}
-.mapfoot{padding:0 14px 40px;display:grid;gap:10px}
+.mapfoot{padding:0 14px 20px;display:grid;gap:10px}
 </style>
 <section id="v-map" class="view">
   <div class="top"><div class="tt">투어 지도<small id="map-sub">BHC의 하루 순서대로 돌아요</small></div><button class="pill" data-act="result">결과 보기</button></div>
@@ -135,7 +137,8 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focu
   </div>
   <div class="stamps" id="stamps"></div>
   <ol class="route" id="route"></ol>
-  <div class="mapfoot"><button class="btn" id="map-cta" data-act="next">다음 장소로 이동 ▶</button><div class="docbtns"><button class="btn ghost" data-act="doc" data-d="checklist">체크리스트 보기</button><button class="btn ghost" data-act="doc" data-d="guideline">가이드라인 보기</button></div><button class="inst" data-act="install" hidden></button></div>
+  <div class="mapfoot"><div class="docbtns"><button class="btn ghost" data-act="doc" data-d="checklist">체크리스트 보기</button><button class="btn ghost" data-act="doc" data-d="guideline">가이드라인 보기</button></div><button class="inst" data-act="install" hidden></button></div>
+  <div class="actbar"><button class="btn" id="map-cta" data-act="next">다음 장소로 이동 ▶</button></div>
 </section>
 
 <!-- ===== 구역(장면) ===== -->
@@ -154,8 +157,10 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focu
 .walk{position:absolute;left:12px;top:12px;z-index:4;background:rgba(0,0,0,.66);color:#fff;border-radius:10px;padding:6px 12px;font-weight:700;font-size:15px}
 .skip{position:absolute;right:10px;bottom:10px;z-index:4;min-height:44px;padding:0 14px;border-radius:10px;border:0;background:rgba(0,0,0,.66);color:#fff;font-weight:700;font-size:15px}
 .hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:4;background:rgba(0,0,0,.7);color:#fff;border-radius:99px;padding:6px 14px;font-size:14px;font-weight:700;white-space:nowrap;pointer-events:none;transition:opacity .6s}
-.sbody{padding:14px 14px 40px;display:grid;gap:12px}
-.sbody h2{font-size:28px}.sdesc{margin:0;color:var(--mut);font-size:16px}
+.sbody{padding:12px 14px 18px;display:grid;gap:10px}
+.sbody h2{font-size:clamp(22px,6.4vw,28px)}.sdesc{margin:2px 0 0;color:var(--mut);font-size:15px}
+.replay2{position:absolute;right:10px;top:10px;z-index:4;min-height:40px;padding:0 12px;border-radius:10px;border:0;background:rgba(0,0,0,.62);color:#fff;font-weight:700;font-size:14px}
+.stage img,.stage video{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.replay{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);padding:0 14px;font-weight:700;font-size:15px}
 .chips{display:grid;gap:8px}
 .chip{display:flex;gap:12px;align-items:center;width:100%;text-align:left;min-height:60px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card)}
@@ -173,13 +178,13 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focu
   </div></div>
     <div class="walk" id="walk">이동 중…</div>
     <button class="skip" id="skip" data-act="skip">건너뛰기 ▶▶</button>
+    <button class="replay2" id="replay2" data-act="replay" hidden>▶ 다시 보기</button>
     <div class="hint" id="hint" style="opacity:0">← 화면을 밀어서 둘러보세요 →</div></div>
   <div class="sbody">
     <div><h2 id="stop-name"></h2><p class="sdesc" id="stop-desc"></p></div>
-    <div class="row"><button class="replay" data-act="replay">▶ 이동 영상 다시 보기</button></div>
     <div class="chips" id="chips"></div>
-    <button class="btn qbtn" id="qbtn" data-act="quiz" disabled></button>
   </div>
+  <div class="actbar"><button class="btn qbtn" id="qbtn" data-act="quiz" disabled></button></div>
 </section>
 
 <!-- ===== 결과 ===== -->
@@ -235,7 +240,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .opt.sel{background:var(--y);border-color:var(--yk);color:var(--yk)}.opt.sel small{color:var(--yk)}.opt.sel.neg{background:var(--red);border-color:var(--red);color:#fff}.opt.sel.neg small{color:#fff}
 .stepper{display:flex;gap:8px;align-items:center}.stepper .opt{flex:none;width:58px;font-size:26px}.stepper .sv{flex:1;text-align:center;font-weight:900;font-size:20px;line-height:1.25}.stepper .sv small{display:block;font-size:13px;color:var(--mut);font-weight:500}
 .sub2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
-.sf{padding:0 16px 22px}
+.sf{position:sticky;bottom:0;z-index:2;background:var(--bg);padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 .modal{position:fixed;inset:0;z-index:70;display:none;place-items:center;padding:16px}.modal.on{display:grid}
 .mc{width:min(560px,100%);max-height:92vh;overflow-y:auto;background:var(--bg);border-radius:22px;padding:22px 18px;display:grid;gap:12px;box-shadow:0 12px 40px rgba(0,0,0,.4)}
 .mc .qk{font-weight:900;color:var(--mut);font-size:14px}.mc h3{font-size:26px}
@@ -280,7 +285,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title">
   <div class="sh"><h3 id="sh-title"></h3><button class="x" data-act="closeSheet" aria-label="닫기">✕</button></div>
   <div class="items" id="items"></div>
-  <div class="sf"><button class="btn dark" data-act="closeSheet">확인하고 계속 둘러보기</button></div>
+  <div class="sf"><button class="btn dark" id="sheet-next" data-act="sheetGo">닫고 계속 둘러보기</button></div>
 </div>
 <div class="modal" id="quiz" role="dialog" aria-modal="true"><div class="mc" id="quiz-in"></div></div>
 <div class="modal" id="inst" role="dialog" aria-modal="true" aria-label="앱 설치"><div class="mc" id="inst-in"></div><div class="iarrow" aria-hidden="true"></div></div>
@@ -423,7 +428,7 @@ function stampSVG(i){const s=ST[i];const d=(S.date||today()).slice(5).replace('-
 
 /* ---------- 시작 ---------- */
 function initIntro(){$('#in-store').value=S.store||'';$('#in-name').value=S.name||'';$('#in-pledge').checked=!!S.pledge;$('#btn-start').disabled=true;
- const has=nDone()>0;$('#btn-resume').hidden=!has;$('#btn-start').textContent=has?'처음부터 새로 하기':'투어 출발하기 ▶';syncGo()}
+ const has=nDone()>0;$('#btn-resume').hidden=!has;$('#btn-start').textContent=has?'새로 하기':'투어 출발하기 ▶';$('#btn-start').classList.toggle('ghost',has);$('#btn-resume').classList.toggle('ghost',!has);syncGo()}
 const canGo=()=>$('#in-pledge').checked&&$('#in-store').value.trim().length>=2&&$('#in-name').value.trim().length>=2;
 const syncGo=()=>{$('#btn-start').disabled=!canGo();$('#btn-resume').disabled=!canGo()};
 ['#in-pledge','#in-store','#in-name'].forEach(q=>$(q).addEventListener('input',syncGo));$('#in-pledge').addEventListener('change',syncGo);
@@ -433,7 +438,7 @@ function takeInfo(){S.store=$('#in-store').value.trim();S.name=$('#in-name').val
 function nextIdx(){for(let i=0;i<ST.length;i++)if(!S.quiz[i])return i;return -1}
 function renderMap(){
  const nd=nDone(),ns=nStamp(),nx=nextIdx();
- $('#pass-meta').innerHTML=`${esc(S.store||'우리 매장')}<br>${esc(S.name||'점주')} · ${esc(S.date||today())}`;
+ $('#pass-meta').innerHTML=`${esc(S.store||'우리 매장')}<br>${esc(S.name||'점주')} · ${esc((S.date||today()).slice(5).replace('-','.'))}`;
  $('#pass-stamp').textContent=`OK도장 ${ns}/${ST.length}`;$('#pass-check').textContent=`점검 ${nd}/${TOTAL}`;$('#pass-bar').style.width=(nd/TOTAL*100)+'%';
  $('#stamps').innerHTML=ST.map((s,i)=>S.quiz[i]?`<div class="slot got" title="${s.name}">${stampSVG(i)}</div>`:`<div class="slot">${i+1}<br>${s.short}</div>`).join('');
  $('#route').innerHTML=ST.map((s,i)=>{const d=stopDone(i),n=s.items.length,cls=S.quiz[i]?'done':i===nx?'next':'';
@@ -450,10 +455,10 @@ function openStop(i,play){cur=i;const s=ST[i];show('stop');
  $('#stop-tt').innerHTML=`${i+1}/${ST.length} · ${s.time}<small>${s.name}</small>`;$('#stop-name').textContent=s.name;$('#stop-desc').textContent=s.desc;
  $('#still').src=s.img;const wide=sizeStage();centerPano();renderStop();
  const hint=$('#hint');hint.style.opacity=0;
- const reveal=()=>{vid.classList.add('off');$('#spots').classList.remove('off');$('#walk').hidden=true;$('#skip').hidden=true;try{vid.pause()}catch(e){}
+ const reveal=()=>{vid.classList.add('off');$('#spots').classList.remove('off');$('#walk').hidden=true;$('#skip').hidden=true;$('#replay2').hidden=false;try{vid.pause()}catch(e){}
   if(wide){hint.style.opacity=1;setTimeout(()=>hint.style.opacity=0,3200)}};
  clearTimeout(openStop.t);
- if(play){$('#spots').classList.add('off');vid.classList.remove('off');$('#walk').hidden=false;$('#walk').textContent=`${s.name}(으)로 이동 중…`;$('#skip').hidden=false;
+ if(play){$('#spots').classList.add('off');vid.classList.remove('off');$('#walk').hidden=false;$('#replay2').hidden=true;$('#walk').textContent=`${s.name}(으)로 이동 중…`;$('#skip').hidden=false;
   vid.onended=reveal;vid.onerror=reveal;vid.src=s.clip;vid.muted=true;vid.playsInline=true;
   const p=vid.play();if(p&&p.catch)p.catch(reveal);openStop.t=setTimeout(reveal,10000);openStop.reveal=reveal;S.seen[i]=1;save()}
  else{vid.removeAttribute('src');vid.load();reveal()}}
@@ -464,11 +469,11 @@ function renderStop(){const s=ST[cur];
  const d=stopDone(cur),n=s.items.length;$('#stop-pill').textContent=`점검 ${d}/${n}`;
  const q=$('#qbtn');if(S.quiz[cur]){q.disabled=false;q.classList.remove('ready');q.textContent='OK도장 받음 ✓ 다음 장소로 ▶';q.dataset.act='next'}
  else if(d===n){q.disabled=false;q.classList.add('ready');q.textContent='OK도장 받기 퀴즈 풀기 ▶';q.dataset.act='quiz'}
- else{q.disabled=true;q.classList.remove('ready');q.textContent=`점검포인트를 모두 체크하면 퀴즈가 열려요 (${d}/${n})`;q.dataset.act='quiz'}}
+ else{q.disabled=true;q.classList.remove('ready');q.textContent=`모두 체크하면 OK도장 퀴즈 (${d}/${n})`;q.dataset.act='quiz'}}
 
 /* ---------- 점검 시트 ---------- */
 function openSheet(k){curSpot=k;const p=ST[cur].spots[k];
- $('#sh-title').innerHTML=`<small>${ST[cur].name} · 점검포인트 ${k+1}</small>${p.l}`;renderItems();
+ $('#sh-title').innerHTML=`<small>${ST[cur].name} · 점검포인트 ${k+1}/${ST[cur].spots.length}</small>${p.l}`;renderItems();renderSheetFoot();
  $('#dim').classList.add('on');$('#sheet').classList.add('on');$('#sheet').scrollTop=0}
 function closeSheet(){if(!$('#sheet').classList.contains('on'))return;$('#sheet').classList.remove('on');$('#dim').classList.remove('on');
  const was=stopDone(cur)===ST[cur].items.length;renderStop();save();if(was&&!S.quiz[cur])toast('이 장소 점검 완료! 퀴즈를 풀고 OK도장을 받으세요')}
@@ -483,14 +488,20 @@ function itemHTML(it){const a=S.ans[it.id];let ctl;
   <div class="sub2"><button class="opt ${a?'sel':''}" data-act="commit" data-id="${it.id}" style="grid-column:1/-1">${a?'✓ 체크됨 (바꾸면 자동 저장)':'이 평점으로 체크'}</button></div>`}
  else ctl=`<div class="opts">${OPT[it.t].map((o,i)=>`<button class="opt ${a&&a.i===i?'sel'+(okOf(it,{i,s:o[2]})?'':' neg'):''}" data-act="pick" data-id="${it.id}" data-i="${i}">${o[0]}<small>${o[1]}</small></button>`).join('')}</div>`;
  return `<div class="it ${a?'ans':''}" id="it-${it.id}"><h4>${badge(it)}${it.name}</h4><p class="std"><b>기준</b> ${it.std}</p>${it.law?`<p class="law">근거: ${it.law}</p>`:'<p class="law"></p>'}<p class="ask">우리 매장은? ${it.ask}</p>${ctl}</div>`}
-function refreshItem(id){const el=$('#it-'+id);if(el)el.outerHTML=itemHTML(IM[id]);save()}
-function pick(id,i){const it=IM[id];S.ans[id]={i,s:OPT[it.t][i][2]};refreshItem(id)}
+function refreshItem(id,next){const el=$('#it-'+id);if(el)el.outerHTML=itemHTML(IM[id]);save();renderSheetFoot();
+ if(next){const nx=document.querySelector('#items .it:not(.ans)');setTimeout(()=>{try{(nx||$('#sheet-next')).scrollIntoView({behavior:'smooth',block:nx?'center':'end'})}catch(e){}},180)}}
+function nextSpotIdx(){const s=ST[cur];for(let k=1;k<=s.spots.length;k++){const j=(curSpot+k)%s.spots.length;if(spotState(s.spots[j])!=='done')return j}return -1}
+function renderSheetFoot(){const b=$('#sheet-next');if(!b||curSpot<0)return;const s=ST[cur],done=spotState(s.spots[curSpot])==='done';
+ if(done&&stopDone(cur)===s.items.length&&!S.quiz[cur]){b.textContent='OK도장 퀴즈 풀기 ▶';b.dataset.go='quiz';b.className='btn'}
+ else if(done&&nextSpotIdx()>=0){b.textContent='다음 점검포인트 ▶';b.dataset.go='next';b.className='btn'}
+ else{b.textContent=done?'확인':'닫고 계속 둘러보기';b.dataset.go='close';b.className='btn dark'}}
+function pick(id,i){const it=IM[id];S.ans[id]={i,s:OPT[it.t][i][2]};refreshItem(id,true)}
 function step(id,d){const it=IM[id],a=S.ans[id];
  if(it.t==='unit'){let v=(a&&a.v!=null?a.v:(tmp[id]??100))+d;v=Math.max(0,Math.min(100,v));tmp[id]=v;if(a)S.ans[id]={v,s:Math.round(v/10)}}
  else{let v=Math.round(((a?a.v:(tmp[id]??4.5))+d)*10)/10;v=Math.max(1,Math.min(5,v));tmp[id]=v;if(a)S.ans[id]={v,s:Math.min(5,Math.round(v))}}
  refreshItem(id)}
 function commit(id){const it=IM[id];if(it.t==='unit'){const v=tmp[id]??(S.ans[id]&&S.ans[id].v!=null?S.ans[id].v:100);S.ans[id]={v,s:Math.round(v/10)}}
- else{const v=tmp[id]??(S.ans[id]?S.ans[id].v:4.5);S.ans[id]={v,s:Math.min(5,Math.round(v))}}refreshItem(id)}
+ else{const v=tmp[id]??(S.ans[id]?S.ans[id].v:4.5);S.ans[id]={v,s:Math.min(5,Math.round(v))}}refreshItem(id,true)}
 
 /* ---------- 퀴즈·도장 ---------- */
 function openQuiz(){const q=ST[cur].q;$('#quiz-in').innerHTML=`<div class="qk">${cur+1}. ${ST[cur].name} · OK도장 퀴즈</div><h3>${q.q}</h3>${q.o.map((o,i)=>`<button class="qo" data-act="qa" data-i="${i}">${o}</button>`).join('')}<div id="qfb"></div>`;$('#quiz').classList.add('on');openQuiz.tries=0}
@@ -499,7 +510,7 @@ function answerQuiz(i){const q=ST[cur].q,b=document.querySelectorAll('.qo');open
   $('#qfb').innerHTML=`<p class="qe"><b>정답!</b> ${q.e}</p>`;setTimeout(()=>{$('#quiz').classList.remove('on');stampFx()},1300)}
  else{b[i].classList.add('wrong');b[i].disabled=true;$('#qfb').innerHTML=`<p class="qe">아쉬워요! 다시 골라 보세요.</p>`}}
 function stampFx(){$('#fx-stamp').innerHTML=stampSVG(cur);const ns=nStamp();$('#fx-msg').textContent=ns===ST.length?'OK도장을 모두 모았어요! 투어 완주':`${ST[cur].short} OK도장 쾅! (${ns}/${ST.length})`;
- $('#fx').classList.add('on');setTimeout(()=>{$('#fx').classList.remove('on');renderStop();if(nStamp()===ST.length)renderResult();else renderMap()},1900)}
+ $('#fx').classList.add('on');try{navigator.vibrate&&navigator.vibrate([40,60,90])}catch(e){}setTimeout(()=>{$('#fx').classList.remove('on');renderStop();if(nStamp()===ST.length)renderResult();else renderMap()},1900)}
 
 /* ---------- 결과 ---------- */
 function calc(){let ko=0,jj=0,sb=0,koOut=false;const fails=[],svc=[],todo=[],unk=[];
@@ -553,10 +564,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(a==='replay'){openStop(cur,true)}
  else if(a==='spot'){const k=+b.dataset.k,p=ST[cur].spots[k];pano.scrollTo({left:p.x/100*stage.offsetWidth-pano.clientWidth/2,behavior:'smooth'});openSheet(k)}
  else if(a==='closeSheet'){closeSheet()}
+ else if(a==='sheetGo'){const g=b.dataset.go;if(g==='quiz'){closeSheet();openQuiz()}
+  else if(g==='next'){const j=nextSpotIdx();renderStop();save();const sp=ST[cur].spots[j];pano.scrollTo({left:sp.x/100*stage.offsetWidth-pano.clientWidth/2,behavior:'smooth'});openSheet(j)}
+  else closeSheet()}
  else if(a==='pick'){pick(b.dataset.id,+b.dataset.i)}
  else if(a==='step'){step(b.dataset.id,+b.dataset.d)}
  else if(a==='commit'){commit(b.dataset.id)}
- else if(a==='unknown'){S.ans[b.dataset.id]={v:null,s:0};refreshItem(b.dataset.id)}
+ else if(a==='unknown'){S.ans[b.dataset.id]={v:null,s:0};refreshItem(b.dataset.id,true)}
  else if(a==='quiz'){openQuiz()}
  else if(a==='qa'){answerQuiz(+b.dataset.i)}
  else if(a==='result'){renderResult()}
