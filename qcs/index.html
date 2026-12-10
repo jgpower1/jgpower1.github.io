@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QCS점검</title>
+<meta name="application-name" content="QCS점검">
+<meta name="apple-mobile-web-app-title" content="QCS점검">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#FFC20E">
+<meta name="author" content="J.G">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 친근하고 분명한 교육 게임 — 40~50대 점주도 설명 없이, 큰 글씨·큰 버튼
+   IDEA: 매장을 여행하는 '투어 패스' — 탑승권 같은 패스 + 구역마다 찍는 OK도장
+   PICTURE: 실제 매장 영상 장면 위에서 깜빡이는 점검포인트, 빨간 잉크 도장
+   COLOUR+TYPE: bhc 노랑 #FFC20E · 먹색 · 도장 빨강 / Black Han Sans 제목 + Noto Sans KR 본문
+   LAYOUT: 폰 세로 한 컬럼(최대 760px), 장면은 좌우로 밀어 둘러보기 */
+:root{color-scheme:light;--bg:#f7f6f2;--card:#fff;--ink:#161616;--mut:#5c5c5c;--line:#e3e0d8;--soft:#f0eee7;--y:#FFC20E;--yk:#2a2200;--red:#d42a2f;--redbg:#fdecec;--ok:#1d7a47}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111214;--card:#1b1c1f;--ink:#f1f1ef;--mut:#a7a7a2;--line:#2e2f33;--soft:#24252a;--redbg:#3a1a1b;--ok:#4cc483}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111214;--card:#1b1c1f;--ink:#f1f1ef;--mut:#a7a7a2;--line:#2e2f33;--soft:#24252a;--redbg:#3a1a1b;--ok:#4cc483}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Noto Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.disp{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+#app{max-width:760px;margin:0 auto;min-height:100vh;background:var(--bg)}
+.view{display:none}.view.on{display:block}
+.wm{position:fixed;top:4px;left:8px;z-index:90;font-size:11px;font-weight:700;color:var(--mut);opacity:.7;pointer-events:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:12px 20px;border-radius:14px;border:0;background:var(--y);color:var(--yk);font-weight:900;font-size:19px;width:100%}
+.btn:disabled{background:var(--soft);color:var(--mut);cursor:not-allowed}.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg)}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:20px 14px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .back{min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:16px;flex:none}
+.top .tt{flex:1;font-weight:900;font-size:17px;line-height:1.25}.top .tt small{display:block;font-weight:500;font-size:13px;color:var(--mut)}
+.top .pill{flex:none;background:var(--ink);color:var(--bg);border-radius:99px;padding:6px 12px;font-weight:900;font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wm">made by J.G</div>
+<main id="app">
+
+<!-- ===== 시작 화면 ===== -->
+<style>
+.hero{position:relative;aspect-ratio:16/10;background:#222 url(assets/cover.jpg) center/cover;color:#fff}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 30%,rgba(0,0,0,.82))}
+.hero .in{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:20px 20px 22px}
+.hero .tag{display:inline-block;background:var(--y);color:var(--yk);font-weight:900;font-size:14px;border-radius:8px;padding:3px 10px;margin-bottom:10px}
+.hero h1{font-size:clamp(32px,8vw,48px)}.hero p{margin:8px 0 0;font-size:16px;opacity:.92}
+.intro{padding:20px 18px 40px;display:grid;gap:18px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 10px;font-size:14px;line-height:1.35;font-weight:500}
+.steps b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--y);color:var(--yk);font-weight:900;margin-bottom:6px}
+.field label{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
+.field input{width:100%;min-height:54px;font:inherit;font-size:18px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pledge{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;cursor:pointer}
+.pledge input{width:26px;height:26px;flex:none;margin:2px 0 0;accent-color:#d4a000}
+.pledge b{display:block;font-size:17px}.pledge span{font-size:14px;color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin:0}
+.req{font-size:12px;font-weight:900;color:var(--red);margin-left:4px}
+@media(max-width:420px){.steps{grid-template-columns:1fr}.steps li{display:flex;gap:10px;align-items:center}.steps b{margin:0;flex:none}}
+</style>
+<section id="v-intro" class="view on">
+  <div class="hero"><div class="in">
+    <span class="tag">점주님 셀프점검</span>
+    <h1>QCS점검</h1>
+    <p>영상으로 매장을 한 바퀴 돌며 QCS 체크리스트 52개 항목을 직접 점검해요</p>
+  </div></div>
+  <div class="intro">
+    <ol class="steps">
+      <li><b>1</b>지도에서 다음 장소로 이동</li>
+      <li><b>2</b>깜빡이는 점검포인트를 누르고 우리 매장 상태 체크</li>
+      <li><b>3</b>퀴즈를 맞히면 OK도장 쾅!</li>
+    </ol>
+    <div class="two">
+      <div class="field"><label for="in-store">매장명 <span class="req">필수</span></label><input id="in-store" maxlength="20" placeholder="예) 하남미사점" autocomplete="off"></div>
+      <div class="field"><label for="in-name">점검자 <span class="req">필수</span></label><input id="in-name" maxlength="12" placeholder="이름" autocomplete="off"></div>
+    </div>
+    <label class="pledge" for="in-pledge"><input type="checkbox" id="in-pledge">
+      <div><b>QCS 점검에 성실히 협조하겠습니다</b><span>점검거부, 점검자에 대한 폭언·완력행위 시 점검이 중단되고 KO포인트 0점입니다 (가맹계약 제13조 제5항).</span></div></label>
+    <button class="btn" id="btn-start" data-act="start" disabled>투어 출발하기 ▶</button>
+    <button class="btn ghost" id="btn-resume" data-act="resume" hidden>이어서 하기</button>
+    <button class="btn ghost inst" data-act="install" hidden>홈 화면에 앱 설치하기</button>
+    <p class="note">기준: BHC QCS CHECK LIST · 가이드라인 ver.261203. 이 게임의 점수는 점주님이 직접 매긴 예상치이며, 실제 점수는 SV 점검 결과를 따릅니다. 8곳을 모두 돌면 결과가 본사 시트로 자동 전송돼요.</p>
+  </div>
+</section>
+
+<!-- ===== 투어 지도 ===== -->
+<style>
+.pass{margin:16px 14px 6px;border-radius:18px;background:var(--y);color:var(--yk);position:relative;overflow:hidden}
+.pass .ph{display:flex;justify-content:space-between;gap:12px;align-items:flex-end;padding:16px 18px 14px}
+.pass h2{font-size:26px}.pass .meta{font-size:14px;font-weight:700;text-align:right;line-height:1.35}
+.pass .perf{border-top:3px dashed rgba(42,34,0,.35);margin:0 14px;position:relative}
+.pass .perf::before,.pass .perf::after{content:"";position:absolute;top:-13px;width:24px;height:24px;border-radius:50%;background:var(--bg)}
+.pass .perf::before{left:-26px}.pass .perf::after{right:-26px}
+.pass .pb{padding:12px 18px 16px;display:grid;gap:8px}
+.bar{height:12px;border-radius:99px;background:rgba(42,34,0,.18);overflow:hidden}.bar i{display:block;height:100%;background:var(--yk);border-radius:99px;transition:width .5s}
+.pass .nums{display:flex;justify-content:space-between;font-weight:900;font-size:15px}
+.stamps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:4px 14px 0}
+.slot{aspect-ratio:1;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;color:var(--mut);font-weight:900;font-size:13px;text-align:center;line-height:1.2;padding:6px}
+.slot.got{border:0;color:var(--red);padding:0}.slot svg{width:100%;height:100%}
+.route{list-style:none;margin:14px 0 0;padding:0 14px 20px;position:relative}
+.route li{position:relative;padding-left:46px}
+.route li::before{content:"";position:absolute;left:19px;top:0;bottom:0;border-left:3px dotted var(--line)}
+.route li:first-child::before{top:30px}.route li:last-child::before{bottom:calc(100% - 30px)}
+.route .num{position:absolute;left:4px;top:16px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:var(--card);border:3px solid var(--line);z-index:1}
+.route li.done .num{background:var(--red);border-color:var(--red);color:#fff}.route li.next .num{background:var(--y);border-color:var(--yk);color:var(--yk)}
+.stop{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px;margin:8px 0}
+.route li.next .stop{border-color:var(--yk);box-shadow:0 0 0 3px var(--y)}
+.stop img{width:104px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;flex:none;background:#333}
+.stop .sx{flex:1}.stop .sn{display:block;font-weight:900;font-size:18px;line-height:1.25}.stop .sm{display:block;font-size:14px;color:var(--mut)}
+.stop .st{flex:none;font-size:13px;font-weight:900;padding:4px 8px;border-radius:8px;background:var(--soft)}
+.route li.done .st{background:var(--redbg);color:var(--red)}
+.mapfoot{padding:0 14px 40px;display:grid;gap:10px}
+</style>
+<section id="v-map" class="view">
+  <div class="top"><div class="tt">투어 지도<small id="map-sub">BHC의 하루 순서대로 돌아요</small></div><button class="pill" data-act="result">결과 보기</button></div>
+  <div class="pass">
+    <div class="ph"><h2>QCS 투어 패스</h2><div class="meta" id="pass-meta"></div></div>
+    <div class="perf"></div>
+    <div class="pb"><div class="nums"><span id="pass-stamp">OK도장 0/8</span><span id="pass-check">점검 0/52</span></div><div class="bar"><i id="pass-bar" style="width:0"></i></div></div>
+  </div>
+  <div class="stamps" id="stamps"></div>
+  <ol class="route" id="route"></ol>
+  <div class="mapfoot"><button class="btn" id="map-cta" data-act="next">다음 장소로 이동 ▶</button><button class="btn ghost inst" data-act="install" hidden>홈 화면에 앱 설치하기</button></div>
+</section>
+
+<!-- ===== 구역(장면) ===== -->
+<style>
+.scene{position:relative;background:#000}
+.pano{position:relative;overflow-x:auto;overflow-y:hidden;background:#000;scrollbar-width:none;overscroll-behavior-x:contain}
+.pano::-webkit-scrollbar{display:none}
+.stage{position:relative;margin:0 auto}
+.stage img,.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.stage video{z-index:2;transition:opacity .45s}.stage video.off{opacity:0;pointer-events:none}
+.spots{position:absolute;inset:0;z-index:3;transition:opacity .4s}.spots.off{opacity:0;pointer-events:none}
+.hs{position:absolute;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;border:3px solid #fff;background:var(--y);color:var(--yk);font-weight:900;font-size:20px;display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.5);padding:0}
+.hs::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:3px solid var(--y);animation:ping 1.6s ease-out infinite}
+.hs.part{background:#fff}.hs.done{background:var(--ink);color:var(--y);border-color:var(--y)}.hs.done::after{display:none}
+@keyframes ping{from{transform:scale(.7);opacity:1}to{transform:scale(1.5);opacity:0}}
+.walk{position:absolute;left:12px;top:12px;z-index:4;background:rgba(0,0,0,.66);color:#fff;border-radius:10px;padding:6px 12px;font-weight:700;font-size:15px}
+.skip{position:absolute;right:10px;bottom:10px;z-index:4;min-height:44px;padding:0 14px;border-radius:10px;border:0;background:rgba(0,0,0,.66);color:#fff;font-weight:700;font-size:15px}
+.hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:4;background:rgba(0,0,0,.7);color:#fff;border-radius:99px;padding:6px 14px;font-size:14px;font-weight:700;white-space:nowrap;pointer-events:none;transition:opacity .6s}
+.sbody{padding:14px 14px 40px;display:grid;gap:12px}
+.sbody h2{font-size:28px}.sdesc{margin:0;color:var(--mut);font-size:16px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.replay{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);padding:0 14px;font-weight:700;font-size:15px}
+.chips{display:grid;gap:8px}
+.chip{display:flex;gap:12px;align-items:center;width:100%;text-align:left;min-height:60px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card)}
+.chip .n{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:900;background:var(--y);color:var(--yk)}
+.chip.done .n{background:var(--ink);color:var(--y)}.chip .cl{flex:1;font-weight:700;font-size:17px;line-height:1.3}.chip .cl small{display:block;font-weight:500;font-size:13px;color:var(--mut)}
+.chip .cs{flex:none;font-size:14px;font-weight:900;color:var(--mut)}.chip.done .cs{color:var(--ok)}
+.qbtn.ready{animation:glow 1.4s ease-in-out infinite}@keyframes glow{50%{box-shadow:0 0 0 6px rgba(255,194,14,.45)}}
+</style>
+<section id="v-stop" class="view">
+  <div class="top"><button class="back" data-act="map">← 지도</button><div class="tt" id="stop-tt"></div><span class="pill" id="stop-pill"></span></div>
+  <div class="scene"><div class="pano" id="pano"><div class="stage" id="stage">
+    <img id="still" alt="">
+    <video id="clip" muted playsinline preload="auto"></video>
+    <div class="spots off" id="spots"></div>
+  </div></div>
+    <div class="walk" id="walk">이동 중…</div>
+    <button class="skip" id="skip" data-act="skip">건너뛰기 ▶▶</button>
+    <div class="hint" id="hint" style="opacity:0">← 화면을 밀어서 둘러보세요 →</div></div>
+  <div class="sbody">
+    <div><h2 id="stop-name"></h2><p class="sdesc" id="stop-desc"></p></div>
+    <div class="row"><button class="replay" data-act="replay">▶ 이동 영상 다시 보기</button></div>
+    <div class="chips" id="chips"></div>
+    <button class="btn qbtn" id="qbtn" data-act="quiz" disabled></button>
+  </div>
+</section>
+
+<!-- ===== 결과 ===== -->
+<style>
+.res{padding:16px 14px 48px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.ring{width:150px;height:150px;position:relative}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .rv{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .rv b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:44px;line-height:1}.ring .rv span{font-size:13px;color:var(--mut);font-weight:700;line-height:1.35}
+.meters{display:grid;gap:10px}.meter .ml{display:flex;justify-content:space-between;font-weight:700;font-size:15px}.meter .mb{height:12px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:4px}.meter .mb i{display:block;height:100%;background:var(--y)}
+.meter.ko .mb i{background:var(--red)}
+.alert{background:var(--redbg);border:2px solid var(--red);border-radius:16px;padding:14px 16px}.alert h3{color:var(--red);font-size:21px;margin-bottom:6px}
+.alert ul,.lst{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.lst li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.lst li:first-child{border-top:0}
+.lst .lx{flex:1}.lst .lx b{display:block;font-size:16px}.lst .lx span{font-size:14px;color:var(--mut)}
+.lst .lp{flex:none;font-weight:900;color:var(--red);white-space:nowrap}
+.badge{display:inline-block;font-size:12px;font-weight:900;border-radius:6px;padding:2px 7px;margin-right:6px;vertical-align:2px;white-space:nowrap}
+.b-KO{background:var(--red);color:#fff}.b-중점{background:var(--ink);color:var(--y)}.b-세부{background:var(--soft);color:var(--ink);border:1px solid var(--line)}.b-서비스{border:1px solid var(--mut);color:var(--mut)}
+.card h3{font-size:22px;margin-bottom:10px}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.copybox{width:100%;min-height:180px;font:14px/1.5 "Noto Sans KR",sans-serif;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--soft);color:var(--ink)}
+details summary{cursor:pointer;font-weight:900;font-size:17px;min-height:44px;display:flex;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:13px;color:var(--mut)}
+td.r,th.r{text-align:right;white-space:nowrap}tr.bad td{color:var(--red);font-weight:700}
+.passrow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+@media(max-width:600px){.passrow{grid-template-columns:repeat(4,minmax(0,1fr))}.score{grid-template-columns:1fr;justify-items:center}.score .meters{width:100%}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:5.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5em;margin-inline-start:-5.5em;white-space:normal;color:var(--mut);font-weight:500}.stack td:empty{display:none}}
+</style>
+<section id="v-result" class="view">
+  <div class="top"><button class="back" data-act="map">← 지도</button><div class="tt">셀프점검 결과<small id="res-sub"></small></div></div>
+  <div class="res" id="res"></div>
+</section>
+</main>
+
+<!-- ===== 점검 시트 / 퀴즈 / 도장 ===== -->
+<style>
+.dim{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:none}.dim.on{display:block}
+.sheet{visibility:hidden;position:fixed;left:0;right:0;bottom:0;z-index:60;max-width:760px;margin:0 auto;max-height:88vh;overflow-y:auto;background:var(--bg);border-radius:22px 22px 0 0;transform:translateY(105%);transition:transform .3s,visibility 0s .3s;box-shadow:0 -8px 30px rgba(0,0,0,.3)}
+.sheet.on{transform:none;visibility:visible;transition:transform .3s}
+.sh{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;gap:10px;align-items:center;padding:16px 16px 12px;border-bottom:1px solid var(--line)}
+.sh h3{flex:1;font-size:24px}.sh small{display:block;font-family:"Noto Sans KR",sans-serif;font-size:13px;color:var(--mut);font-weight:500;margin-bottom:2px}
+.x{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-size:20px;font-weight:900;flex:none}
+.items{padding:14px 16px;display:grid;gap:14px}
+.it{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px}.it.ans{border-color:var(--ink)}
+.it h4{margin:0 0 8px;font-size:19px;line-height:1.3}
+.std{margin:0 0 4px;font-size:15px;background:var(--soft);border-radius:10px;padding:8px 10px}.std b{font-weight:900}
+.law{margin:0 0 10px;font-size:13px;color:var(--mut)}
+.ask{margin:0 0 10px;font-weight:700;font-size:17px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.opt{min-height:58px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:6px 8px;font-weight:900;font-size:16px;line-height:1.2}
+.opt small{display:block;font-weight:500;font-size:12px;color:var(--mut);margin-top:2px}
+.opt.sel{background:var(--y);border-color:var(--yk);color:var(--yk)}.opt.sel small{color:var(--yk)}.opt.sel.neg{background:var(--red);border-color:var(--red);color:#fff}.opt.sel.neg small{color:#fff}
+.stepper{display:flex;gap:8px;align-items:center}.stepper .opt{flex:none;width:58px;font-size:26px}.stepper .sv{flex:1;text-align:center;font-weight:900;font-size:20px;line-height:1.25}.stepper .sv small{display:block;font-size:13px;color:var(--mut);font-weight:500}
+.sub2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.sf{padding:0 16px 22px}
+.modal{position:fixed;inset:0;z-index:70;display:none;place-items:center;padding:16px}.modal.on{display:grid}
+.mc{width:min(560px,100%);max-height:92vh;overflow-y:auto;background:var(--bg);border-radius:22px;padding:22px 18px;display:grid;gap:12px;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.mc .qk{font-weight:900;color:var(--mut);font-size:14px}.mc h3{font-size:26px}
+.qo{min-height:60px;text-align:left;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:10px 14px;font-weight:700;font-size:18px}
+.qo.right{background:var(--ink);color:var(--y);border-color:var(--ink)}.qo.wrong{background:var(--redbg);border-color:var(--red);color:var(--red)}
+.qe{margin:0;padding:12px;border-radius:12px;background:var(--soft);font-size:16px}
+.fx{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:rgba(0,0,0,.6)}.fx.on{display:grid}
+.fx .big{width:min(260px,70vw);color:var(--red);background:#fff;border-radius:50%;animation:slam .55s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes slam{from{transform:scale(2.4) rotate(-30deg);opacity:0}to{transform:scale(1) rotate(-8deg);opacity:1}}
+.fx p{color:#fff;font-weight:900;font-size:22px;text-align:center;margin:18px 0 0}
+.iconbox{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}.iconbox img{border-radius:14px;flex:none}.iconbox b{font-size:19px}
+.warn{margin:0;padding:10px 12px;border-radius:12px;background:var(--redbg);color:var(--red);font-weight:700;font-size:15px}
+.isteps{margin:0;padding-left:22px;display:grid;gap:6px;font-size:16px}.legend{margin:0;font-size:14px;color:var(--mut)}
+.m-btns{display:grid;gap:8px}
+.sendst{display:flex;gap:10px;align-items:flex-start;font-size:15px;font-weight:700;line-height:1.45}.sendst i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;background:var(--soft)}
+.sendst.ok i{background:var(--ink);color:var(--y)}.sendst.bad{color:var(--red)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:95;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 18px;font-weight:700;font-size:16px;max-width:90vw;text-align:center;display:none}.toast.on{display:block}
+</style>
+<div class="dim" id="dim" data-act="closeSheet"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title">
+  <div class="sh"><h3 id="sh-title"></h3><button class="x" data-act="closeSheet" aria-label="닫기">✕</button></div>
+  <div class="items" id="items"></div>
+  <div class="sf"><button class="btn dark" data-act="closeSheet">확인하고 계속 둘러보기</button></div>
+</div>
+<div class="modal" id="quiz" role="dialog" aria-modal="true"><div class="mc" id="quiz-in"></div></div>
+<div class="modal" id="inst" role="dialog" aria-modal="true"><div class="mc" id="inst-in"></div></div>
+<div class="fx" id="fx"><div><div class="big" id="fx-stamp"></div><p id="fx-msg"></p></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- 체크리스트 항목 (QCS CHECK LIST + 가이드라인 ver.261203) ---------- */
+const IT=[
+ // KO포인트 (적합 10 / 부적합 0)
+ {id:'outsrc',sec:'KO',name:'사입 (필수품목 외부반입)',max:0,t:'koall',std:'정보공개서에 명시된 필수품목을 외부에서 반입·보관하면 <b>KO포인트 전체 0점</b>',law:'가맹계약 제17조 제1항 → 조치메뉴얼 안내',ask:'본사가 아닌 곳에서 사 온 필수품목이 매장에 없나요?'},
+ {id:'expiry',sec:'KO',name:'소비기한',max:10,t:'ko',std:'소비기한이 지난 제품을 매장 안에 보관하면 부적합',law:'운영관리규정 제3조 제3항',ask:'냉장·냉동고와 창고에 소비기한 지난 제품이 하나도 없나요?'},
+ {id:'health',sec:'KO',name:'보건증',max:10,t:'ko',std:'보건증 미갱신·미비치 시 부적합 — <b>근무하는 모든 직원</b> 해당',law:'운영관리규정 제5조 제2항',ask:'오늘 근무자 전원의 보건증이 기한 내이고 매장에 있나요?'},
+ {id:'menu',sec:'KO',name:'미승인 메뉴',max:10,t:'ko',std:'가맹본부 지정 외 메뉴 판매 시 부적합 (주메뉴·사이드메뉴 전체)',law:'가맹계약 제17조 제3항',ask:'사이드메뉴까지 본사 지정 메뉴만 팔고 있나요?'},
+ {id:'storage',sec:'KO',name:'보관방법',max:10,t:'ko',std:'냉장고·신선제품 품온 적정온도 준수 — <b>냉장 -2~5℃, 냉동 -18℃ 이하</b>',law:'운영관리규정 제3조 제3항',ask:'냉장·냉동 제품을 기준 온도로 보관하고 있나요?'},
+ {id:'manual',sec:'KO',name:'조리매뉴얼',max:10,t:'ko',std:'본사 지침 매뉴얼 외 방법으로 조리하면 부적합',law:'가맹계약 제17조 제1항',ask:'모든 메뉴를 본사 조리매뉴얼대로 만들고 있나요?'},
+ {id:'clean',sec:'KO',name:'청결',max:10,t:'ko',std:'매장 위생상태를 기한 내 개선하지 못하면 0점 (체크리스트: <b>점검일 기준 +2일</b> 내 개선 불가 시)',law:'운영관리규정 제5조 제7항',ask:'지금 바로 점검을 받아도 위생상태에 문제가 없나요?'},
+ {id:'origin',sec:'KO',name:'원산지 표시',max:10,t:'ko',std:'매장 내 원산지 표시 미비치 또는 최신화 미실시 시 부적합',law:'가맹계약 제24조 제6항',ask:'원산지 표시판이 매장에 붙어 있고 최신 내용인가요?'},
+ // 중점점검
+ {id:'oil',sec:'중점',name:'오일 (원단위)',max:10,t:'unit',std:'최근 3개월 원단위 분석자료 적용 — 예) <b>80% 사용 ▶ 8점</b>. 산패도 관리: 법적기준 3.0, 본사기준 2.5. 수거오일 자료는 3개월 보관 (폐기·분실 시 이의제기 불가)',law:'',ask:'최근 3개월 오일 원단위 사용률은? (모르면 담당 SV에게 원단위 분석자료를 요청하세요)'},
+ {id:'batter',sec:'중점',name:'배터믹스 (원단위)',max:10,t:'unit',std:'최근 3개월 원단위 분석자료 적용 — 예) <b>80% 사용 ▶ 8점</b>',law:'',ask:'최근 3개월 배터믹스 원단위 사용률은?'},
+ {id:'fridgeTemp',sec:'중점',name:'냉장고 온도',max:5,t:'pct5',std:'냉장 -2~5℃, 냉동 -18℃ 이하 적정온도 기준 외 — 총량의 %로 상중하 배점',law:'',ask:'냉장·냉동고 중 기준 온도를 지키는 비율은?'},
+ {id:'fresh',sec:'중점',name:'신선제품 품온',max:5,t:'pct5',std:'냉장 -2~5℃ 적정온도 기준 외 — 총량의 %로 상중하 배점',law:'',ask:'신선제품 품온이 -2~5℃ 안에 드는 비율은?'},
+ {id:'onelabel',sec:'중점',name:'원라벨 보관',max:5,t:'pct5',std:'전 제품 한글표시사항 원봉투 미보관 / 훼손(절삭·삭제) / 무등록·무표시 제품 보관 — 총량의 %로 상중하 배점',law:'',ask:'제품을 한글표시사항이 온전한 원봉투째 보관하는 비율은?'},
+ {id:'fryerTemp',sec:'중점',name:'후라이어기 온도',max:5,t:'pct5',std:'후라이어기 적정온도 <b>163℃</b> 기준 외 — 총량의 %로 상중하 배점',law:'',ask:'후라이어기 중 163℃를 지키는 비율은?'},
+ {id:'delivery',sec:'중점',name:'배달앱 평점',max:5,t:'rating',std:'배민 평점 기준 — 예) <b>3.8 ▶ 4점</b> (소수점 반올림)',law:'',ask:'지금 배민 평점은 몇 점인가요?'},
+ {id:'fire',sec:'중점',name:'소화기 비치 (일반·K급)',max:5,t:'yn5',std:'소화기 비치 및 유통기한 확인, 주방 내 <b>K급 소화기</b> 비치 — 실시 5점, 미실시 0점',law:'',ask:'일반 소화기와 주방 K급 소화기가 있고 유통기한도 괜찮나요?'},
+ {id:'staff',sec:'중점',name:'운영인원 준수',max:5,t:'yn5',std:'운영기준 인원 <b>2인</b> 운영 확인 (기초교육 수료여부 확인) — 실시 5점, 미실시 0점',law:'',ask:'기준 인원 2명 이상으로 운영하고, 기초교육 수료자가 근무하나요?'},
+ {id:'invoice',sec:'중점',name:'거래명세서 보관',max:5,t:'yn5',std:'거래명세서 <b>6개월</b> 보관 유무 — 실시 5점, 미실시 0점',law:'',ask:'최근 6개월 거래명세서를 모두 보관하고 있나요?'},
+ // 세부점검 QUALITY
+ {id:'lid',sec:'세부',sub:'Q',name:'용기뚜껑 (커버링)',max:3,t:'hml',std:'식자재 밀폐보관 — 용기뚜껑·커버링 유무 (뚜껑이 없으면 비닐랩 등 사용)',ask:'보관 중인 식자재 용기에 뚜껑이나 랩이 모두 덮여 있나요?'},
+ {id:'label',sec:'세부',sub:'Q',name:'소분·자체제조 라벨지',max:3,t:'hml',std:'원자재 소분 시 소분라벨 표기 — 개봉일자 / 소비기한 / 사용기한',ask:'소분한 제품마다 개봉일자·소비기한·사용기한 라벨이 붙어 있나요?'},
+ {id:'staffmeal',sec:'세부',sub:'Q',name:'직원식 표기',max:3,t:'hml',std:'직원식 표기상태 — 주방 내 전 식품',ask:'주방 안 직원식에 표기가 잘 되어 있나요?'},
+ {id:'cross',sec:'세부',sub:'Q',name:'교차오염 예방',max:3,t:'hml',std:'식자재·공정품·완제품 교차오염 예방관리 — 냉장·냉동고 안 외박스 제거상태 등',ask:'냉장·냉동고 안에 외박스 없이, 원재료와 완제품을 나눠 보관하나요?'},
+ {id:'tempLabel',sec:'세부',sub:'Q',name:'표시사항 보관온도',max:3,t:'hml',std:'식자재 표시사항에 따른 보관온도 준수 — 개봉 후 냉장보관 소스류 등',ask:'"개봉 후 냉장보관" 제품을 표시대로 보관하고 있나요?'},
+ {id:'floor15',sec:'세부',sub:'Q',name:'바닥 적재 15cm',max:3,t:'hml',std:'식자재 바닥 적재 <b>15cm 이상</b> — 식품 취급 작업은 바닥에서 60cm 이상',ask:'식자재를 바닥에서 15cm 이상 띄워 보관하나요?'},
+ {id:'fifo',sec:'세부',sub:'Q',name:'선입선출',max:3,t:'hml',std:'식자재 선입선출 — 소비기한이 긴 제품을 냉장고 안쪽에',ask:'소비기한 짧은 제품을 앞쪽에 두고 먼저 쓰나요?'},
+ {id:'thaw',sec:'세부',sub:'Q',name:'해동 기준',max:3,t:'hml',std:'해동기준 준수 — 해동중 표기, 해동일자, 사용기한',ask:'해동 중인 제품에 "해동중"·해동일자·사용기한 표시가 있나요?'},
+ {id:'wash',sec:'세부',sub:'Q',name:'세척·소독',max:3,t:'hml',std:'생채소, 조리도구 등 세척·소독규정 준수 — 조리기구·집기류 살균 소독관리',ask:'생채소와 조리도구·집기를 규정대로 세척·소독하나요?'},
+ {id:'cloth',sec:'세부',sub:'Q',name:'행주·걸레 구분',max:3,t:'hml',std:'행주·걸레 구분사용 및 청결상태 — 용도별 구분보관',ask:'행주와 걸레를 용도별로 나눠 쓰고 깨끗하게 보관하나요?'},
+ {id:'knife',sec:'세부',sub:'Q',name:'칼 구분 사용',max:1,t:'yn1',std:'칼 구분 사용 — 별도 표시 (실시 1점, 미실시 0점)',ask:'용도별로 칼을 나누고 표시해 두었나요?'},
+ {id:'board',sec:'세부',sub:'Q',name:'도마 구분 사용',max:1,t:'yn1',std:'도마 구분 사용 — 사용처별로 표시 (실시 1점, 미실시 0점)',ask:'도마를 사용처별로 나누고 표시해 두었나요?'},
+ {id:'basket',sec:'세부',sub:'Q',name:'바스켓·뜰채 노후화',max:1,t:'yn1',std:'바스켓, 뜰채 노후화 관리 유무 (실시 1점, 미실시 0점)',ask:'바스켓·뜰채가 낡거나 찌그러지지 않게 관리되나요?'},
+ {id:'reuse',sec:'세부',sub:'Q',name:'음식물 재사용',max:1,t:'reuse',std:'음식물 재사용 여부 — 폐기 1점, 재사용 0점',ask:'남은 음식물은 재사용하지 않고 폐기하나요?'},
+ {id:'docs',sec:'세부',sub:'Q',name:'문서관리',max:1,t:'yn1',std:'위생교육 수료증, 화재보험 미갱신 시 미실시 (실시 1점, 미실시 0점)',ask:'위생교육 수료증과 화재보험이 기한 내로 갱신돼 있나요?'},
+ // 세부점검 CLEAN
+ {id:'shelf',sec:'세부',sub:'C',name:'주방 선반 정리정돈',max:3,t:'hml',std:'주방 선반·냉장고 위 물건 적재·정리정돈 상태',ask:'선반과 냉장고 위에 물건이 어지럽게 쌓여 있지 않나요?'},
+ {id:'tools',sec:'세부',sub:'C',name:'조리도구 청결',max:3,t:'hml',std:'국자, 주걱, 집게 등 주방 내 모든 조리기구 청결상태',ask:'국자·주걱·집게 등 조리도구가 모두 깨끗한가요?'},
+ {id:'uniform',sec:'세부',sub:'C',name:'유니폼·위생모·마스크',max:3,t:'hml',std:'홀·주방 모든 근무자 유니폼/위생모/마스크 착용 — 청결상태, 위생모·안전화 착용상태',ask:'모든 근무자가 깨끗한 유니폼·위생모·마스크·안전화를 착용했나요?'},
+ {id:'wall',sec:'세부',sub:'C',name:'천장·벽면·바닥·창틀',max:3,t:'hml',std:'주방 천장, 벽면, 바닥, 창틀 청결상태',ask:'주방 천장·벽·바닥·창틀에 기름때나 오염이 없나요?'},
+ {id:'fryerClean',sec:'세부',sub:'C',name:'튀김기·후드 등 주방기기',max:3,t:'hml',std:'튀김기, 가스그릴, 화구, 배기후드, 트렌치, 정수기 등 주방기기 청결',ask:'튀김기·후드·트렌치·정수기 등 주방기기가 깨끗한가요?'},
+ {id:'sink',sec:'세부',sub:'C',name:'선반·씽크 표면',max:3,t:'hml',std:'선반, 씽크, 기기류 표면상태 등 청결상태',ask:'선반·씽크·기기 표면에 물때나 기름때가 없나요?'},
+ {id:'fridgeClean',sec:'세부',sub:'C',name:'냉장고 청결',max:3,t:'hml',std:'냉장고 청결상태 — 성에 제거, 손잡이, 고무패킹, 팬',ask:'냉장고 성에·손잡이·고무패킹·팬까지 깨끗한가요?'},
+ {id:'trash',sec:'세부',sub:'C',name:'쓰레기통·청소도구',max:3,t:'hml',std:'쓰레기통 뚜껑 유무, 청소도구 관리 / 청결상태',ask:'쓰레기통에 뚜껑이 있고 청소도구는 깨끗하게 정리돼 있나요?'},
+ {id:'hair',sec:'세부',sub:'C',name:'두발·손톱',max:3,t:'hml',std:'모든 근무자 두발청결 / 손톱상태',ask:'모든 근무자의 머리와 손톱이 단정하고 깨끗한가요?'},
+ {id:'hall',sec:'세부',sub:'C',name:'홀 청결·정리정돈',max:3,t:'hml',std:'홀 내외부 청결 및 정리정돈 상태',ask:'홀 안팎(테이블·바닥·입구)이 깨끗하게 정리돼 있나요?'},
+ {id:'toilet',sec:'세부',sub:'C',name:'화장실 위생',max:1,t:'yn1',std:'화장실 위생관리 상태 확인 (실시 1점, 미실시 0점)',ask:'화장실 위생관리가 되고 있나요?'},
+ {id:'box',sec:'세부',sub:'C',name:'치킨박스 선조립',max:1,t:'yn1',std:'치킨박스 선조립 시 안에 이물질 확인여부 (실시 1점, 미실시 0점)',ask:'미리 접어둔 치킨박스 안에 이물질이 없는지 확인하나요?'},
+ {id:'beer',sec:'세부',sub:'C',name:'맥주디스펜서·제빙기',max:1,t:'beer',std:'맥주디스펜서, 제빙기 관리상태 — 해당 기기가 없으면 1점',ask:'맥주디스펜서·제빙기를 깨끗하게 관리하나요?'},
+ {id:'pop',sec:'세부',sub:'C',name:'홍보물 최신화',max:1,t:'yn1',std:'홍보물 최신화 / POP, 메뉴판 등 (실시 1점, 미실시 0점)',ask:'POP·메뉴판 등 홍보물이 최신 것으로 바뀌어 있나요?'},
+ {id:'handwash',sec:'세부',sub:'C',name:'손 세척 환경',max:1,t:'yn1',std:'손 세척 환경조성 및 손 세척관리 시행여부 — 손소독제, 건조용품 비치여부',ask:'손 세척대에 손소독제·건조용품이 있고, 손 세척을 잘 지키나요?'},
+ // 서비스·안전 (배점 없음)
+ {id:'voc',sec:'서비스',name:'고객의 소리 (최근 1년)',max:0,t:'voc',std:'최근 1년 고객 민원 유무 — 배점 없음, 재발되지 않도록 자체교육',ask:'최근 1년 동안 고객 민원이 있었나요?'},
+ {id:'cs',sec:'서비스',name:'고객응대',max:0,t:'ox',std:'고객문의에 대한 친절한 답변, 실수사항 발생 시 대처능력 — 현장확인, 배점 없음',ask:'직원들이 고객 문의에 친절하게 답하고, 실수가 생기면 바로 대처하나요?'},
+ {id:'ready',sec:'서비스',name:'영업준비 (맞이인사·음악·간판·조명)',max:0,t:'ox',std:'맞이인사 유무 / 매장음악 / 간판 / 홀 조명 시설 영업준비 여부 — 배점 없음, 자체교육',ask:'맞이인사, 매장음악, 간판·홀 조명이 영업 시작 전에 준비되나요?'},
+ {id:'safety',sec:'서비스',name:'산업안전 인쇄물·교육',max:0,t:'ox',std:'산업안전보건 재해발생 조치사항 인쇄물 부착 및 교육여부 — 배점 없음 (실시 O / 미실시 X)',ask:'재해 발생 시 조치사항 인쇄물을 붙여두고 직원 교육을 했나요?'}
+];
+const IM={};IT.forEach(x=>IM[x.id]=x);
+const OPT={
+ ko:[['지키고 있어요','적합 10점',10],['못 지키고 있어요','부적합 0점',0]],
+ koall:[['없어요','적합',0],['있어요','KO 전체 0점',0]],
+ pct5:[['100%','5점',5],['80%','4점',4],['60%','3점',3],['40%','2점',2],['20%','1점',1],['0%','0점',0]],
+ yn5:[['하고 있어요','5점',5],['못 하고 있어요','0점',0]],
+ hml:[['잘 돼요','상 · 3점',3],['보통이에요','중 · 2점',2],['부족해요','하 · 1점',1]],
+ yn1:[['하고 있어요','1점',1],['못 하고 있어요','0점',0]],
+ reuse:[['폐기해요','1점',1],['재사용해요','0점',0]],
+ beer:[['관리하고 있어요','1점',1],['관리가 부족해요','0점',0],['기기가 없어요','1점',1]],
+ ox:[['하고 있어요','O',0],['부족해요','X · 자체교육',0]],
+ voc:[['민원 없음','O',0],['민원 있었음','X · 재발방지 교육',0]]
+};
+
+/* ---------- 투어 코스: 'BHC의 하루' 영상 순서 ---------- */
+const ST=[
+ {short:'홀',name:'매장 입구·홀',time:'출근',desc:'손님이 가장 먼저 보는 곳이에요. 홀 청결, 간판·조명, 메뉴판과 원산지 표시를 확인해요.',
+  spots:[{x:34,y:80,l:'홀 테이블·바닥',it:['hall','toilet']},{x:39,y:17,l:'간판·조명',it:['ready']},{x:88,y:25,l:'메뉴판·게시물',it:['pop','origin']}],
+  q:{q:'원산지 표시가 없거나 최신화가 안 되어 있으면?',o:['KO포인트 10점이 0점','세부점검 3점 감점','배점 없이 자체교육만'],a:0,e:'원산지는 KO포인트예요. 적합 10점 / 부적합 0점이고, 가맹계약 제24조 제6항에 따라 조치메뉴얼이 안내돼요.'}},
+ {short:'직원공간',name:'직원공간·창고',time:'출근',desc:'출근해서 유니폼으로 갈아입는 곳이에요. 근무자 위생과 창고 식자재 보관을 봐요.',
+  spots:[{x:52,y:40,l:'근무자',it:['uniform','hair','health','staff']},{x:17,y:47,l:'청소도구',it:['cloth']},{x:92,y:66,l:'창고 선반 식자재',it:['floor15','onelabel','outsrc']}],
+  q:{q:'보건증은 누구까지 갱신·비치해야 할까요?',o:['점주 본인만','주방 직원만','근무하는 모든 직원'],a:2,e:'보건증은 근무하는 모든 직원이 대상이에요. 한 명이라도 미갱신·미비치면 KO포인트 부적합(0점)이에요.'}},
+ {short:'냉장고',name:'냉장·냉동고',time:'오픈 준비',desc:'오늘 쓸 재고와 사전준비량을 확인하는 곳이에요. QCS에서 항목이 가장 많은 구역이에요.',
+  spots:[{x:27,y:13,l:'온도 표시창',it:['fridgeTemp','fresh','storage']},{x:16,y:31,l:'보관 안내문',it:['tempLabel']},{x:56,y:52,l:'냉장고 안 식자재',it:['expiry','cross','fifo']},{x:13,y:82,l:'보관 용기',it:['lid','label']},{x:37,y:64,l:'문·고무패킹',it:['fridgeClean']}],
+  q:{q:'냉장·냉동 적정온도로 맞는 것은?',o:['냉장 -2~5℃ / 냉동 -18℃ 이하','냉장 0~10℃ / 냉동 -10℃ 이하','냉장 5~8℃ / 냉동 -15℃ 이하'],a:0,e:'냉장 -2~5℃, 냉동 -18℃ 이하! 보관방법(KO), 냉장고 온도·신선제품 품온(중점) 모두 이 기준이에요.'}},
+ {short:'카운터',name:'카운터·포스',time:'점심 영업',desc:'주문과 배달이 몰리는 곳이에요. 배달앱 평점, 판매 메뉴, 서류 보관을 확인해요.',
+  spots:[{x:18,y:56,l:'포스 화면',it:['delivery','menu','voc']},{x:76,y:30,l:'맥주 디스펜서',it:['beer']},{x:60,y:76,l:'서류철',it:['invoice','docs']},{x:44,y:14,l:'입구 쪽 손님 맞이',it:['cs']}],
+  q:{q:'배민 평점이 3.8점이면 배달앱평점 득점은?',o:['3점','4점','5점'],a:1,e:'소수점은 반올림해요. 3.8 ▶ 4점 (5점 만점).'}},
+ {short:'튀김존',name:'튀김존',time:'점심 영업',desc:'치킨 맛이 결정되는 곳이에요. 온도·오일·조리매뉴얼과 기구 상태를 봐요.',
+  spots:[{x:24,y:74,l:'후라이어기',it:['fryerTemp','oil','manual']},{x:18,y:27,l:'바스켓·뜰채',it:['basket']},{x:6,y:90,l:'소화기 자리',it:['fire']},{x:73,y:60,l:'조리도구 걸이',it:['tools']},{x:92,y:21,l:'상단 선반·박스',it:['shelf','box']}],
+  q:{q:'후라이어기 적정온도는?',o:['150℃','163℃','180℃'],a:1,e:'163℃가 기준이에요. 기준 밖이면 총량의 %로 상중하 배점돼요.'}},
+ {short:'프렙대',name:'프렙대',time:'저녁 영업 전',desc:'염지·배터링 같은 조리 준비를 하는 곳이에요. 원재료와 칼·도마 관리를 봐요.',
+  spots:[{x:56,y:62,l:'염지·배터링 볼',it:['batter','thaw','reuse']},{x:79,y:46,l:'칼·가위·집게 통',it:['knife','board']},{x:86,y:9,l:'선반 위 식품',it:['staffmeal']}],
+  q:{q:'최근 3개월 배터믹스 원단위가 80%라면 득점은?',o:['8점','5점','0점'],a:0,e:'원단위는 사용률만큼 점수예요. 10점 × 80% = 8점.'}},
+ {short:'세척존',name:'세척존',time:'저녁 영업 전',desc:'손 씻기와 기물 세척을 하는 곳이에요. 세척·소독과 안전 표지를 확인해요.',
+  spots:[{x:57,y:36,l:'손 세정제',it:['handwash']},{x:46,y:86,l:'세척 싱크',it:['wash','sink']},{x:7,y:58,l:'미끄럼주의 표지',it:['safety']}],
+  q:{q:'손 세척 환경조성 항목에서 비치 여부를 보는 것은?',o:['손소독제·건조용품','앞치마·위생모','소화기·구급함'],a:0,e:'손소독제와 건조용품(페이퍼타월 등)이 손 세척대에 있어야 해요.'}},
+ {short:'마감',name:'마감 청소',time:'마감',desc:'하루를 마무리하는 곳이에요. 튀김기·바닥·쓰레기통 청결을 봐요.',
+  spots:[{x:48,y:45,l:'후라이어 내부',it:['fryerClean']},{x:84,y:86,l:'바닥·배수 트렌치',it:['wall','clean']},{x:82,y:30,l:'쓰레기통',it:['trash']}],
+  q:{q:'튀김유 산패도(산가) 본사 관리기준은?',o:['2.5','3.0','5.0'],a:0,e:'법적기준은 3.0, 본사기준은 2.5예요. 영상처럼 2.5 미만이면 여과, 넘으면 폐유해요.'}}
+];
+ST.forEach((s,i)=>{s.img=`assets/s${i+1}.jpg`;s.clip=`assets/s${i+1}.mp4`;s.items=s.spots.flatMap(p=>p.it)});
+const TOTAL=IT.length;
+
+/* ---------- 상태 저장 ---------- */
+const KEY='bhc-qcs-tour-v1';
+let S={store:'',name:'',date:'',pledge:false,ans:{},quiz:{},seen:{}};
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.ans)S=Object.assign(S,r)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const tmp={};let cur=0,curSpot=-1;
+
+const okOf=(it,a)=>{if(!a)return false;if(['koall','ox','voc'].includes(it.t))return a.i===0;if(it.t==='unit')return a.s===10;return a.s===it.max};
+const answered=id=>!!S.ans[id];
+const stopDone=i=>ST[i].items.filter(answered).length;
+const spotState=p=>{const n=p.it.filter(answered).length;return n===p.it.length?'done':n?'part':''};
+const nDone=()=>IT.filter(x=>answered(x.id)).length;
+const nStamp=()=>ST.filter((s,i)=>S.quiz[i]).length;
+
+function show(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));scrollTo(0,0)}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2400)}
+
+function stampSVG(i){const s=ST[i];const d=(S.date||today()).slice(5).replace('-','.');const fs=s.short.length>3?17:22;
+ return `<svg viewBox="0 0 120 120" aria-hidden="true" style="transform:rotate(${[-12,8,-5,13,-9,6,-14,10][i]}deg)"><g fill="none" stroke="currentColor"><circle cx="60" cy="60" r="55" stroke-width="5"/><circle cx="60" cy="60" r="46" stroke-width="1.6"/></g><g fill="currentColor" text-anchor="middle" font-family="Black Han Sans,sans-serif"><text x="60" y="38" font-size="12">QCS OK</text><text x="60" y="${66+(fs<20?0:2)}" font-size="${fs}">${s.short}</text><text x="60" y="88" font-size="11">${s.time} · ${d}</text></g></svg>`}
+
+/* ---------- 시작 ---------- */
+function initIntro(){$('#in-store').value=S.store||'';$('#in-name').value=S.name||'';$('#in-pledge').checked=!!S.pledge;$('#btn-start').disabled=true;
+ const has=nDone()>0;$('#btn-resume').hidden=!has;$('#btn-start').textContent=has?'처음부터 새로 하기':'투어 출발하기 ▶';syncGo()}
+const canGo=()=>$('#in-pledge').checked&&$('#in-store').value.trim().length>=2&&$('#in-name').value.trim().length>=2;
+const syncGo=()=>{$('#btn-start').disabled=!canGo();$('#btn-resume').disabled=!canGo()};
+['#in-pledge','#in-store','#in-name'].forEach(q=>$(q).addEventListener('input',syncGo));$('#in-pledge').addEventListener('change',syncGo);
+function takeInfo(){S.store=$('#in-store').value.trim();S.name=$('#in-name').value.trim();S.pledge=$('#in-pledge').checked;if(!S.date)S.date=today()}
+
+/* ---------- 지도 ---------- */
+function nextIdx(){for(let i=0;i<ST.length;i++)if(!S.quiz[i])return i;return -1}
+function renderMap(){
+ const nd=nDone(),ns=nStamp(),nx=nextIdx();
+ $('#pass-meta').innerHTML=`${esc(S.store||'우리 매장')}<br>${esc(S.name||'점주')} · ${esc(S.date||today())}`;
+ $('#pass-stamp').textContent=`OK도장 ${ns}/${ST.length}`;$('#pass-check').textContent=`점검 ${nd}/${TOTAL}`;$('#pass-bar').style.width=(nd/TOTAL*100)+'%';
+ $('#stamps').innerHTML=ST.map((s,i)=>S.quiz[i]?`<div class="slot got" title="${s.name}">${stampSVG(i)}</div>`:`<div class="slot">${i+1}<br>${s.short}</div>`).join('');
+ $('#route').innerHTML=ST.map((s,i)=>{const d=stopDone(i),n=s.items.length,cls=S.quiz[i]?'done':i===nx?'next':'';
+  return `<li class="${cls}"><span class="num">${i+1}</span><button class="stop" data-act="go" data-i="${i}"><img src="${s.img}" alt="" loading="lazy"><span class="sx"><span class="sn">${s.name}</span><span class="sm">${s.time} · 점검포인트 ${s.spots.length}곳</span></span><span class="st">${S.quiz[i]?'OK도장 ✓':d+'/'+n}</span></button></li>`}).join('');
+ const c=$('#map-cta');if(nx<0){c.textContent='투어 완주! 결과 보기 ▶';c.dataset.act='result'}else{c.textContent=`${nx+1}. ${ST[nx].name}(으)로 이동 ▶`;c.dataset.act='next'}
+ show('map')}
+
+/* ---------- 장면 ---------- */
+const pano=$('#pano'),stage=$('#stage'),vid=$('#clip');
+function sizeStage(){const W=pano.clientWidth;let h=Math.max(230,Math.min(innerHeight*0.5,520)),w=h*16/9;if(w<=W){w=W;h=W*9/16}
+ stage.style.width=w+'px';stage.style.height=h+'px';return w>W+4}
+function centerPano(){pano.scrollLeft=(stage.offsetWidth-pano.clientWidth)/2}
+function openStop(i,play){cur=i;const s=ST[i];show('stop');
+ $('#stop-tt').innerHTML=`${i+1}/${ST.length} · ${s.time}<small>${s.name}</small>`;$('#stop-name').textContent=s.name;$('#stop-desc').textContent=s.desc;
+ $('#still').src=s.img;const wide=sizeStage();centerPano();renderStop();
+ const hint=$('#hint');hint.style.opacity=0;
+ const reveal=()=>{vid.classList.add('off');$('#spots').classList.remove('off');$('#walk').hidden=true;$('#skip').hidden=true;try{vid.pause()}catch(e){}
+  if(wide){hint.style.opacity=1;setTimeout(()=>hint.style.opacity=0,3200)}};
+ clearTimeout(openStop.t);
+ if(play){$('#spots').classList.add('off');vid.classList.remove('off');$('#walk').hidden=false;$('#walk').textContent=`${s.name}(으)로 이동 중…`;$('#skip').hidden=false;
+  vid.onended=reveal;vid.onerror=reveal;vid.src=s.clip;vid.muted=true;vid.playsInline=true;
+  const p=vid.play();if(p&&p.catch)p.catch(reveal);openStop.t=setTimeout(reveal,10000);openStop.reveal=reveal;S.seen[i]=1;save()}
+ else{vid.removeAttribute('src');vid.load();reveal()}}
+function renderStop(){const s=ST[cur];
+ $('#spots').innerHTML=s.spots.map((p,k)=>`<button class="hs ${spotState(p)}" style="left:${p.x}%;top:${p.y}%" data-act="spot" data-k="${k}" aria-label="${k+1}. ${p.l}">${spotState(p)==='done'?'✓':k+1}</button>`).join('');
+ $('#chips').innerHTML=s.spots.map((p,k)=>{const st=spotState(p),n=p.it.filter(answered).length;
+  return `<button class="chip ${st}" data-act="spot" data-k="${k}"><span class="n">${st==='done'?'✓':k+1}</span><span class="cl">${p.l}<small>${p.it.map(id=>IM[id].name).join(' · ')}</small></span><span class="cs">${n}/${p.it.length}</span></button>`}).join('');
+ const d=stopDone(cur),n=s.items.length;$('#stop-pill').textContent=`점검 ${d}/${n}`;
+ const q=$('#qbtn');if(S.quiz[cur]){q.disabled=false;q.classList.remove('ready');q.textContent='OK도장 받음 ✓ 다음 장소로 ▶';q.dataset.act='next'}
+ else if(d===n){q.disabled=false;q.classList.add('ready');q.textContent='OK도장 받기 퀴즈 풀기 ▶';q.dataset.act='quiz'}
+ else{q.disabled=true;q.classList.remove('ready');q.textContent=`점검포인트를 모두 체크하면 퀴즈가 열려요 (${d}/${n})`;q.dataset.act='quiz'}}
+
+/* ---------- 점검 시트 ---------- */
+function openSheet(k){curSpot=k;const p=ST[cur].spots[k];
+ $('#sh-title').innerHTML=`<small>${ST[cur].name} · 점검포인트 ${k+1}</small>${p.l}`;renderItems();
+ $('#dim').classList.add('on');$('#sheet').classList.add('on');$('#sheet').scrollTop=0}
+function closeSheet(){if(!$('#sheet').classList.contains('on'))return;$('#sheet').classList.remove('on');$('#dim').classList.remove('on');
+ const was=stopDone(cur)===ST[cur].items.length;renderStop();save();if(was&&!S.quiz[cur])toast('이 장소 점검 완료! 퀴즈를 풀고 OK도장을 받으세요')}
+function badge(it){return it.sec==='KO'?`<span class="badge b-KO">KO${it.max?' '+it.max+'점':''}</span>`:it.sec==='서비스'?`<span class="badge b-서비스">배점 없음</span>`:`<span class="badge b-${it.sec}">${it.sec}${it.sub?' '+(it.sub==='Q'?'Quality':'Clean'):''} ${it.max}점</span>`}
+function renderItems(){const p=ST[cur].spots[curSpot];$('#items').innerHTML=p.it.map(id=>itemHTML(IM[id])).join('')}
+function itemHTML(it){const a=S.ans[it.id];let ctl;
+ if(it.t==='unit'){const v=a&&a.v!=null?a.v:(tmp[it.id]??100);const unk=a&&a.v==null;
+  ctl=`<div class="stepper"><button class="opt" data-act="step" data-id="${it.id}" data-d="-10" aria-label="10% 내리기">−</button><div class="sv">${unk?'모름':v+'%'}<small>${unk?'SV에게 확인 필요 · 0점 처리':'→ '+Math.round(v/10)+'점'}</small></div><button class="opt" data-act="step" data-id="${it.id}" data-d="10" aria-label="10% 올리기">+</button></div>
+  <div class="sub2"><button class="opt ${a&&a.v!=null?'sel':''}" data-act="commit" data-id="${it.id}">${a&&a.v!=null?'✓ 체크됨':'이 값으로 체크'}</button><button class="opt ${unk?'sel neg':''}" data-act="unknown" data-id="${it.id}">모르겠어요</button></div>`}
+ else if(it.t==='rating'){const v=a?a.v:(tmp[it.id]??4.5);
+  ctl=`<div class="stepper"><button class="opt" data-act="step" data-id="${it.id}" data-d="-0.1" aria-label="0.1 내리기">−</button><div class="sv">${v.toFixed(1)}점<small>→ 득점 ${Math.min(5,Math.round(v))}점</small></div><button class="opt" data-act="step" data-id="${it.id}" data-d="0.1" aria-label="0.1 올리기">+</button></div>
+  <div class="sub2"><button class="opt ${a?'sel':''}" data-act="commit" data-id="${it.id}" style="grid-column:1/-1">${a?'✓ 체크됨 (바꾸면 자동 저장)':'이 평점으로 체크'}</button></div>`}
+ else ctl=`<div class="opts">${OPT[it.t].map((o,i)=>`<button class="opt ${a&&a.i===i?'sel'+(okOf(it,{i,s:o[2]})?'':' neg'):''}" data-act="pick" data-id="${it.id}" data-i="${i}">${o[0]}<small>${o[1]}</small></button>`).join('')}</div>`;
+ return `<div class="it ${a?'ans':''}" id="it-${it.id}"><h4>${badge(it)}${it.name}</h4><p class="std"><b>기준</b> ${it.std}</p>${it.law?`<p class="law">근거: ${it.law}</p>`:'<p class="law"></p>'}<p class="ask">우리 매장은? ${it.ask}</p>${ctl}</div>`}
+function refreshItem(id){const el=$('#it-'+id);if(el)el.outerHTML=itemHTML(IM[id]);save()}
+function pick(id,i){const it=IM[id];S.ans[id]={i,s:OPT[it.t][i][2]};refreshItem(id)}
+function step(id,d){const it=IM[id],a=S.ans[id];
+ if(it.t==='unit'){let v=(a&&a.v!=null?a.v:(tmp[id]??100))+d;v=Math.max(0,Math.min(100,v));tmp[id]=v;if(a)S.ans[id]={v,s:Math.round(v/10)}}
+ else{let v=Math.round(((a?a.v:(tmp[id]??4.5))+d)*10)/10;v=Math.max(1,Math.min(5,v));tmp[id]=v;if(a)S.ans[id]={v,s:Math.min(5,Math.round(v))}}
+ refreshItem(id)}
+function commit(id){const it=IM[id];if(it.t==='unit'){const v=tmp[id]??(S.ans[id]&&S.ans[id].v!=null?S.ans[id].v:100);S.ans[id]={v,s:Math.round(v/10)}}
+ else{const v=tmp[id]??(S.ans[id]?S.ans[id].v:4.5);S.ans[id]={v,s:Math.min(5,Math.round(v))}}refreshItem(id)}
+
+/* ---------- 퀴즈·도장 ---------- */
+function openQuiz(){const q=ST[cur].q;$('#quiz-in').innerHTML=`<div class="qk">${cur+1}. ${ST[cur].name} · OK도장 퀴즈</div><h3>${q.q}</h3>${q.o.map((o,i)=>`<button class="qo" data-act="qa" data-i="${i}">${o}</button>`).join('')}<div id="qfb"></div>`;$('#quiz').classList.add('on');openQuiz.tries=0}
+function answerQuiz(i){const q=ST[cur].q,b=document.querySelectorAll('.qo');openQuiz.tries++;
+ if(i===q.a){b[i].classList.add('right');b.forEach(x=>x.disabled=true);S.quiz[cur]={first:openQuiz.tries===1};save();
+  $('#qfb').innerHTML=`<p class="qe"><b>정답!</b> ${q.e}</p>`;setTimeout(()=>{$('#quiz').classList.remove('on');stampFx()},1300)}
+ else{b[i].classList.add('wrong');b[i].disabled=true;$('#qfb').innerHTML=`<p class="qe">아쉬워요! 다시 골라 보세요.</p>`}}
+function stampFx(){$('#fx-stamp').innerHTML=stampSVG(cur);const ns=nStamp();$('#fx-msg').textContent=ns===ST.length?'OK도장을 모두 모았어요! 투어 완주':`${ST[cur].short} OK도장 쾅! (${ns}/${ST.length})`;
+ $('#fx').classList.add('on');setTimeout(()=>{$('#fx').classList.remove('on');renderStop();if(nStamp()===ST.length)renderResult();else renderMap()},1900)}
+
+/* ---------- 결과 ---------- */
+function calc(){let ko=0,jj=0,sb=0,koOut=false;const fails=[],svc=[],todo=[],unk=[];
+ IT.forEach(it=>{const a=S.ans[it.id];if(!a){todo.push(it);return}
+  if(it.t==='koall'){if(a.i===1){koOut=true;fails.push({it,lost:'KO 전체'})}return}
+  if(it.sec==='서비스'){if(a.i===1)svc.push(it);return}
+  const s=a.s||0;if(it.sec==='KO')ko+=s;else if(it.sec==='중점')jj+=s;else sb+=s;
+  if(it.t==='unit'&&a.v==null)unk.push(it);
+  if(!okOf(it,a))fails.push({it,lost:it.max-s})});
+ if(koOut)ko=0;
+ const rank={KO:0,'중점':1,'세부':2};fails.sort((x,y)=>(rank[x.it.sec]-rank[y.it.sec])||((typeof y.lost==='number'?y.lost:99)-(typeof x.lost==='number'?x.lost:99)));
+ return{ko,jj,sb,total:ko+jj+sb,koOut,fails,svc,todo,unk}}
+function meter(l,v,m,cls){return `<div class="meter ${cls||''}"><div class="ml"><span>${l}</span><span>${v} / ${m}</span></div><div class="mb"><i style="width:${m?v/m*100:0}%"></i></div></div>`}
+function renderResult(){const r=calc(),C=2*Math.PI*62,pct=r.total/200;
+ $('#res-sub').textContent=`${S.store||'우리 매장'} · ${S.date||today()}`;
+ const koFails=r.fails.filter(f=>f.it.sec==='KO');
+ let h=`<div class="card score"><div class="ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="none" stroke="var(--soft)" stroke-width="14"/><circle cx="75" cy="75" r="62" fill="none" stroke="var(--y)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C*pct} ${C}"/></svg><div class="rv"><b>${r.total}</b><span>/ 200점</span><span>100점 환산 ${Math.round(pct*100)}점</span></div></div>
+  <div class="meters">${meter('KO포인트',r.ko,70,'ko')}${meter('중점점검',r.jj,60)}${meter('세부점검',r.sb,70)}<p class="note">셀프점검 예상치예요. 실제 점수는 SV 점검 결과를 따릅니다.</p></div></div>
+  <div class="card"><div class="sendst" id="send-st"></div></div>`;
+ if(r.todo.length)h+=`<div class="card"><h3>아직 체크하지 않은 항목 ${r.todo.length}개</h3><p class="note" style="margin-bottom:10px">체크하지 않은 항목은 0점으로 계산했어요.</p><button class="btn" data-act="next">이어서 점검하기 ▶</button></div>`;
+ if(koFails.length)h+=`<div class="alert"><h3>KO포인트 부적합 ${koFails.length}건</h3><ul>${koFails.map(f=>`<li><b>${f.it.name}</b> — ${f.lost==='KO 전체'?'KO포인트 전체 0점':'10점 → 0점'}<br><span class="note">${f.it.law||''} · 조치메뉴얼 안내 대상이에요. 바로 개선하세요.</span></li>`).join('')}</ul></div>`;
+ const rest=r.fails.filter(f=>f.it.sec!=='KO');
+ h+=`<div class="card"><h3>개선이 필요한 항목 ${rest.length}개</h3>${rest.length?`<ul class="lst">${rest.map(f=>`<li><span class="lx"><b>${badge(f.it)}${f.it.name}</b><span>${f.it.std.replace(/<[^>]+>/g,'')}</span></span><span class="lp">−${f.lost}점</span></li>`).join('')}</ul>`:'<p class="note">감점 항목이 없어요. 지금 상태를 유지하세요!</p>'}
+  ${r.unk.length?`<p class="note" style="margin-top:8px">원단위를 모르는 항목(${r.unk.map(x=>x.name).join(', ')})은 담당 SV에게 최근 3개월 원단위 분석자료를 요청해 확인하세요.</p>`:''}</div>`;
+ h+=`<div class="card"><h3>서비스·안전 자체교육</h3>${r.svc.length?`<ul class="lst">${r.svc.map(it=>`<li><span class="lx"><b>${it.name}</b><span>${it.std}</span></span></li>`).join('')}</ul>`:'<p class="note">배점은 없지만, 부족한 항목이 없어요.</p>'}</div>`;
+ h+=`<div class="card"><h3>OK도장 ${nStamp()}/${ST.length}</h3><div class="passrow">${ST.map((s,i)=>S.quiz[i]?`<div class="slot got">${stampSVG(i)}</div>`:`<div class="slot">${s.short}</div>`).join('')}</div></div>`;
+ h+=`<div class="card"><h3>SV·직원에게 공유하기</h3><p class="note" style="margin-bottom:10px">버튼을 누르면 결과가 복사돼요. 카카오톡에 붙여넣기 하세요. 실제 점검 후 개선사항은 점검일 기준 +2일 안에 회신해야 해요.</p><div class="acts"><button class="btn" data-act="copy">결과 복사</button><button class="btn ghost" data-act="map">지도로</button></div><div id="copyout"></div></div>`;
+ h+=`<div class="card"><details><summary>전체 체크리스트 보기 (${TOTAL}개 + 점검거부)</summary><table class="stack"><thead><tr><th>구분</th><th>항목</th><th class="r">배점</th><th class="r">득점</th></tr></thead><tbody>
+  <tr><td data-l="구분">KO</td><td data-l="항목">점검거부</td><td class="r" data-l="배점">KO</td><td class="r" data-l="득점">${S.pledge?'협조 서약':'—'}</td></tr>
+  ${IT.map(it=>{const a=S.ans[it.id];const g=!a?'미체크':it.t==='koall'||it.sec==='서비스'?(a.i===0?'O':'X'):it.t==='unit'&&a.v==null?'모름 (0)':String(a.s);const bad=a&&!okOf(it,a);
+   return `<tr class="${bad?'bad':''}"><td data-l="구분">${it.sec}${it.sub?' '+(it.sub==='Q'?'Q':'C'):''}</td><td data-l="항목">${it.name}</td><td class="r" data-l="배점">${it.t==='koall'?'KO':it.max||'—'}</td><td class="r" data-l="득점">${g}</td></tr>`}).join('')}
+  </tbody></table></details></div>`;
+ h+=`<button class="btn ghost" data-act="reset">처음부터 다시 점검하기</button>`;
+ $('#res').innerHTML=h;show('result');maybeSend();renderSend()}
+function resultText(){const r=calc();const L=[`[QCS 셀프점검 결과] ${S.store||'우리 매장'}`,`점검자 ${S.name||'-'} · ${S.date||today()}`,`예상점수 ${r.total}/200 (KO ${r.ko}/70 · 중점 ${r.jj}/60 · 세부 ${r.sb}/70)`];
+ const kf=r.fails.filter(f=>f.it.sec==='KO');if(kf.length)L.push('','■ KO 부적합',...kf.map(f=>`- ${f.it.name}`));
+ const rest=r.fails.filter(f=>f.it.sec!=='KO');if(rest.length)L.push('','■ 개선 필요',...rest.map(f=>`- ${f.it.name} (−${f.lost})`));
+ if(r.svc.length)L.push('','■ 서비스·안전 자체교육',...r.svc.map(it=>`- ${it.name}`));
+ if(r.todo.length)L.push('',`■ 미체크 ${r.todo.length}개`);
+ L.push('','※ 점주 자가점검 결과로 실제 QCS 점수와 다를 수 있습니다.');return L.join('\n')}
+
+/* ---------- 이벤트 ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
+ if(a==='start'){takeInfo();S.ans={};S.quiz={};S.seen={};S.date=today();S.sid=newSid();S.sentHash='';S.sent=null;save();renderMap()}
+ else if(a==='resume'){takeInfo();save();renderMap()}
+ else if(a==='map'){renderMap()}
+ else if(a==='go'){const i=+b.dataset.i;openStop(i,!S.seen[i])}
+ else if(a==='next'){$('#quiz').classList.remove('on');const n=nextIdx();if(n<0)renderResult();else openStop(n,!S.seen[n])}
+ else if(a==='skip'){clearTimeout(openStop.t);openStop.reveal&&openStop.reveal()}
+ else if(a==='replay'){openStop(cur,true)}
+ else if(a==='spot'){const k=+b.dataset.k,p=ST[cur].spots[k];pano.scrollTo({left:p.x/100*stage.offsetWidth-pano.clientWidth/2,behavior:'smooth'});openSheet(k)}
+ else if(a==='closeSheet'){closeSheet()}
+ else if(a==='pick'){pick(b.dataset.id,+b.dataset.i)}
+ else if(a==='step'){step(b.dataset.id,+b.dataset.d)}
+ else if(a==='commit'){commit(b.dataset.id)}
+ else if(a==='unknown'){S.ans[b.dataset.id]={v:null,s:0};refreshItem(b.dataset.id)}
+ else if(a==='quiz'){openQuiz()}
+ else if(a==='qa'){answerQuiz(+b.dataset.i)}
+ else if(a==='result'){renderResult()}
+ else if(a==='copy'){const t=resultText();const fb=()=>{$('#copyout').innerHTML=`<p class="note" style="margin:10px 0 6px">자동 복사가 막혀 있어요. 아래 글을 길게 눌러 복사하세요.</p><textarea class="copybox" readonly>${esc(t)}</textarea>`;$('#copyout textarea').select()};
+  try{navigator.clipboard.writeText(t).then(()=>toast('복사했어요! 카카오톡에 붙여넣기 하세요'),fb)}catch(err){fb()}}
+ else if(a==='reset'){S={store:S.store,name:S.name,date:'',pledge:false,ans:{},quiz:{},seen:{},sid:'',sentHash:'',sent:null};save();initIntro();show('intro')}
+ else if(a==='install'){if(installEvt)doInstall();else showInstallGuide()}
+ else if(a==='i-close'){closeInst()}
+ else if(a==='i-do'){doInstall()}
+ else if(a==='i-chrome'){location.href=chromeIntentURL()}
+ else if(a==='i-ext'){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href.split('#')[0])}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#inst').classList.contains('on'))closeInst();else if($('#sheet').classList.contains('on'))closeSheet()}});
+pano.addEventListener('scroll',()=>{$('#hint').style.opacity=0},{passive:true});
+const ro=new ResizeObserver(()=>{if($('#v-stop').classList.contains('on')){sizeStage()}});ro.observe(pano);
+
+/* ---------- 결과를 'QCS점검 결과' 전용 시트로 (교육게임·매출기록과 별개) ----------
+   8곳 OK도장을 모두 받으면 결과를 이 휴대폰의 대기열에 넣고 보낸다.
+   신호가 없거나 시트 연결 전이면 보관했다가 저절로 다시 보낸다. 같은 접수ID는 시트에서 한 줄로 고쳐 쓴다. */
+const SHEET={endpoint:'',token:'qcs-check-d2305178'};   // endpoint가 비어 있으면 아직 연결 전: 보내지 않고 휴대폰에 보관
+const KQ='qcs-check-outbox';let memQ=[],flushing=false,retryT=0,retryMs=20000,sendNow={s:'idle'};
+function newSid(){return 'qcs'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function loadQ(){try{const q=JSON.parse(localStorage.getItem(KQ)||'[]');return Array.isArray(q)?q:memQ}catch(e){return memQ}}
+function saveQ(q){memQ=q.slice(-30);try{localStorage.setItem(KQ,JSON.stringify(memQ))}catch(e){}}
+const UA=navigator.userAgent;
+const ENV={ios:/iPhone|iPad|iPod/i.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),android:/Android/i.test(UA),kakao:/KAKAOTALK/i.test(UA),
+ samsung:/SamsungBrowser/i.test(UA),inapp:/; wv\)|NAVER\(|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|BAND\//i.test(UA)};
+function isStandalone(){try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}}
+const devName=()=>(ENV.ios?'iPhone':ENV.android?(ENV.samsung?'Android 삼성':'Android'):'PC')+(isStandalone()?' 앱':ENV.kakao?' 카톡':' 웹');
+const colName=it=>`[${it.sec}${it.sub||''}] ${it.name}${it.max?' /'+it.max:''}`;
+const itemVal=it=>{const a=S.ans[it.id];if(!a)return '';if(['koall','ox','voc'].includes(it.t))return a.i===0?'O':'X';return a.s||0};
+function hashStr(t){let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return (h>>>0).toString(36)}
+function buildRec(){const r=calc(),kf=r.fails.filter(f=>f.it.sec==='KO'),rest=r.fails.filter(f=>f.it.sec!=='KO');
+ return {sid:S.sid,store:S.store,name:S.name,date:S.date||today(),total:r.total,pct:Math.round(r.total/2),ko:r.ko,jj:r.jj,sb:r.sb,
+  koFail:kf.map(f=>f.it.name).join(', '),fails:rest.map(f=>`${f.it.name}(−${f.lost})`).join(', '),svc:r.svc.map(it=>it.name).join(', '),
+  todo:r.todo.length,stamps:nStamp(),quiz:ST.filter((x,i)=>S.quiz[i]&&S.quiz[i].first).length,dev:devName(),head:IT.map(colName),items:IT.map(itemVal)}}
+function maybeSend(){if(nStamp()<ST.length)return;if(!S.sid)S.sid=newSid();const rec=buildRec(),h=hashStr(JSON.stringify(Object.assign({},rec,{dev:''})));
+ if(S.sentHash===h)return;rec.v=h;S.sentHash=h;S.sent=null;save();saveQ(loadQ().filter(x=>x.sid!==rec.sid).concat([rec]));retryMs=20000;flush()}
+function postRec(rec,mode){return fetch(SHEET.endpoint,{method:'POST',mode,redirect:'follow',credentials:'omit',cache:'no-store',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(rec)})}
+function sendRec(rec){if(!SHEET.endpoint)return Promise.resolve({s:'wait',why:'server'});rec.k=SHEET.token;
+ return postRec(rec,'cors').then(r=>r.text()).then(t=>{let j;try{j=JSON.parse(t)}catch(e){return {s:'wait',why:'net'}}
+  if(j&&j.ok)return {s:'done'};if(j&&j.error==='bad token')return {s:'reject',err:'앱 설정이 맞지 않아요. 가맹교육팀에 알려 주세요.'};
+  if(j&&j.error==='no store')return {s:'reject',err:'매장명을 2자 이상 적어 주세요.'};return {s:'wait',why:'server'}},
+  ()=>{if(navigator.onLine===false)return {s:'wait',why:'net'};return postRec(rec,'no-cors').then(()=>({s:'sent'}),()=>({s:'wait',why:'net'}))})}
+function later(){clearTimeout(retryT);retryT=setTimeout(flush,retryMs);retryMs=Math.min(retryMs*2,300000)}
+function flush(){if(flushing||!window.fetch)return;clearTimeout(retryT);const q=loadQ();if(!q.length){renderSend();return}
+ if(navigator.onLine===false){sendNow={s:'wait',why:'net'};renderSend();later();return}
+ flushing=true;sendNow={s:'sending'};renderSend();const rec=q[0];
+ sendRec(rec).then(res=>{flushing=false;sendNow=res;
+  if(res.s==='wait'){renderSend();later();return}
+  saveQ(loadQ().filter(x=>!(x.sid===rec.sid&&x.v===rec.v)));retryMs=20000;
+  if(rec.sid===S.sid){S.sent={s:res.s,at:Date.now(),err:res.err||''};save()}
+  renderSend();flush()})}
+function renderSend(){const el=$('#send-st');if(!el)return;let c='',i='…',t;
+ const queued=loadQ().some(x=>x.sid===S.sid);
+ if(nStamp()<ST.length)t=`${ST.length}곳 OK도장을 모두 받으면 결과가 본사 시트로 자동 전송돼요. (지금 ${nStamp()}/${ST.length})`;
+ else if(queued){if(!SHEET.endpoint)t='본사 시트 연결을 준비하고 있어요. 결과는 이 휴대폰에 보관했다가 연결되면 자동으로 보내요.';
+  else if(sendNow.s==='wait'&&sendNow.why==='net')t='인터넷이 연결되면 본사 시트로 자동으로 다시 보내요.';
+  else if(sendNow.s==='wait')t='본사 시트가 잠시 응답하지 않아요. 조금 뒤 자동으로 다시 보내요.';else t='본사 시트로 보내는 중…'}
+ else if(S.sent&&S.sent.s==='reject'){c='bad';i='!';t=S.sent.err}
+ else if(S.sent){c='ok';i='✓';const d=new Date(S.sent.at);t=`본사 시트에 저장했어요 (${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}). 답을 고치면 같은 줄로 다시 저장돼요.`}
+ else t='본사 시트로 보내는 중…';
+ el.className='sendst '+c;el.innerHTML=`<i>${i}</i><span>${esc(t)}</span>`}
+addEventListener('online',()=>{retryMs=20000;flush()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){retryMs=20000;flush()}});
+
+/* ---------- 홈 화면에 앱 설치 (매장현장체크리스트와 같은 방식) ---------- */
+let installEvt=null;
+function renderInstallBtn(){document.querySelectorAll('.inst').forEach(b=>{b.hidden=isStandalone();b.innerHTML=installEvt?'앱 바로 설치하기 ▼':'홈 화면에 앱 설치하기'})}
+function openInst(html){$('#inst-in').innerHTML=html;$('#inst').classList.add('on')}
+function closeInst(){$('#inst').classList.remove('on')}
+function chromeIntentURL(){const u=new URL(location.href);u.searchParams.set('install','1');u.hash='';
+ return 'intent://'+u.host+u.pathname+u.search+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(u.href)+';end'}
+const iconBox='<div class="iconbox"><img src="icons/apple-touch-icon.png" alt="" width="56" height="56"><b>QCS점검</b></div>';
+function showInstallReady(){openInst('<div class="qk">홈 화면에 앱 설치</div><h3>지금 바로 설치할 수 있어요</h3>'+iconBox+'<p class="legend">[설치하기]를 누르고 뜨는 창에서 [설치]를 누르면 홈 화면에 <b>QCS점검</b> 아이콘이 생겨요.</p><div class="m-btns"><button class="btn" data-act="i-do">설치하기</button><button class="btn ghost" data-act="i-close">나중에</button></div>')}
+function showInstallGuide(){let warn='',steps,btns='<button class="btn" data-act="i-close">확인</button>';
+ const chromeBtn=p=>`<button class="btn${p?'':' ghost'}" data-act="i-chrome">Chrome에서 열기</button>`,closeBtn='<button class="btn ghost" data-act="i-close">닫기</button>';
+ if(ENV.kakao){warn='카카오톡 안의 화면에서는 설치할 수 없어요. 먼저 '+(ENV.ios?'Safari로':'Chrome으로')+' 열어 주세요.';
+  steps=ENV.ios?['아래 [Safari로 열기]를 눌러요 (안 되면 오른쪽 아래 [⋯] → [Safari로 열기])','Safari 아래쪽 [공유 □↑] → [홈 화면에 추가] → [추가]']:['아래 [Chrome에서 열기]를 눌러요 (안 되면 오른쪽 위 ⋮ → [다른 브라우저로 열기])','Chrome에서 [앱 바로 설치하기] 또는 ⋮ → [홈 화면에 추가] → [설치]'];
+  btns=ENV.ios?'<button class="btn" data-act="i-ext">Safari로 열기</button>'+closeBtn:chromeBtn(true)+closeBtn}
+ else if(ENV.ios){if(ENV.inapp||/CriOS|FxiOS|EdgiOS/i.test(UA))warn='아이폰은 Safari에서만 홈 화면에 추가할 수 있어요. 이 주소를 Safari로 열어 주세요.';
+  steps=['Safari 아래쪽 [공유] 버튼(□↑)을 눌러요','목록에서 [홈 화면에 추가]를 눌러요','이름이 <b>QCS점검</b>인지 보고 오른쪽 위 [추가]를 눌러요']}
+ else if(ENV.android&&ENV.inapp){warn='지금은 다른 앱 안의 화면이라 설치할 수 없어요. [Chrome에서 열기]를 눌러 주세요.';
+  steps=['아래 [Chrome에서 열기]를 눌러요','Chrome에서 [앱 바로 설치하기] 또는 ⋮ → [홈 화면에 추가] → [설치]'];btns=chromeBtn(true)+closeBtn}
+ else if(ENV.android&&ENV.samsung){steps=['아래쪽 메뉴 [≡]를 눌러요','[현재 페이지 추가] → [홈 화면]을 눌러요','[추가]를 누르면 홈 화면에 아이콘이 생겨요'];
+  warn='삼성 인터넷에서 추가가 안 되면 [Chrome에서 열기]로 설치해 보세요.';btns='<button class="btn" data-act="i-close">확인</button>'+chromeBtn(false)}
+ else if(ENV.android){steps=['오른쪽 위 [⋮] 메뉴를 눌러요','[홈 화면에 추가] 또는 [앱 설치]를 눌러요','뜨는 창에서 [설치]를 누르면 홈 화면에 아이콘이 생겨요'];
+  warn='메뉴에 없거나 설치가 안 되면 [Chrome에서 열기]를 눌러 Chrome 앱에서 다시 해 보세요.';btns='<button class="btn" data-act="i-close">확인</button>'+chromeBtn(false)}
+ else steps=['주소창 오른쪽의 [설치] 아이콘을 누르거나','브라우저 메뉴 → [앱 설치] 또는 [홈 화면에 추가]를 눌러요'];
+ openInst('<div class="qk">홈 화면에 앱 설치</div><h3>아이콘으로 바로 열기</h3>'+iconBox+(warn?'<p class="warn">'+warn+'</p>':'')+'<ol class="isteps">'+steps.map(x=>'<li>'+x+'</li>').join('')+'</ol><p class="legend">한 번만 설치하면 다음부터는 홈 화면의 아이콘을 눌러 바로 열어요.</p><div class="m-btns">'+btns+'</div>')}
+function doInstall(){const ev=installEvt;if(!ev){showInstallGuide();return}installEvt=null;
+ Promise.resolve().then(()=>ev.prompt()).then(()=>ev.userChoice).catch(()=>{}).then(()=>{closeInst();renderInstallBtn()})}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;renderInstallBtn();if($('#inst').classList.contains('on'))showInstallReady()});
+addEventListener('appinstalled',()=>{installEvt=null;renderInstallBtn();closeInst()});
+renderInstallBtn();
+try{if(!isStandalone()&&new URLSearchParams(location.search).get('install')==='1')setTimeout(()=>{if($('#inst').classList.contains('on'))return;if(installEvt)showInstallReady();else showInstallGuide()},1200)}catch(e){}
+
+initIntro();flush();
+}
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
+</body>
+</html>
