@@ -22,7 +22,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Cinzel:wght@700&family=Noto+Sans+KR:wght@400;500;700;900&family=Rubik+Dirt&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 친근하고 분명한 교육 게임 — 40~50대 점주도 설명 없이, 큰 글씨·큰 버튼
    IDEA: 매장을 여행하는 '투어 패스' — 탑승권 같은 패스 + 구역마다 찍는 OK도장
@@ -55,6 +55,43 @@ html,body{overscroll-behavior-y:none}
 <div class="wm">made by J.G</div>
 <main id="app">
 
+<!-- ===== 타이틀 (앱을 열면 가장 먼저) ===== -->
+<style>
+#v-title{position:relative;overflow:hidden;min-height:100vh;min-height:100dvh;background:#FFF6E1;color:#3B2314;text-align:center;padding:calc(36px + env(safe-area-inset-top)) 20px calc(26px + env(safe-area-inset-bottom))}
+#v-title.on{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,2.4vh,24px)}
+.tcap{position:absolute;z-index:0;border-radius:999px;aspect-ratio:5/7;transform:rotate(-16deg)}
+.tcap.y{background:#FFC800;width:clamp(230px,60vw,420px);left:-24%;top:-10%}
+.tcap.b{background:#8B5E3C;width:clamp(220px,56vw,400px);right:-26%;bottom:-12%}
+#v-title>*:not(.tcap){position:relative;z-index:1}
+.tcover{width:min(232px,62vw);aspect-ratio:1;border-radius:26px;background:#FAC02A;border:3px solid #3B2314;box-shadow:0 9px 0 #3B2314,0 18px 34px rgba(59,35,20,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:14px;animation:pop .55s cubic-bezier(.2,1.5,.4,1) both}
+.tcover img{width:58%;height:auto}
+.tcover b{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;font-size:clamp(24px,7.4vw,32px);line-height:1.1}
+.tcover small{font-family:Cinzel,Georgia,serif;font-weight:700;font-size:11px;letter-spacing:.06em;line-height:1.35}
+h1.tletters{font-family:"Rubik Dirt","Black Han Sans",sans-serif;font-weight:400;line-height:.92;margin:4px 0 0}
+.tletters span{display:block;font-size:clamp(30px,9.6vw,62px);white-space:nowrap;animation:drop .6s cubic-bezier(.2,1.4,.4,1) both}
+.tletters span:nth-child(1){color:#8B5E3C;animation-delay:.2s}.tletters span:nth-child(2){color:#3B2314;animation-delay:.38s}.tletters span:nth-child(3){color:#8B5E3C;animation-delay:.56s}
+@keyframes drop{from{opacity:0;transform:translateY(-26px) rotate(-5deg)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.7) rotate(-6deg)}to{opacity:1;transform:none}}
+.tchips{display:flex;gap:8px;justify-content:center}
+.tchips i{font-style:normal;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:88px;padding:9px 12px;border-radius:999px;font-weight:900;font-size:17px;line-height:1.2}
+.tchips i small{font-size:11px;font-weight:700;opacity:.85}
+.tchips .q{background:#FFC800;color:#3B2314}.tchips .s{background:#8B5E3C;color:#FFF6E1}.tchips .c{background:#3B2314;color:#FFC800}
+.tgo{min-height:62px;min-width:220px;padding:0 40px;border-radius:999px;border:0;background:#3B2314;color:#FFF6E1;font-weight:900;font-size:20px;box-shadow:0 5px 0 #8B5E3C}
+.tgo:active{transform:translateY(3px);box-shadow:0 2px 0 #8B5E3C}
+.tfoot{margin:0;font-size:13px;font-weight:700;color:#8B5E3C;background:rgba(255,246,225,.94);padding:6px 14px;border-radius:999px}
+@media(min-width:600px){.tcap.b{bottom:-34%}.tcap.y{top:-22%}}
+@media(prefers-reduced-motion:reduce){.tcover,.tletters span{animation:none}}
+@media(max-height:700px){.tcover{width:min(190px,52vw)}.tchips i{padding:7px 10px;font-size:15px;min-width:78px}}
+</style>
+<section id="v-title" class="view on">
+  <div class="tcap y" aria-hidden="true"></div><div class="tcap b" aria-hidden="true"></div>
+  <div class="tcover"><img src="assets/emblem.png" alt="bhc chicken"><b>QCS점검</b><small>bhc STORE QCS<br>SELF-CHECK TOUR</small></div>
+  <h1 class="tletters" aria-label="Quality, Service, Cleanliness!"><span>QUALITY,</span><span>SERVICE,</span><span>CLEANLINESS!</span></h1>
+  <div class="tchips"><i class="q">품질<small>Quality</small></i><i class="s">서비스<small>Service</small></i><i class="c">청결<small>Cleanliness</small></i></div>
+  <button class="tgo" data-act="title">시작하기 ▶</button>
+  <p class="tfoot">우리 매장을 한 바퀴 돌며 스스로 점검해요</p>
+</section>
+
 <!-- ===== 시작 화면 ===== -->
 <style>
 .hero{position:relative;aspect-ratio:16/10;background:#222 url(assets/cover.jpg) center/cover;color:#fff}
@@ -76,7 +113,7 @@ html,body{overscroll-behavior-y:none}
 .req{font-size:12px;font-weight:900;color:var(--red);margin-left:4px}
 @media(max-width:420px){.steps li{font-size:13.5px;padding:10px 8px}.steps b{width:26px;height:26px;margin-bottom:4px}.hero p{font-size:15px}.intro{padding:16px 14px 24px;gap:14px}}
 </style>
-<section id="v-intro" class="view on">
+<section id="v-intro" class="view">
   <div class="hero"><div class="in">
     <span class="tag">점주님 셀프점검</span>
     <h1>QCS점검</h1>
@@ -578,6 +615,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   try{navigator.clipboard.writeText(t).then(()=>toast('복사했어요! 카카오톡에 붙여넣기 하세요'),fb)}catch(err){fb()}}
  else if(a==='reset'){S={store:S.store,name:S.name,date:'',pledge:false,ans:{},quiz:{},seen:{},sid:'',sentHash:'',sent:null};save();initIntro();show('intro')}
  else if(a==='install'){installTap()}
+ else if(a==='title'){show('intro')}
  else if(a==='doc'){openDoc(b.dataset.d)}
  else if(a==='dzoom'){const v=$('#docv');v.classList.toggle('zoom');b.textContent=v.classList.contains('zoom')?'작게 보기':'크게 보기'}
  else if(a==='dclose'){$('#docv').classList.remove('on')}
