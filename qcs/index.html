@@ -6,6 +6,7 @@
 <script>/* 예전 주소(jgpower1.github.io/qcs)를 브라우저로 열면 새 주소로 보낸다: 교육게임 앱과 주소가 겹치면 폰에 따로 설치되지 않아서.
    교육게임 앱 안(홈 화면 앱 화면)에서 연 경우는 그대로 둔다. */
 (function(){try{if(location.hostname==='jgpower1.github.io'&&!(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true))location.replace('https://bhc-qcs.netlify.app/'+location.search+location.hash)}catch(e){}})();</script>
+<script>addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;dispatchEvent(new Event('qcs-bip'))});</script>
 <title>QCS점검</title>
 <meta name="application-name" content="QCS점검">
 <meta name="apple-mobile-web-app-title" content="QCS점검">
@@ -79,6 +80,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focu
     <p>영상으로 매장을 한 바퀴 돌며 QCS 체크리스트 52개 항목을 직접 점검해요</p>
   </div></div>
   <div class="intro">
+    <button class="inst" data-act="install" hidden></button>
     <ol class="steps">
       <li><b>1</b>지도에서 다음 장소로 이동</li>
       <li><b>2</b>깜빡이는 점검포인트를 누르고 우리 매장 상태 체크</li>
@@ -92,7 +94,6 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focu
       <div><b>QCS 점검에 성실히 협조하겠습니다</b><span>점검거부, 점검자에 대한 폭언·완력행위 시 점검이 중단되고 KO포인트 0점입니다 (가맹계약 제13조 제5항).</span></div></label>
     <button class="btn" id="btn-start" data-act="start" disabled>투어 출발하기 ▶</button>
     <button class="btn ghost" id="btn-resume" data-act="resume" hidden>이어서 하기</button>
-    <button class="btn ghost inst" data-act="install" hidden>홈 화면에 앱 설치하기</button>
     <p class="note">기준: BHC QCS CHECK LIST · 가이드라인 ver.261203. 이 게임의 점수는 점주님이 직접 매긴 예상치이며, 실제 점수는 SV 점검 결과를 따릅니다. 8곳을 모두 돌면 결과가 본사 시트로 자동 전송돼요.</p>
   </div>
 </section>
@@ -134,7 +135,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focu
   </div>
   <div class="stamps" id="stamps"></div>
   <ol class="route" id="route"></ol>
-  <div class="mapfoot"><button class="btn" id="map-cta" data-act="next">다음 장소로 이동 ▶</button><button class="btn ghost inst" data-act="install" hidden>홈 화면에 앱 설치하기</button></div>
+  <div class="mapfoot"><button class="btn" id="map-cta" data-act="next">다음 장소로 이동 ▶</button><div class="docbtns"><button class="btn ghost" data-act="doc" data-d="checklist">체크리스트 보기</button><button class="btn ghost" data-act="doc" data-d="guideline">가이드라인 보기</button></div><button class="inst" data-act="install" hidden></button></div>
 </section>
 
 <!-- ===== 구역(장면) ===== -->
@@ -245,12 +246,34 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .fx .big{width:min(260px,70vw);color:var(--red);background:#fff;border-radius:50%;animation:slam .55s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes slam{from{transform:scale(2.4) rotate(-30deg);opacity:0}to{transform:scale(1) rotate(-8deg);opacity:1}}
 .fx p{color:#fff;font-weight:900;font-size:22px;text-align:center;margin:18px 0 0}
+.inst{display:flex;align-items:center;gap:12px;width:100%;min-height:74px;padding:12px 14px;border:0;border-radius:16px;background:var(--red);color:#fff;text-align:left;box-shadow:0 4px 0 #8f1a1f}
+.inst[hidden]{display:none}.inst:active{transform:translateY(3px);box-shadow:0 1px 0 #8f1a1f}
+.inst img{border-radius:12px;flex:none;box-shadow:0 0 0 2px #fff}.inst span{flex:1}.inst b{display:block;font-size:18px;font-weight:900;line-height:1.3}.inst small{display:block;font-size:13px;opacity:.92}
+.inst i{font-style:normal;flex:none;background:#fff;color:var(--red);font-weight:900;font-size:16px;border-radius:99px;padding:8px 16px}
+#inst .mc{text-align:center}#inst .appic{display:block;margin:0 auto;border-radius:20px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.btn.big{min-height:66px;font-size:21px;background:var(--red);color:#fff}
+.pisteps{margin:2px 0 0;padding:0;list-style:none;display:grid;gap:10px;text-align:left}
+.pisteps li{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;background:var(--soft)}
+.pisteps .ic{flex:0 0 46px;height:46px;border-radius:12px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;color:#0A84FF}.pisteps .ic svg{width:28px;height:28px}
+.pisteps b{display:block;font-size:17px}.pisteps small{display:block;font-size:13px;color:var(--mut)}
+.iarrow{display:none}#inst.ios .iarrow{display:block;position:fixed;left:50%;bottom:calc(4px + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:48px;line-height:1;color:var(--y);text-shadow:0 2px 6px rgba(0,0,0,.6);animation:bob 1s ease-in-out infinite}
+#inst.ios.ipad .iarrow{bottom:auto;top:calc(4px + env(safe-area-inset-top));left:auto;right:18px;transform:none;animation-name:bobu}
+@keyframes bob{50%{transform:translate(-50%,8px)}}@keyframes bobu{50%{transform:translateY(-8px)}}
 .iconbox{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}.iconbox img{border-radius:14px;flex:none}.iconbox b{font-size:19px}
 .warn{margin:0;padding:10px 12px;border-radius:12px;background:var(--redbg);color:var(--red);font-weight:700;font-size:15px}
 .isteps{margin:0;padding-left:22px;display:grid;gap:6px;font-size:16px}.legend{margin:0;font-size:14px;color:var(--mut)}
 .m-btns{display:grid;gap:8px}
 .sendst{display:flex;gap:10px;align-items:flex-start;font-size:15px;font-weight:700;line-height:1.45}.sendst i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;background:var(--soft)}
 .sendst.ok i{background:var(--ink);color:var(--y)}.sendst.bad{color:var(--red)}
+.docbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.docbtns .btn{min-height:52px;font-size:16px}
+.docv{position:fixed;inset:0;z-index:85;background:#151515;display:none;flex-direction:column}.docv.on{display:flex}
+.dvbar{display:flex;gap:8px;align-items:center;padding:20px 10px 10px;background:#151515}
+.dvtabs{flex:1;display:flex;gap:6px}.dvtabs button{flex:1;min-height:46px;border-radius:12px;border:2px solid #444;background:#222;color:#ddd;font-weight:900;font-size:16px}
+.dvtabs button.on{background:var(--y);border-color:var(--y);color:var(--yk)}
+.dvz{flex:none;min-height:46px;border-radius:12px;border:2px solid #444;background:#222;color:#fff;font-weight:700;padding:0 12px;font-size:15px}
+.docv .x{background:#222;border-color:#444;color:#fff}
+.dvbody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#fff}
+.dvbody img{display:block;width:100%;height:auto}.docv.zoom .dvbody img{width:230%;max-width:none}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:95;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 18px;font-weight:700;font-size:16px;max-width:90vw;text-align:center;display:none}.toast.on{display:block}
 </style>
 <div class="dim" id="dim" data-act="closeSheet"></div>
@@ -260,8 +283,12 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="sf"><button class="btn dark" data-act="closeSheet">확인하고 계속 둘러보기</button></div>
 </div>
 <div class="modal" id="quiz" role="dialog" aria-modal="true"><div class="mc" id="quiz-in"></div></div>
-<div class="modal" id="inst" role="dialog" aria-modal="true"><div class="mc" id="inst-in"></div></div>
+<div class="modal" id="inst" role="dialog" aria-modal="true" aria-label="앱 설치"><div class="mc" id="inst-in"></div><div class="iarrow" aria-hidden="true"></div></div>
 <div class="fx" id="fx"><div><div class="big" id="fx-stamp"></div><p id="fx-msg"></p></div></div>
+<div class="docv" id="docv" role="dialog" aria-modal="true" aria-label="점검 기준 원본 보기">
+  <div class="dvbar"><div class="dvtabs"><button data-act="doc" data-d="checklist">체크리스트</button><button data-act="doc" data-d="guideline">가이드라인</button></div><button class="dvz" data-act="dzoom">크게 보기</button><button class="x" data-act="dclose" aria-label="닫기">✕</button></div>
+  <div class="dvbody" id="dvbody"><img id="dvimg" alt=""></div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -500,6 +527,7 @@ function renderResult(){const r=calc(),C=2*Math.PI*62,pct=r.total/200;
  h+=`<div class="card"><h3>서비스·안전 자체교육</h3>${r.svc.length?`<ul class="lst">${r.svc.map(it=>`<li><span class="lx"><b>${it.name}</b><span>${it.std}</span></span></li>`).join('')}</ul>`:'<p class="note">배점은 없지만, 부족한 항목이 없어요.</p>'}</div>`;
  h+=`<div class="card"><h3>OK도장 ${nStamp()}/${ST.length}</h3><div class="passrow">${ST.map((s,i)=>S.quiz[i]?`<div class="slot got">${stampSVG(i)}</div>`:`<div class="slot">${s.short}</div>`).join('')}</div></div>`;
  h+=`<div class="card"><h3>SV·직원에게 공유하기</h3><p class="note" style="margin-bottom:10px">버튼을 누르면 결과가 복사돼요. 카카오톡에 붙여넣기 하세요. 실제 점검 후 개선사항은 점검일 기준 +2일 안에 회신해야 해요.</p><div class="acts"><button class="btn" data-act="copy">결과 복사</button><button class="btn ghost" data-act="map">지도로</button></div><div id="copyout"></div></div>`;
+ h+=`<div class="card"><h3>점검 기준 원본 보기</h3><p class="note" style="margin-bottom:10px">본사 QCS 체크리스트와 가이드라인(ver.261203) 원본이에요. 언제든 다시 볼 수 있어요.</p><div class="docbtns"><button class="btn" data-act="doc" data-d="checklist">QCS 체크리스트</button><button class="btn" data-act="doc" data-d="guideline">가이드라인</button></div></div>`;
  h+=`<div class="card"><details><summary>전체 체크리스트 보기 (${TOTAL}개 + 점검거부)</summary><table class="stack"><thead><tr><th>구분</th><th>항목</th><th class="r">배점</th><th class="r">득점</th></tr></thead><tbody>
   <tr><td data-l="구분">KO</td><td data-l="항목">점검거부</td><td class="r" data-l="배점">KO</td><td class="r" data-l="득점">${S.pledge?'협조 서약':'—'}</td></tr>
   ${IT.map(it=>{const a=S.ans[it.id];const g=!a?'미체크':it.t==='koall'||it.sec==='서비스'?(a.i===0?'O':'X'):it.t==='unit'&&a.v==null?'모름 (0)':String(a.s);const bad=a&&!okOf(it,a);
@@ -535,13 +563,18 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(a==='copy'){const t=resultText();const fb=()=>{$('#copyout').innerHTML=`<p class="note" style="margin:10px 0 6px">자동 복사가 막혀 있어요. 아래 글을 길게 눌러 복사하세요.</p><textarea class="copybox" readonly>${esc(t)}</textarea>`;$('#copyout textarea').select()};
   try{navigator.clipboard.writeText(t).then(()=>toast('복사했어요! 카카오톡에 붙여넣기 하세요'),fb)}catch(err){fb()}}
  else if(a==='reset'){S={store:S.store,name:S.name,date:'',pledge:false,ans:{},quiz:{},seen:{},sid:'',sentHash:'',sent:null};save();initIntro();show('intro')}
- else if(a==='install'){if(installEvt)doInstall();else showInstallGuide()}
+ else if(a==='install'){installTap()}
+ else if(a==='doc'){openDoc(b.dataset.d)}
+ else if(a==='dzoom'){const v=$('#docv');v.classList.toggle('zoom');b.textContent=v.classList.contains('zoom')?'작게 보기':'크게 보기'}
+ else if(a==='dclose'){$('#docv').classList.remove('on')}
  else if(a==='i-close'){closeInst()}
  else if(a==='i-do'){doInstall()}
  else if(a==='i-chrome'){location.href=chromeIntentURL()}
  else if(a==='i-ext'){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href.split('#')[0])}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#inst').classList.contains('on'))closeInst();else if($('#sheet').classList.contains('on'))closeSheet()}});
+function openDoc(d){const v=$('#docv'),img=$('#dvimg');img.src='assets/'+(d==='guideline'?'guideline':'checklist')+'.jpg';img.alt=d==='guideline'?'QCS 체크리스트 가이드라인 원본':'QCS 체크리스트 원본';
+ v.querySelectorAll('.dvtabs button').forEach(x=>x.classList.toggle('on',x.dataset.d===d));v.classList.remove('zoom');$('.dvz').textContent='크게 보기';$('#dvbody').scrollTo(0,0);v.classList.add('on')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#docv').classList.contains('on')){$('#docv').classList.remove('on');return}if(e.key==='Escape'){if($('#inst').classList.contains('on'))closeInst();else if($('#sheet').classList.contains('on'))closeSheet()}});
 pano.addEventListener('scroll',()=>{$('#hint').style.opacity=0},{passive:true});
 const ro=new ResizeObserver(()=>{if($('#v-stop').classList.contains('on')){sizeStage()}});ro.observe(pano);
 
@@ -595,36 +628,62 @@ function renderSend(){const el=$('#send-st');if(!el)return;let c='',i='…',t;
 addEventListener('online',()=>{retryMs=20000;flush()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){retryMs=20000;flush()}});
 
-/* ---------- 홈 화면에 앱 설치 (매장현장체크리스트와 같은 방식) ---------- */
-let installEvt=null;
-function renderInstallBtn(){document.querySelectorAll('.inst').forEach(b=>{b.hidden=isStandalone();b.innerHTML=installEvt?'앱 바로 설치하기 ▼':'홈 화면에 앱 설치하기'})}
-function openInst(html){$('#inst-in').innerHTML=html;$('#inst').classList.add('on')}
-function closeInst(){$('#inst').classList.remove('on')}
-function chromeIntentURL(){const u=new URL(location.href);u.searchParams.set('install','1');u.hash='';
- return 'intent://'+u.host+u.pathname+u.search+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(u.href)+';end'}
-const iconBox='<div class="iconbox"><img src="icons/apple-touch-icon.png?v=2" alt="" width="56" height="56"><b>QCS점검</b></div>';
-function showInstallReady(){openInst('<div class="qk">홈 화면에 앱 설치</div><h3>지금 바로 설치할 수 있어요</h3>'+iconBox+'<p class="legend">[설치하기]를 누르고 뜨는 창에서 [설치]를 누르면 홈 화면에 <b>QCS점검</b> 아이콘이 생겨요.</p><div class="m-btns"><button class="btn" data-act="i-do">설치하기</button><button class="btn ghost" data-act="i-close">나중에</button></div>')}
+/* ---------- 한 번 눌러 설치 (조리 수료 여권과 같은 방식) ----------
+   카카오톡·다른 앱 안에서 열면 → 저절로 크롬(아이폰은 사파리)으로 넘긴다 (앱 안 화면에서는 설치가 안 되기 때문)
+   안드로이드 크롬·삼성 인터넷 → 열자마자 [설치하기] 한 번 → 휴대폰 설치 창 → [설치]
+   아이폰 사파리 → 누를 곳을 그림으로 안내 (아이폰은 버튼으로 바로 설치하는 방법이 없음) */
+let installEvt=window.__bip||null,waitT=0;
+const ses=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){return null}};
+const loc=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const otherIos=/CriOS|FxiOS|EdgiOS/i.test(UA),ipad=/iPad/i.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const iosSafari=ENV.ios&&!ENV.kakao&&!ENV.inapp&&!otherIos;
+function renderInstallBtn(){document.querySelectorAll('.inst').forEach(b=>{b.hidden=isStandalone();
+ b.innerHTML=`<img src="icons/apple-touch-icon.png?v=2" alt="" width="46" height="46"><span><b>QCS점검 앱 설치하기</b><small>${iosSafari?'두 번 누르면':'한 번 누르면'} 홈 화면에 아이콘이 생겨요</small></span><i>설치</i>`})}
+function openInst(html,ios){$('#inst-in').innerHTML=html;const m=$('#inst');m.classList.toggle('ios',!!ios);m.classList.toggle('ipad',!!ios&&ipad);
+ $('.iarrow').textContent=ipad?'↑':'↓';m.classList.add('on');const f=$('#inst-in .btn');if(f)try{f.focus()}catch(e){}}
+function closeInst(){$('#inst').classList.remove('on','ios','ipad');clearTimeout(waitT)}
+function withInstall(){const u=new URL(location.href);u.searchParams.set('install','1');u.hash='';return u.href}
+function chromeIntentURL(){const u=new URL(withInstall());return 'intent://'+u.host+u.pathname+u.search+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(u.href)+';end'}
+function openOutside(){if(ENV.kakao)location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(withInstall());else if(ENV.android)location.href=chromeIntentURL()}
+const appIcon='<img class="appic" src="icons/apple-touch-icon.png?v=2" alt="" width="84" height="84">';
+const SHARE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M6 11H5v10h14V11h-1"/></svg>';
+const ADDSQ='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+function showOneTap(){openInst(appIcon+'<h3>QCS점검 앱 설치</h3><p class="legend">아래 버튼을 누르고, 뜨는 창에서 <b>[설치]</b>만 누르면 홈 화면에 아이콘이 생겨요.</p><div class="m-btns"><button class="btn big" data-act="i-do">설치하기</button><button class="btn ghost" data-act="i-close">나중에</button></div>')}
+function showWaiting(){openInst(appIcon+'<h3>설치 준비 중…</h3><p class="legend">잠깐만 기다려 주세요. 준비되면 [설치하기] 버튼이 나와요.</p><div class="m-btns"><button class="btn ghost" data-act="i-close">닫기</button></div>')}
+function showIosGuide(){openInst(appIcon+'<h3>아이폰은 두 번만 누르면 돼요</h3><p class="legend">사파리에서 홈 화면에 <b>QCS점검</b> 아이콘을 추가해요.</p><ol class="pisteps"><li><span class="ic">'+SHARE+'</span><span><b>① '+(ipad?'위쪽':'아래쪽')+' [공유] 버튼</b><small>안 보이면 [⋯] 버튼 → [공유]</small></span></li><li><span class="ic">'+ADDSQ+'</span><span><b>② [홈 화면에 추가] → [추가]</b><small>목록을 조금 올리면 있어요</small></span></li></ol><div class="m-btns"><button class="btn" data-act="i-close">알겠어요</button></div>',true)}
 function showInstallGuide(){let warn='',steps,btns='<button class="btn" data-act="i-close">확인</button>';
  const chromeBtn=p=>`<button class="btn${p?'':' ghost'}" data-act="i-chrome">Chrome에서 열기</button>`,closeBtn='<button class="btn ghost" data-act="i-close">닫기</button>';
  if(ENV.kakao){warn='카카오톡 안의 화면에서는 설치할 수 없어요. 먼저 '+(ENV.ios?'Safari로':'Chrome으로')+' 열어 주세요.';
-  steps=ENV.ios?['아래 [Safari로 열기]를 눌러요 (안 되면 오른쪽 아래 [⋯] → [Safari로 열기])','Safari 아래쪽 [공유 □↑] → [홈 화면에 추가] → [추가]']:['아래 [Chrome에서 열기]를 눌러요 (안 되면 오른쪽 위 ⋮ → [다른 브라우저로 열기])','Chrome에서 [앱 바로 설치하기] 또는 ⋮ → [홈 화면에 추가] → [설치]'];
-  btns=ENV.ios?'<button class="btn" data-act="i-ext">Safari로 열기</button>'+closeBtn:chromeBtn(true)+closeBtn}
- else if(ENV.ios){if(ENV.inapp||/CriOS|FxiOS|EdgiOS/i.test(UA))warn='아이폰은 Safari에서만 홈 화면에 추가할 수 있어요. 이 주소를 Safari로 열어 주세요.';
+  steps=ENV.ios?['아래 [Safari로 열기]를 눌러요 (안 되면 오른쪽 아래 [⋯] → [Safari로 열기])','Safari 아래쪽 [공유 □↑] → [홈 화면에 추가] → [추가]']:['아래 [Chrome에서 열기]를 눌러요 (안 되면 오른쪽 위 ⋮ → [다른 브라우저로 열기])','Chrome에서 [설치하기]를 누르면 끝'];
+  btns=ENV.ios?'<button class="btn big" data-act="i-ext">Safari로 열기</button>'+closeBtn:chromeBtn(true)+closeBtn}
+ else if(ENV.ios){warn='아이폰은 Safari에서만 홈 화면에 추가할 수 있어요. 이 주소를 Safari로 열어 주세요.';
   steps=['Safari 아래쪽 [공유] 버튼(□↑)을 눌러요','목록에서 [홈 화면에 추가]를 눌러요','이름이 <b>QCS점검</b>인지 보고 오른쪽 위 [추가]를 눌러요']}
  else if(ENV.android&&ENV.inapp){warn='지금은 다른 앱 안의 화면이라 설치할 수 없어요. [Chrome에서 열기]를 눌러 주세요.';
-  steps=['아래 [Chrome에서 열기]를 눌러요','Chrome에서 [앱 바로 설치하기] 또는 ⋮ → [홈 화면에 추가] → [설치]'];btns=chromeBtn(true)+closeBtn}
+  steps=['아래 [Chrome에서 열기]를 눌러요','Chrome에서 [설치하기]를 누르면 끝'];btns=chromeBtn(true)+closeBtn}
  else if(ENV.android&&ENV.samsung){steps=['아래쪽 메뉴 [≡]를 눌러요','[현재 페이지 추가] → [홈 화면]을 눌러요','[추가]를 누르면 홈 화면에 아이콘이 생겨요'];
-  warn='삼성 인터넷에서 추가가 안 되면 [Chrome에서 열기]로 설치해 보세요.';btns='<button class="btn" data-act="i-close">확인</button>'+chromeBtn(false)}
+  warn='삼성 인터넷에서 잘 안 되면 [Chrome에서 열기]를 누르세요. 크롬에서는 한 번에 설치돼요.';btns=chromeBtn(true)+closeBtn}
  else if(ENV.android){steps=['오른쪽 위 [⋮] 메뉴를 눌러요','[홈 화면에 추가] 또는 [앱 설치]를 눌러요','뜨는 창에서 [설치]를 누르면 홈 화면에 아이콘이 생겨요'];
-  warn='메뉴에 없거나 설치가 안 되면 [Chrome에서 열기]를 눌러 Chrome 앱에서 다시 해 보세요.';btns='<button class="btn" data-act="i-close">확인</button>'+chromeBtn(false)}
+  warn='설치 버튼이 아직 준비되지 않았어요. 아래 순서대로 하거나, 조금 뒤 [QCS점검 앱 설치하기]를 다시 눌러 주세요.';btns='<button class="btn" data-act="i-close">확인</button>'}
  else steps=['주소창 오른쪽의 [설치] 아이콘을 누르거나','브라우저 메뉴 → [앱 설치] 또는 [홈 화면에 추가]를 눌러요'];
- openInst('<div class="qk">홈 화면에 앱 설치</div><h3>아이콘으로 바로 열기</h3>'+iconBox+(warn?'<p class="warn">'+warn+'</p>':'')+'<ol class="isteps">'+steps.map(x=>'<li>'+x+'</li>').join('')+'</ol><p class="legend">한 번만 설치하면 다음부터는 홈 화면의 아이콘을 눌러 바로 열어요.</p><div class="m-btns">'+btns+'</div>')}
-function doInstall(){const ev=installEvt;if(!ev){showInstallGuide();return}installEvt=null;
+ openInst(appIcon+'<h3>홈 화면에 앱 설치</h3>'+(warn?'<p class="warn">'+warn+'</p>':'')+'<ol class="isteps" style="text-align:left">'+steps.map(x=>'<li>'+x+'</li>').join('')+'</ol><div class="m-btns">'+btns+'</div>')}
+function waitEvt(ms,then){clearTimeout(waitT);const t0=Date.now();(function w(){if(installEvt)return showOneTap();if(Date.now()-t0<ms)waitT=setTimeout(w,300);else if(then)then()})()}
+function doInstall(){const ev=installEvt;if(!ev){showInstallGuide();return}installEvt=null;window.__bip=null;
  Promise.resolve().then(()=>ev.prompt()).then(()=>ev.userChoice).catch(()=>{}).then(()=>{closeInst();renderInstallBtn()})}
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;renderInstallBtn();if($('#inst').classList.contains('on'))showInstallReady()});
-addEventListener('appinstalled',()=>{installEvt=null;renderInstallBtn();closeInst()});
+// [QCS점검 앱 설치하기] 띠를 눌렀을 때
+function installTap(){if(installEvt)return doInstall();
+ if(ENV.kakao||(ENV.android&&ENV.inapp))return openOutside();
+ if(ENV.ios)return iosSafari?showIosGuide():showInstallGuide();
+ showWaiting();waitEvt(5000,showInstallGuide)}
+// 앱을 처음 열 때: 설치 안 된 브라우저면 알맞은 방법으로 바로 안내 (한 기기에 3번까지, 같은 창에서는 1번)
+function autoInstall(){if(isStandalone())return;const forced=/[?&]install=1/.test(location.search);
+ if((ENV.kakao||(ENV.android&&ENV.inapp))&&!ses('qcs-kx')){ses('qcs-kx','1');openOutside();setTimeout(()=>{if(!document.hidden)showInstallGuide()},2500);return}
+ const n=+(loc('qcs-ia-n')||0);if(ses('qcs-ia')||(!forced&&n>=3))return;ses('qcs-ia','1');loc('qcs-ia-n',String(n+1));
+ if(ENV.ios){setTimeout(()=>{iosSafari?showIosGuide():showInstallGuide()},900);return}
+ waitEvt(6000,()=>{if(forced)showInstallGuide()})}
+addEventListener('qcs-bip',()=>{installEvt=window.__bip;renderInstallBtn()});
+addEventListener('appinstalled',()=>{installEvt=null;renderInstallBtn();closeInst();toast('설치됐어요! 홈 화면의 QCS점검 아이콘으로 열어 주세요')});
 renderInstallBtn();
-try{if(!isStandalone()&&new URLSearchParams(location.search).get('install')==='1')setTimeout(()=>{if($('#inst').classList.contains('on'))return;if(installEvt)showInstallReady();else showInstallGuide()},1200)}catch(e){}
+try{autoInstall()}catch(e){}
 
 initIntro();flush();
 }
