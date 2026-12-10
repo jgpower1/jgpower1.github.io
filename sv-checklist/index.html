@@ -1057,7 +1057,7 @@ body{margin:0;background:#fff;color:#2b2a26;font-family:"Pretendard","Noto Sans 
   /* ───── 매출 기록을 구글 시트로 (매출기록 시트 전용 기록 스크립트 · 교육게임과는 따로) ─────
      [시트에 기록하기] → 보낼 기록을 이 휴대폰의 대기열에 먼저 넣고 바로 보낸다.
      신호가 없거나 서버가 아직 준비 전이면 대기열에 남겨 두었다가 인터넷이 되면 저절로 다시 보낸다(같은 기록은 서버가 한 번만 적는다). */
-  var SHEET={endpoint:'',token:'sv-sales-5d81a3c2'};   // endpoint가 비어 있으면 아직 연결 전: 보내지 않고 휴대폰에 보관
+  var SHEET={endpoint:'https://script.google.com/macros/s/AKfycbw9W-i5hY5eIIo1lpZeHfXJpZgw3-KNMWPKcwdApYc1tpRDPVOJaO_uuQnNk0Y4z7hmLA/exec',token:'sv-sales-5d81a3c2'};   // endpoint가 비어 있으면 아직 연결 전: 보내지 않고 휴대폰에 보관
   var KQ='sv-checklist-outbox', KSV='sv-checklist-sv', KLAST='sv-checklist-last-';
   var PERMANENT={'bad token':'앱 설정이 맞지 않아요. 교육팀에 알려 주세요.','no sv':'작성 SV 이름을 2자 이상 적어 주세요.','no store':'매장명을 2자 이상 적어 주세요.',
     'empty':'매출이나 특이사항을 하나 이상 적어 주세요.','bad number':'매출은 숫자로만 적어 주세요.','too large':'특이사항이 너무 길어요. 조금 줄여 주세요.'};
