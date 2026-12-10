@@ -181,13 +181,13 @@ h1.tletters{font-family:"Rubik Dirt","Black Han Sans",sans-serif;font-weight:400
 <!-- ===== 구역(장면) ===== -->
 <style>
 .scene{position:relative;background:#000}
-.pano{position:relative;overflow-x:auto;overflow-y:hidden;background:#000;scrollbar-width:none;overscroll-behavior-x:contain}
+.pano{position:relative;overflow:hidden;background:#000}
 .pano::-webkit-scrollbar{display:none}
 .stage{position:relative;margin:0 auto}
 .stage img,.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .stage video{z-index:2;transition:opacity .45s}.stage video.off{opacity:0;pointer-events:none}
 .spots{position:absolute;inset:0;z-index:3;transition:opacity .4s}.spots.off{opacity:0;pointer-events:none}
-.hs{position:absolute;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;border:3px solid #fff;background:var(--y);color:var(--yk);font-weight:900;font-size:20px;display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.5);padding:0}
+.hs{position:absolute;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;border:3px solid #fff;background:var(--y);color:var(--yk);font-weight:900;font-size:19px;display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.5);padding:0}
 .hs::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:3px solid var(--y);animation:ping 1.6s ease-out infinite}
 .hs.part{background:#fff}.hs.done{background:var(--ink);color:var(--y);border-color:var(--y)}.hs.done::after{display:none}
 @keyframes ping{from{transform:scale(.7);opacity:1}to{transform:scale(1.5);opacity:0}}
@@ -196,8 +196,20 @@ h1.tletters{font-family:"Rubik Dirt","Black Han Sans",sans-serif;font-weight:400
 .hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:4;background:rgba(0,0,0,.7);color:#fff;border-radius:99px;padding:6px 14px;font-size:14px;font-weight:700;white-space:nowrap;pointer-events:none;transition:opacity .6s}
 .sbody{padding:12px 14px 18px;display:grid;gap:10px}
 .sbody h2{font-size:clamp(22px,6.4vw,28px)}.sdesc{margin:2px 0 0;color:var(--mut);font-size:15px}
-.replay2{position:absolute;right:10px;top:10px;z-index:4;min-height:40px;padding:0 12px;border-radius:10px;border:0;background:rgba(0,0,0,.62);color:#fff;font-weight:700;font-size:14px}
+#v-stop.on{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}#v-stop .sbody{flex:1 0 auto;align-content:start}
+.scbar{display:flex;gap:8px;padding:8px 14px 0}
+.scbar button{flex:1;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:16px}
+.scbar .zoomb{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.scbar button:disabled{opacity:.4}
 .stage img,.stage video{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.bigx{display:none;position:absolute;left:10px;top:10px;z-index:5;min-height:48px;padding:0 16px;border-radius:12px;border:0;background:rgba(255,255,255,.94);color:#111;font-weight:900;font-size:17px;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.scene.full{position:fixed;left:0;top:0;z-index:58;transform-origin:0 0;background:#000}
+.scene.full .pano{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.scene.full .stage{margin:0;flex:none}
+.scene.full .hs{width:56px;height:56px;font-size:24px}
+.scene.full .bigx{display:block}
+.scene.full .hint{top:14px;bottom:auto;font-size:16px;padding:8px 16px}
+body.noscroll{overflow:hidden}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.replay{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);padding:0 14px;font-weight:700;font-size:15px}
 .chips{display:grid;gap:8px}
 .chip{display:flex;gap:12px;align-items:center;width:100%;text-align:left;min-height:60px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card)}
@@ -215,8 +227,9 @@ h1.tletters{font-family:"Rubik Dirt","Black Han Sans",sans-serif;font-weight:400
   </div></div>
     <div class="walk" id="walk">이동 중…</div>
     <button class="skip" id="skip" data-act="skip">건너뛰기 ▶▶</button>
-    <button class="replay2" id="replay2" data-act="replay" hidden>▶ 다시 보기</button>
-    <div class="hint" id="hint" style="opacity:0">← 화면을 밀어서 둘러보세요 →</div></div>
+    <button class="bigx" data-act="small">✕ 작게 보기</button>
+    <div class="hint" id="hint" style="opacity:0"></div></div>
+  <div class="scbar"><button class="replay2" id="replay2" data-act="replay" disabled>▶ 영상 다시 보기</button><button class="zoomb" id="zoomb" data-act="big" disabled>⤢ 크게 보기</button></div>
   <div class="sbody">
     <div><h2 id="stop-name"></h2><p class="sdesc" id="stop-desc"></p></div>
     <div class="chips" id="chips"></div>
@@ -457,7 +470,7 @@ const spotState=p=>{const n=p.it.filter(answered).length;return n===p.it.length?
 const nDone=()=>IT.filter(x=>answered(x.id)).length;
 const nStamp=()=>ST.filter((s,i)=>S.quiz[i]).length;
 
-function show(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));scrollTo(0,0)}
+function show(v){if(v!=='stop')exitFull();document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));scrollTo(0,0)}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2400)}
 
 function stampSVG(i){const s=ST[i];const d=(S.date||today()).slice(5).replace('-','.');const fs=s.short.length>3?17:22;
@@ -485,22 +498,36 @@ function renderMap(){
 
 /* ---------- 장면 ---------- */
 const pano=$('#pano'),stage=$('#stage'),vid=$('#clip');
-function sizeStage(){const W=pano.clientWidth;let h=Math.max(230,Math.min(innerHeight*0.5,520)),w=h*16/9;if(w<=W){w=W;h=W*9/16}
- stage.style.width=w+'px';stage.style.height=h+'px';return w>W+4}
-function centerPano(){pano.scrollLeft=(stage.offsetWidth-pano.clientWidth)/2}
-function openStop(i,play){cur=i;const s=ST[i];show('stop');
+/* 영상은 항상 화면 안에 통째로 (옆으로 밀 필요 없음) */
+function fitBox(W,H){let w=W,h=W*9/16;if(h>H){h=H;w=H*16/9}return[w,h]}
+function isFull(){const sc=document.querySelector('.scene');return !!(sc&&sc.classList.contains('full'))}
+function sizeStage(){const sc=document.querySelector('.scene');let w,h;
+ if(isFull()){const vw=innerWidth,vh=innerHeight,rot=vh>vw,FW=rot?vh:vw,FH=rot?vw:vh;
+  sc.style.width=FW+'px';sc.style.height=FH+'px';sc.style.transform=rot?`translateX(${vw}px) rotate(90deg)`:'none';[w,h]=fitBox(FW,FH)}
+ else{sc.style.width=sc.style.height=sc.style.transform='';[w,h]=fitBox(pano.clientWidth,Math.min(520,Math.max(200,innerHeight*0.58)))}
+ stage.style.width=w+'px';stage.style.height=h+'px';return false}
+function centerPano(){}
+function hintMsg(t,ms){const h=$('#hint');h.textContent=t;h.style.opacity=1;clearTimeout(hintMsg.t);hintMsg.t=setTimeout(()=>h.style.opacity=0,ms||3000)}
+function enterFull(){if(isFull())return;document.querySelector('.scene').classList.add('full');document.body.classList.add('noscroll');sizeStage();
+ try{history.pushState({qcsFull:1},'')}catch(e){}
+ hintMsg(innerHeight>innerWidth?'📱 핸드폰을 옆으로 돌려서 보세요':'번호를 누르면 점검이 시작돼요',3000)}
+function exitFull(fromPop){if(!isFull())return;document.querySelector('.scene').classList.remove('full');document.body.classList.remove('noscroll');$('#hint').style.opacity=0;sizeStage();
+ if(!fromPop&&history.state&&history.state.qcsFull){try{history.back()}catch(e){}}}
+addEventListener('popstate',()=>exitFull(true));
+addEventListener('resize',()=>{if(isFull())sizeStage()});
+function openStop(i,play){exitFull();cur=i;const s=ST[i];show('stop');
  $('#stop-tt').innerHTML=`${i+1}/${ST.length} · ${s.time}<small>${s.name}</small>`;$('#stop-name').textContent=s.name;$('#stop-desc').textContent=s.desc;
  $('#still').src=s.img;const wide=sizeStage();centerPano();renderStop();
  const hint=$('#hint');hint.style.opacity=0;
- const reveal=()=>{vid.classList.add('off');$('#spots').classList.remove('off');$('#walk').hidden=true;$('#skip').hidden=true;$('#replay2').hidden=false;try{vid.pause()}catch(e){}
-  if(wide){hint.style.opacity=1;setTimeout(()=>hint.style.opacity=0,3200)}};
+ const reveal=()=>{vid.classList.add('off');$('#spots').classList.remove('off');$('#walk').hidden=true;$('#skip').hidden=true;$('#replay2').disabled=false;$('#zoomb').disabled=false;try{vid.pause()}catch(e){}
+  if(!openStop.hinted){openStop.hinted=1;hintMsg('번호를 누르면 점검이 시작돼요',3000)}};
  clearTimeout(openStop.t);
- if(play){$('#spots').classList.add('off');vid.classList.remove('off');$('#walk').hidden=false;$('#replay2').hidden=true;$('#walk').textContent=`${s.name}(으)로 이동 중…`;$('#skip').hidden=false;
+ if(play){$('#spots').classList.add('off');vid.classList.remove('off');$('#walk').hidden=false;$('#replay2').disabled=true;$('#zoomb').disabled=true;$('#walk').textContent=`${s.name}(으)로 이동 중…`;$('#skip').hidden=false;
   vid.onended=reveal;vid.onerror=reveal;vid.src=s.clip;vid.muted=true;vid.playsInline=true;
   const p=vid.play();if(p&&p.catch)p.catch(reveal);openStop.t=setTimeout(reveal,10000);openStop.reveal=reveal;S.seen[i]=1;save()}
  else{vid.removeAttribute('src');vid.load();reveal()}}
 function renderStop(){const s=ST[cur];
- $('#spots').innerHTML=s.spots.map((p,k)=>`<button class="hs ${spotState(p)}" style="left:${p.x}%;top:${p.y}%" data-act="spot" data-k="${k}" aria-label="${k+1}. ${p.l}">${spotState(p)==='done'?'✓':k+1}</button>`).join('');
+ $('#spots').innerHTML=s.spots.map((p,k)=>`<button class="hs ${spotState(p)}" style="left:clamp(30px,${p.x}%,calc(100% - 30px));top:clamp(30px,${p.y}%,calc(100% - 30px))" data-act="spot" data-k="${k}" aria-label="${k+1}. ${p.l}">${spotState(p)==='done'?'✓':k+1}</button>`).join('');
  $('#chips').innerHTML=s.spots.map((p,k)=>{const st=spotState(p),n=p.it.filter(answered).length;
   return `<button class="chip ${st}" data-act="spot" data-k="${k}"><span class="n">${st==='done'?'✓':k+1}</span><span class="cl">${p.l}<small>${p.it.map(id=>IM[id].name).join(' · ')}</small></span><span class="cs">${n}/${p.it.length}</span></button>`}).join('');
  const d=stopDone(cur),n=s.items.length;$('#stop-pill').textContent=`점검 ${d}/${n}`;
@@ -599,10 +626,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(a==='next'){$('#quiz').classList.remove('on');const n=nextIdx();if(n<0)renderResult();else openStop(n,!S.seen[n])}
  else if(a==='skip'){clearTimeout(openStop.t);openStop.reveal&&openStop.reveal()}
  else if(a==='replay'){openStop(cur,true)}
- else if(a==='spot'){const k=+b.dataset.k,p=ST[cur].spots[k];pano.scrollTo({left:p.x/100*stage.offsetWidth-pano.clientWidth/2,behavior:'smooth'});openSheet(k)}
+ else if(a==='spot'){const k=+b.dataset.k;exitFull();openSheet(k)}
+ else if(a==='big'){enterFull()}
+ else if(a==='small'){exitFull()}
  else if(a==='closeSheet'){closeSheet()}
  else if(a==='sheetGo'){const g=b.dataset.go;if(g==='quiz'){closeSheet();openQuiz()}
-  else if(g==='next'){const j=nextSpotIdx();renderStop();save();const sp=ST[cur].spots[j];pano.scrollTo({left:sp.x/100*stage.offsetWidth-pano.clientWidth/2,behavior:'smooth'});openSheet(j)}
+  else if(g==='next'){const j=nextSpotIdx();renderStop();save();openSheet(j)}
   else closeSheet()}
  else if(a==='pick'){pick(b.dataset.id,+b.dataset.i)}
  else if(a==='step'){step(b.dataset.id,+b.dataset.d)}
