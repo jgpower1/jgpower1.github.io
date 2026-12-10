@@ -56,6 +56,8 @@ body{background:#F1ECE4}
 .wait-n{align-self:flex-start;font-size:12px;font-weight:700;color:#8A3B00;background:#FFF1E0;border-radius:8px;padding:2px 8px}
 .pill{flex:0 0 auto;border-radius:10px;padding:4px 8px;font-size:12px;font-weight:700;border:1.5px solid currentColor}
 .pill.ok{color:var(--ok)} .pill.gold{color:var(--gold)} .pill.silver{color:var(--silver)} .pill.wait{color:#B5A27A}
+.iconbtn.turn svg{animation:pa-spin .8s linear infinite}@keyframes pa-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.iconbtn.turn svg{animation-duration:2.4s}}
 .empty{background:#fff;border:1px dashed #C9B48A;border-radius:14px;padding:22px 16px;text-align:center;color:var(--mute);line-height:1.6;font-size:15px}
 .notice{background:#FFF1E0;border:1px solid #F3C99B;border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.6;color:#7A3A00}
 
@@ -170,15 +172,27 @@ body{background:#F1ECE4}
 (function () {
   'use strict';
   var esc = PP.esc, app = document.getElementById('app'), mdl = document.getElementById('mdl'), sheetEl = document.getElementById('sheet');
-  var KME = 'pa-me', KCO = 'pa-cohort';
-  var S = { me: PP.store.get(KME, null), cohorts: [], cohort: PP.store.get(KCO, ''), list: [], q: '', cur: null, tab: 'items', sheet: '', view: '', mem: null, memUp: [], vidUp: null };
+  var KME = 'pa-me', KCO = 'pa-cohort', KH = 'pa-home', KL = 'pa-list', KD = 'pa-det';
+  // 지난번에 받은 내용을 휴대폰에 남겨 두고, 앱을 열면 먼저 보여 준 뒤 뒤에서 최신으로 맞춘다
+  var C = { home: PP.store.get(KH, null), list: PP.store.get(KL, {}) || {}, det: PP.store.get(KD, {}) || {} }, cT = 0;
+  function saveC() {
+    clearTimeout(cT);
+    cT = setTimeout(function () {
+      var ks = Object.keys(C.det);
+      if (ks.length > 60) ks.sort(function (a, b) { return String(C.det[a].last || '').localeCompare(String(C.det[b].last || '')); }).slice(0, ks.length - 60).forEach(function (k) { delete C.det[k]; });
+      var ls = Object.keys(C.list); if (ls.length > 8) ls.slice(0, ls.length - 8).forEach(function (k) { delete C.list[k]; });
+      PP.store.set(KH, C.home); PP.store.set(KL, C.list); PP.store.set(KD, C.det);
+    }, 250);
+  }
+  function busyIcon(on) { var b = document.querySelector('[data-sync]'); if (b) b.classList.toggle('turn', !!on); }
+  var S = { me: PP.store.get(KME, null), cohorts: [], cohort: PP.store.get(KCO, ''), list: [], listCo: '', q: '', cur: null, tab: 'items', sheet: '', view: '', mem: null, memUp: [], vidUp: null };
   var ICON = {
     sync: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>',
     menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
     back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
   };
-  function A(a, d) { d = d || {}; d.an = S.me.an; d.at = S.me.at; return PP.api(a, d).catch(function (e) { if (e.code === 'admin login') { logout(); } throw e; }); }
+  function A(a, d) { d = d || {}; d.an = S.me.an; d.at = S.me.at; return PP.api(a, d).catch(function (e) { if (e.code === 'admin login' && S.me) { logout(); } throw e; }); }
   function isChief() { return S.me && S.me.role === '팀장'; }
 
   /* ───────── 로그인 ───────── */
@@ -203,7 +217,7 @@ body{background:#F1ECE4}
       }, function (e) { err.textContent = PP.msg(e); go.disabled = false; go.textContent = '로그인'; });
     });
   }
-  function logout() { PP.store.del(KME); S.me = null; S.cur = null; closeModal(); showLogin(); }
+  function logout() { PP.store.del(KME); [KH, KL, KD].forEach(PP.store.del); C = { home: null, list: {}, det: {} }; S.list = []; S.listCo = ''; S.me = null; S.cur = null; closeModal(); showLogin(); }
 
   /* ───────── 목록 ───────── */
   function bar(title, sub, back) {
@@ -222,14 +236,26 @@ body{background:#F1ECE4}
       + '<p class="madeby" style="text-align:center;margin-top:10px">made by J.G</p></main>';
     document.getElementById('h-co').addEventListener('change', function () { S.cohort = this.value; PP.store.set(KCO, S.cohort); loadList(); });
     document.getElementById('h-q').addEventListener('input', function () { S.q = this.value; renderList(); });
+    if (C.home) { S.cohorts = C.home.cohorts || []; S.sheet = C.home.sheet; S.serverV = C.home.v || 1; pickCohort(); }
+    if (S.listCo !== S.cohort) { S.list = C.list[S.cohort] || []; S.listCo = C.list[S.cohort] ? S.cohort : ''; }
+    S.homeBusy = true; renderCohorts(); renderList();
     loadHome();
   }
+  function pickCohort() {
+    if (S.cohorts.some(function (c) { return c.name === S.cohort; })) return;
+    var open = S.cohorts.filter(function (c) { return c.open; })[0];
+    S.cohort = open ? open.name : (S.cohorts[0] ? S.cohorts[0].name : ''); PP.store.set(KCO, S.cohort);
+  }
   function loadHome() {
+    S.homeBusy = true; busyIcon(true);
+    var co0 = S.cohort, pl = co0 ? loadList() : null;   // 기수 목록과 교육생 목록을 한꺼번에 요청
     return A('adminHome').then(function (j) {
       S.me.name = j.me.name; S.me.role = j.me.role; S.cohorts = j.cohorts || []; S.sheet = j.sheet; S.serverV = j.v || 1;
-      if (!S.cohorts.some(function (c) { return c.name === S.cohort; })) { var open = S.cohorts.filter(function (c) { return c.open; })[0]; S.cohort = open ? open.name : (S.cohorts[0] ? S.cohorts[0].name : ''); }
-      renderCohorts(); return loadList();
-    }, function (e) { PP.toast(PP.msg(e)); renderList(); });
+      C.home = { cohorts: S.cohorts, sheet: S.sheet, v: S.serverV }; saveC();
+      pickCohort(); S.homeBusy = false; renderCohorts(); renderList();
+      return (S.cohort !== co0 || !pl) ? loadList() : pl;
+    }, function (e) { S.homeBusy = false; if (S.me) PP.toast(PP.msg(e)); renderList(); })
+      .then(function () { S.homeBusy = false; if (!S.listBusy) busyIcon(false); });
   }
   function renderCohorts() {
     var sel = document.getElementById('h-co'); if (!sel) return;
@@ -237,9 +263,30 @@ body{background:#F1ECE4}
       : '<option value="">기수가 없어요 · [+ 기수]로 만들어 주세요</option>';
   }
   function loadList() {
-    if (!S.cohort) { S.list = []; renderList(); return Promise.resolve(); }
-    return A('adminList', { cohort: S.cohort }).then(function (j) { S.list = j.list || []; renderList(); }, function (e) { PP.toast(PP.msg(e)); });
+    var co = S.cohort;
+    if (!co) { S.list = []; S.listCo = ''; renderList(); return Promise.resolve(); }
+    if (S.listCo !== co) { S.list = C.list[co] || []; S.listCo = C.list[co] ? co : ''; renderList(); }   // 저장해 둔 목록이 있으면 바로 보여 줌
+    S.listBusy = (S.listBusy || 0) + 1; busyIcon(true); renderList();
+    return A('adminList', { cohort: co }).then(function (j) {
+      var L = j.list || []; C.list[co] = L; saveC();
+      S.cohorts.forEach(function (c) { if (c.name === co) c.n = L.length; });
+      if (co === S.cohort) { S.list = L; S.listCo = co; renderCohorts(); renderList(); prefetch(L); }
+    }, function (e) { if (S.me && co === S.cohort) PP.toast(PP.msg(e)); })
+      .then(function () { S.listBusy--; if (!S.listBusy && !S.homeBusy) busyIcon(false); renderList(); });
   }
+  // 확인 기다리는 교육생은 미리 받아 두어 누르면 바로 열리게 (한 명씩 차례로)
+  var preQ = [], preOn = false;
+  function prefetch(L) {
+    preQ = L.filter(function (x) { var c = C.det[x.id]; return x.ready && !x.cert && !(c && c.last === x.last); }).slice(0, 8).map(function (x) { return x.id; });
+    if (!preOn) preNext();
+  }
+  function preNext() {
+    var id = preQ.shift(); if (!id || !S.me) { preOn = false; return; }
+    preOn = true;
+    A('adminGet', { id: id }).then(function (j) { if (!pending(id)) { C.det[id] = j.t; saveC(); } }, function () { })
+      .then(function () { setTimeout(preNext, 150); });
+  }
+  function pending(id) { return (Q.cur && Q.cur.id === id) || Q.list.some(function (x) { return x.id === id; }); }
   function renderList() {
     var el = document.getElementById('h-list'); if (!el) return;
     var q = S.q.replace(/\s+/g, '').toLowerCase();
@@ -248,11 +295,14 @@ body{background:#F1ECE4}
     var nc = S.list.filter(function (x) { return x.cert; }).length, stores = {};
     S.list.forEach(function (x) { stores[x.store.replace(/\s+/g, '')] = 1; });
     var wn = S.list.filter(function (x) { return x.ready && !x.cert; }).length;
-    document.getElementById('h-stats').innerHTML = S.cohort ? '<span><b>' + Object.keys(stores).length + '</b>개 점포</span><span><b>' + S.list.length + '</b>명</span><span>수료 인증 <b>' + nc + '</b>명</span>'
+    document.getElementById('h-stats').innerHTML = S.cohort && S.listCo === S.cohort ? '<span><b>' + Object.keys(stores).length + '</b>개 점포</span><span><b>' + S.list.length + '</b>명</span><span>수료 인증 <b>' + nc + '</b>명</span>'
       + (wn ? '<span style="color:#8A3B00">직인 확인 기다림 <b>' + wn + '</b>명</span>' : '') : '';
     if ((S.serverV || 1) < 9) document.getElementById('h-stats').innerHTML += '<span style="color:#B3261E">기록 서버를 새 코드(v9)로 바꿔 주세요</span>';
     var hm = document.getElementById('h-mem'); if (hm) hm.innerHTML = '<div class="hbtns"><button class="btn" type="button" data-notice>📢 공지 보내기</button><button class="btn" type="button" data-links>📖 매뉴얼 링크</button></div>'
       + (S.cohort ? '<button class="btn mem-btn" type="button" data-mem>📷 추억 사진 · 🎬 수료 동영상 올리기</button>' : '');
+    if (!S.cohorts.length && S.homeBusy) { el.innerHTML = '<div class="empty">불러오는 중…</div>'; return; }
+    if (S.cohort && S.listCo !== S.cohort && S.listBusy) { el.innerHTML = '<div class="empty">' + esc(S.cohort) + ' 교육생을 불러오는 중…</div>'; return; }
+    if (S.cohort && S.listCo !== S.cohort && S.cohorts.length) { el.innerHTML = '<div class="empty">교육생 목록을 받지 못했어요.<br>위쪽 ↻ 버튼을 눌러 다시 불러와 주세요.</div>'; return; }
     if (!S.cohorts.length) { el.innerHTML = '<div class="empty">먼저 [+ 기수]로 이번 기수를 만들어 주세요.<br>교육생은 여권을 만들 때 이 기수를 골라요.</div>'; return; }
     if (!L.length) { el.innerHTML = '<div class="empty">' + (S.list.length ? '찾는 교육생이 없어요.' : '아직 여권을 만든 교육생이 없어요.<br>교육생에게 앱 링크를 보내 주세요.') + '</div>'; return; }
     el.innerHTML = L.map(function (x) {
@@ -472,12 +522,18 @@ body{background:#F1ECE4}
     var x = S.list.filter(function (r) { return r.id === id; })[0];
     app.innerHTML = bar(x ? esc(x.store) : '교육생', x ? esc(x.name) + ' · ' + esc(x.cohort) : '', true) + '<main class="main" id="d-main"><div class="empty">불러오는 중…</div></main>';
     window.scrollTo(0, 0);
-    loadDetail();
+    if (C.det[id]) { S.cur.t = C.det[id]; renderDetail(); }
+    loadDetail(!!C.det[id]);
   }
   function loadDetail(quiet) {
     if (!S.cur) return Promise.resolve();
     var id = S.cur.id;
-    return A('adminGet', { id: id }).then(function (j) { if (S.cur && S.cur.id === id) { S.cur.t = j.t; renderDetail(); } }, function (e) { if (!quiet) PP.toast(PP.msg(e)); });
+    busyIcon(true);
+    return A('adminGet', { id: id }).then(function (j) {
+      if (pending(id)) return;   // 저장 중인 직인이 있으면 저장이 끝난 뒤 서버 기록으로 맞춘다
+      C.det[id] = j.t; saveC();
+      if (S.cur && S.cur.id === id) { S.cur.t = j.t; renderDetail(); }
+    }, function (e) { if (!quiet && S.me) PP.toast(PP.msg(e)); }).then(function () { busyIcon(false); });
   }
   var SEEN = { P2: 1, P3: 1 };
   function seenOk(t, k) { var s = (t.seen || {})[k], rd = (t.redo || {})[k]; return !!s && (!rd || s.at > rd.at); }
@@ -490,10 +546,11 @@ body{background:#F1ECE4}
     var ready = PP.ALL.filter(function (it) { var k = it[0]; return !t.stamps[k] && (SEEN[k] ? seenOk(t, k) : newSince(t.photos[k], rd[k])); }).length
       + (!ap.E && newSince(partPhotos(t, 'E'), rd.E) ? 1 : 0) + (!ap.B && newSince(partPhotos(t, 'B'), rd.B) ? 1 : 0);
     S.list = S.list.map(function (x) { return x.id === t.id ? Object.assign({}, x, { stamps: t.nStamps, photos: t.nPhotos, cert: !!t.cert, apE: !!ap.E, apB: !!ap.B, rd: Object.keys(rd).length, ready: ready }) : x; });
+    C.det[t.id] = t; if (S.listCo) C.list[S.listCo] = S.list; saveC();
   }
 
   /* ───────── 누르면 바로 반영하고, 뒤에서 차례로 저장 ───────── */
-  var Q = { list: [], busy: false, done: 0 };
+  var Q = { list: [], busy: false, done: 0, cur: null };
   function nowStr() { var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
   function applyLocal(t, op) {
     var mark = { by: S.me.name, at: nowStr() };
@@ -519,14 +576,14 @@ body{background:#F1ECE4}
     while (op.a === 'adminStamp' && Q.list.length && Q.list[0].a === 'adminStamp' && Q.list[0].id === op.id && Q.list[0].on === op.on) {
       var nx = Q.list.shift(); op = { a: op.a, id: op.id, on: op.on, keys: op.keys.concat(nx.keys.filter(function (k) { return op.keys.indexOf(k) < 0; })) };
     }
-    Q.busy = true;
+    Q.busy = true; Q.cur = op;
     var d = {}; Object.keys(op).forEach(function (k) { if (k !== 'a' && k !== 'tries') d[k] = op[k]; });
     A(op.a, d).then(function (j) {
-      Q.busy = false; Q.done++;
+      Q.busy = false; Q.cur = null; Q.done++;
       if (j.t && !Q.list.some(function (x) { return x.id === op.id; })) setCur(j.t);   // 다 저장되면 서버 기록으로 맞춤
       pump();
     }, function (e) {
-      Q.busy = false;
+      Q.busy = false; Q.cur = null;
       if ((e.code === 'network' || e.code === 'server') && (op.tries || 0) < 3) {   // 신호가 약하면 잠시 뒤 다시
         op.tries = (op.tries || 0) + 1; Q.list.unshift(op); showSaving(); setTimeout(pump, 1500 * op.tries); return;
       }
