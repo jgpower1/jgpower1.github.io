@@ -9,13 +9,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#FFC20E">
+<meta name="theme-color" content="#D42A2F">
 <meta name="author" content="J.G">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -599,7 +599,7 @@ function openInst(html){$('#inst-in').innerHTML=html;$('#inst').classList.add('o
 function closeInst(){$('#inst').classList.remove('on')}
 function chromeIntentURL(){const u=new URL(location.href);u.searchParams.set('install','1');u.hash='';
  return 'intent://'+u.host+u.pathname+u.search+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(u.href)+';end'}
-const iconBox='<div class="iconbox"><img src="icons/apple-touch-icon.png" alt="" width="56" height="56"><b>QCS점검</b></div>';
+const iconBox='<div class="iconbox"><img src="icons/apple-touch-icon.png?v=2" alt="" width="56" height="56"><b>QCS점검</b></div>';
 function showInstallReady(){openInst('<div class="qk">홈 화면에 앱 설치</div><h3>지금 바로 설치할 수 있어요</h3>'+iconBox+'<p class="legend">[설치하기]를 누르고 뜨는 창에서 [설치]를 누르면 홈 화면에 <b>QCS점검</b> 아이콘이 생겨요.</p><div class="m-btns"><button class="btn" data-act="i-do">설치하기</button><button class="btn ghost" data-act="i-close">나중에</button></div>')}
 function showInstallGuide(){let warn='',steps,btns='<button class="btn" data-act="i-close">확인</button>';
  const chromeBtn=p=>`<button class="btn${p?'':' ghost'}" data-act="i-chrome">Chrome에서 열기</button>`,closeBtn='<button class="btn ghost" data-act="i-close">닫기</button>';

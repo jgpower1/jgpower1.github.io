@@ -1,0 +1,5 @@
+# QCS점검 — Netlify(https://bhc-qcs.netlify.app) 배포 설정
+# Netlify 프로젝트의 Base directory를 qcs 로 두면, 이 폴더만 사이트로 올라간다(빌드 없음).
+# 교육게임 앱(jgpower1.github.io)과 주소가 달라야 폰에 따로 설치되기 때문에 따로 올린다.
+[build]
+  publish = "."
