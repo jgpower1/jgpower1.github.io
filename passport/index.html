@@ -180,6 +180,12 @@ main.pages{flex:1;padding:12px 12px 100px}
 .seenbtn i{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:2px solid var(--br);border-radius:6px;font-style:normal;font-size:15px;line-height:1}
 .seenbtn.on{background:var(--br);color:#fff}.seenbtn.on i{border-color:#fff;background:#fff;color:var(--br)}
 .seenbtn:disabled{opacity:1}
+.srcsheet{position:fixed;inset:0;z-index:85;display:flex;align-items:flex-end;justify-content:center;background:rgba(43,33,24,.45)}
+.srcsheet .ss{width:100%;max-width:520px;padding:16px 16px calc(16px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:#FFFDF7;display:flex;flex-direction:column;gap:10px;animation:ssup .18s ease-out}
+.srcsheet .ss p{margin:0 0 2px;text-align:center;font-size:14px;color:var(--mute)}
+.srcsheet .btn{min-height:58px;font-size:17px}
+@keyframes ssup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.srcsheet .ss{animation:none}}
 .nophoto{align-self:center;font-size:13px;color:#B5A27A}
 .locknote{margin:-4px 0 14px;background:#EEF6F0;border:1px solid #BFDCC8;color:#245E3B;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.55}
 .it-foot.ok{color:var(--ok);font-weight:700}
@@ -248,12 +254,13 @@ main.pages{flex:1;padding:12px 12px 100px}
 <div class="wrap" id="app"></div>
 <div class="mdl" id="mdl" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="안내"></div></div>
 <input type="file" id="file" accept="image/*" hidden>
-<script src="core.js?v=9"></script>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+<script src="core.js?v=10"></script>
 <script>
 (function () {
   'use strict';
   var esc = PP.esc, app = document.getElementById('app'), mdl = document.getElementById('mdl'), sheetEl = document.getElementById('sheet');
-  var fileIn = document.getElementById('file');
+  var fileIn = document.getElementById('file'), camIn = document.getElementById('cam');
   var KME = 'pp-me', KT = 'pp-t', KPG = 'pp-page', KDRAFT = 'pp-draft', KSEAL = 'pp-seal-seen', KMEM = 'pp-mem', KNT = 'pp-nt';
   var S = { me: PP.store.get(KME, null), t: PP.store.get(KT, null), page: PP.store.get(KPG, 'cover'), pend: [], local: {}, fileKey: '', mem: PP.store.get(KMEM, null), memUp: [], memAt: 0, nt: PP.store.get(KNT, null) };
   var ICON = {
@@ -627,7 +634,7 @@ main.pages{flex:1;padding:12px 12px 100px}
     var m = S.mem || { store: [], group: [] }, left = 10 - (kind === 'G' ? m.group : m.store).length - S.memUp.filter(function (u) { return u.k === kind; }).length;
     if (left <= 0) return PP.toast(PP.MSG['mem full']);
     S.fileMem = kind; S.fileLeft = Math.min(left, 5); S.fileKey = '';
-    fileIn.multiple = true; fileIn.value = ''; fileIn.click();
+    askSource(true, 'environment');
   }
   // 고른 사진을 바로 보여 주고, 차례로 올린다
   function memFiles(kind, files) {
@@ -899,21 +906,39 @@ main.pages{flex:1;padding:12px 12px 100px}
     if (!replaceF && /^(P|M)\d/.test(key)) left = PP.MAX - (S.t.photos[key] || []).length - pendOf(key).length;
     if (left <= 0) return PP.toast(PP.MSG.full);
     S.fileKey = key; S.fileLeft = left; S.fileReplace = replaceF || ''; S.fileMem = '';
-    fileIn.multiple = left > 1;
-    fileIn.value = '';
-    fileIn.click();
+    askSource(left > 1, key === 'PF' ? 'user' : 'environment');
   }
-  fileIn.addEventListener('change', function () {
-    var key = S.fileKey, rf = S.fileReplace, files = [].slice.call(fileIn.files || [], 0, S.fileLeft || 1);
-    if (S.fileMem && files.length) { var mk = S.fileMem; S.fileMem = ''; if ((fileIn.files || []).length > files.length) PP.toast('한 번에 ' + files.length + '장까지 올려요'); return memFiles(mk, files); }
+  // 휴대폰이면 [바로 찍기]와 [앨범에서 고르기]를 먼저 보여 준다 (요즘 안드로이드는 보관함만 열리는 기종이 있어서)
+  function askSource(multi, face) {
+    function album() { fileIn.multiple = multi; fileIn.value = ''; fileIn.click(); }
+    if (!(ENV.ios || ENV.android)) return album();
+    var v = document.createElement('div');
+    v.className = 'srcsheet'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', '사진 올리기');
+    v.innerHTML = '<div class="ss"><p>사진을 어떻게 올릴까요?</p><button class="btn pri" type="button" data-src="cam">📷 바로 찍기</button>'
+      + '<button class="btn" type="button" data-src="album">🖼 앨범에서 고르기' + (multi ? ' (여러 장)' : '') + '</button><button class="btn" type="button" data-src="x" style="min-height:48px;border:0;background:none">닫기</button></div>';
+    document.body.appendChild(v);
+    v.querySelector('[data-src="cam"]').focus();
+    v.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-src]');
+      if (!b && e.target !== v) return;
+      v.remove();
+      if (!b || b.getAttribute('data-src') === 'x') { S.fileMem = ''; return; }
+      if (b.getAttribute('data-src') === 'cam') { camIn.setAttribute('capture', face); camIn.value = ''; camIn.click(); } else album();
+    });
+  }
+  fileIn.addEventListener('change', function () { onFiles(fileIn.files); });
+  camIn.addEventListener('change', function () { onFiles(camIn.files); });
+  function onFiles(list) {
+    var key = S.fileKey, rf = S.fileReplace, files = [].slice.call(list || [], 0, S.fileLeft || 1);
+    if (S.fileMem && files.length) { var mk = S.fileMem; S.fileMem = ''; if ((list || []).length > files.length) PP.toast('한 번에 ' + files.length + '장까지 올려요'); return memFiles(mk, files); }
     if (!key || !files.length) return;
     if (rf) return replacePhoto(key, rf, files[0]);
-    if ((fileIn.files || []).length > files.length) PP.toast('한 항목에 사진은 ' + PP.MAX + '장까지라서 ' + files.length + '장만 올려요');
+    if ((list || []).length > files.length) PP.toast('한 항목에 사진은 ' + PP.MAX + '장까지라서 ' + files.length + '장만 올려요');
     var size = key === 'PF' ? 900 : 1600;
     files.reduce(function (p, f) {
       return p.then(function () { return PP.compress(f, size, 0.82).then(function (pic) { enqueue(key, pic); }, function (e) { PP.toast(PP.msg(e)); }); });
     }, Promise.resolve());
-  });
+  }
 
   // 바꾸기: 새 사진을 먼저 준비하고, 서버에서 예전 사진을 지운 뒤 새 사진을 올린다
   function replacePhoto(key, oldF, file) {
@@ -1036,7 +1061,7 @@ main.pages{flex:1;padding:12px 12px 100px}
     var b = e.target.closest('[data-go]');
     if (b) { var g = b.getAttribute('data-go'); if (g === 'register') showRegister(); else if (g === 'restore') showRestore(); else showWelcome(); return; }
     var r = e.target.closest('.chip'); if (r && !document.getElementById('pages')) pickChip(r);
-    if (e.target.closest('[data-install]')) { if (installEvt) doInstall(); else showInstallGuide(); }
+    if (e.target.closest('[data-install]')) { if (installEvt) doInstall(); else if (ENV.kakao || (ENV.android && ENV.inapp)) PP.openOutside(); else showInstallGuide(); }
   });
 
   /* ───────── 홈 화면에 앱 설치 (매장현장체크리스트와 같은 방식) ───────── */
@@ -1059,7 +1084,9 @@ main.pages{flex:1;padding:12px 12px 100px}
       + '<p>[설치하기]를 누르고, 뜨는 창에서 [설치]를 누르면 홈 화면에 <b>조리수료여권</b> 아이콘이 생겨요.</p>'
       + '<div class="m-btns"><button class="btn pri" type="button" data-act="do-install" data-focus>설치하기</button><button class="btn" type="button" data-act="close">나중에</button></div>');
   }
+  var IO = { name: '조리수료여권', icon: 'icons/app-apple-180.png', standalone: isStandalone, evt: function () { return installEvt; }, install: doInstall, guide: function () { showInstallGuide(); } };
   function showInstallGuide() {
+    if (ENV.ios && !ENV.kakao && !ENV.inapp && !/CriOS|FxiOS|EdgiOS/i.test(UA)) return PP.iosGuide(IO);
     var warn = '', steps, btns = '<button class="btn pri" type="button" data-act="close" data-focus>확인</button>';
     function chromeBtn(pri) { return '<button class="btn' + (pri ? ' pri' : '') + '" type="button" data-act="open-chrome"' + (pri ? ' data-focus' : '') + '>Chrome에서 열기</button>'; }
     var closeBtn = '<button class="btn" type="button" data-act="close">닫기</button>';
@@ -1104,7 +1131,8 @@ main.pages{flex:1;padding:12px 12px 100px}
   document.addEventListener('visibilitychange', function () { if (!document.hidden && S.me) { retryMs = 5000; pump(); sync(false); } });
   setInterval(function () { if (!document.hidden && S.me && document.getElementById('pages')) sync(false); }, 45000);
   if (S.me && S.t) showBook(); else showWelcome();
-  try { if (!isStandalone() && new URLSearchParams(location.search).get('install') === '1') setTimeout(function () { if (installEvt) showInstallReady(); else showInstallGuide(); }, 1200); } catch (e) { }
+  // 설치 안 된 브라우저에서 열면: 카카오톡이면 크롬·사파리로 넘기고, 안드로이드는 한 번 눌러 설치, 아이폰은 그림 안내
+  try { PP.autoInstall(IO); } catch (e) { }
   window.__pp = S;
 })();
 </script>

@@ -165,7 +165,7 @@ body{background:#F1ECE4}
 <body>
 <div class="wrap" id="app"></div>
 <div class="mdl" id="mdl" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="안내"></div></div>
-<script src="../passport/core.js?v=9"></script>
+<script src="../passport/core.js?v=10"></script>
 <script>
 (function () {
   'use strict';
@@ -809,9 +809,11 @@ body{background:#F1ECE4}
   var ENV = { ios: /iPhone|iPad|iPod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), android: /Android/i.test(UA), kakao: /KAKAOTALK/i.test(UA),
     samsung: /SamsungBrowser/i.test(UA), inapp: /; wv\)|NAVER\(|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|BAND\//i.test(UA) };
   function isStandalone() { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } }
-  function renderInstallBtn() { var b = document.getElementById('btn-install'); if (!b) return; b.hidden = isStandalone(); b.onclick = function () { if (installEvt) doInstall(); else showInstallGuide(); }; }
+  function renderInstallBtn() { var b = document.getElementById('btn-install'); if (!b) return; b.hidden = isStandalone(); b.onclick = function () { if (installEvt) doInstall(); else if (ENV.kakao || (ENV.android && ENV.inapp)) PP.openOutside(); else showInstallGuide(); }; }
   function chromeIntentURL() { var u = new URL(location.href); u.searchParams.set('install', '1'); u.hash = ''; return 'intent://' + u.host + u.pathname + u.search + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(u.href) + ';end'; }
+  var IO = { name: '여권관리', icon: 'icons/admin-apple-180.png?v=8', standalone: isStandalone, evt: function () { return installEvt; }, install: function () { doInstall(); }, guide: function () { showInstallGuide(); } };
   function showInstallGuide() {
+    if (ENV.ios && !ENV.kakao && !ENV.inapp && !/CriOS|FxiOS|EdgiOS/i.test(UA)) return PP.iosGuide(IO);
     var warn = '', steps, btns = '<button class="btn pri" type="button" data-act="close" data-focus>확인</button>', closeBtn = '<button class="btn" type="button" data-act="close">닫기</button>';
     function chromeBtn(pri) { return '<button class="btn' + (pri ? ' pri' : '') + '" type="button" data-act="open-chrome">Chrome에서 열기</button>'; }
     if (ENV.kakao) { warn = '카카오톡 안의 화면에서는 설치할 수 없어요. 먼저 ' + (ENV.ios ? 'Safari로' : 'Chrome으로') + ' 열어 주세요.'; steps = ENV.ios ? ['[Safari로 열기]를 눌러요', 'Safari 아래쪽 [공유 □↑] → [홈 화면에 추가] → [추가]'] : ['[Chrome에서 열기]를 눌러요', 'Chrome에서 ⋮ → [홈 화면에 추가] → [설치]']; btns = ENV.ios ? '<button class="btn pri" type="button" data-act="open-external">Safari로 열기</button>' + closeBtn : chromeBtn(true) + closeBtn; }
@@ -834,6 +836,7 @@ body{background:#F1ECE4}
   }, 40000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden && S.me) { if (S.cur) loadDetail(true); else if (document.getElementById('h-list')) loadList(); } });
   if (S.me) showHome(); else showLogin();
+  try { PP.autoInstall(IO); } catch (e) { }
   window.__pa = S;
 })();
 </script>

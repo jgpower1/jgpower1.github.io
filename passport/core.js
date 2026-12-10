@@ -152,4 +152,81 @@
   };
   PP.day = function (s) { s = String(s || ''); var m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[1] + '. ' + (+m[2]) + '. ' + (+m[3]) + '.' : s; };
   PP.short = function (s) { s = String(s || ''); var m = s.match(/^\d{4}-(\d{2})-(\d{2})/); return m ? (+m[1]) + '/' + (+m[2]) : s; };
+
+  /* ───────── 한 번 눌러 설치 ─────────
+     카카오톡 안에서 열면 → 저절로 크롬·사파리로 넘김 (카톡 안에서는 설치가 안 되기 때문)
+     안드로이드 크롬 → [설치하기] 한 번 → 휴대폰 설치 창
+     아이폰 사파리 → 무엇을 누를지 그림으로 안내 (아이폰은 버튼으로 바로 설치하는 방법이 없음) */
+  var UA = navigator.userAgent;
+  var ENV = { ios: /iPhone|iPad|iPod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), ipad: /iPad/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
+    android: /Android/i.test(UA), kakao: /KAKAOTALK/i.test(UA), inapp: /; wv\)|NAVER\(|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|BAND\//i.test(UA), otherIos: /CriOS|FxiOS|EdgiOS/i.test(UA) };
+  PP.ENV = ENV;
+  function ses(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
+  function loc(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function withInstall() { var u = new URL(location.href); u.searchParams.set('install', '1'); u.hash = ''; return u.href; }
+  PP.openOutside = function () {
+    var href = withInstall(), u = new URL(href);
+    if (ENV.kakao) location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(href);
+    else if (ENV.android) location.href = 'intent://' + u.host + u.pathname + u.search + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(href) + ';end';
+  };
+  function css() {
+    if (document.getElementById('pi-css')) return;
+    var st = document.createElement('style'); st.id = 'pi-css';
+    st.textContent = '.pi-ov{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(43,33,24,.62)}'
+      + '.pi-card{position:relative;width:100%;max-width:420px;padding:24px 20px 16px;border-radius:22px;background:#FFFDF7;text-align:center;box-shadow:0 14px 44px rgba(0,0,0,.35);font-family:"Noto Sans KR",system-ui,sans-serif;color:#2B2118}'
+      + '.pi-card img{width:80px;height:80px;border-radius:20px;box-shadow:0 4px 14px rgba(0,0,0,.2)}'
+      + '.pi-card h2{margin:12px 0 4px;font-size:21px;line-height:1.35;color:#4E352A}.pi-card p{margin:4px 0;font-size:15px;line-height:1.6;color:#5A4A3D}'
+      + '.pi-big{display:block;width:100%;min-height:64px;margin-top:16px;border:0;border-radius:16px;background:#4E352A;color:#fff;font:700 19px "Noto Sans KR",system-ui,sans-serif}'
+      + '.pi-later{display:block;width:100%;min-height:46px;margin-top:6px;border:0;background:none;color:#7A6A5C;font:15px "Noto Sans KR",system-ui,sans-serif}'
+      + '.pi-steps{margin:14px 0 4px;padding:0;list-style:none;text-align:left;display:flex;flex-direction:column;gap:10px}'
+      + '.pi-steps li{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;background:#FBF4E4}'
+      + '.pi-steps .ic{flex:0 0 44px;height:44px;border-radius:12px;background:#fff;border:1px solid #E9DFC9;display:flex;align-items:center;justify-content:center;color:#0A84FF}'
+      + '.pi-steps .ic svg{width:26px;height:26px}.pi-steps b{display:block;font-size:16px;color:#2B2118}.pi-steps small{display:block;margin-top:2px;font-size:13px;color:#7A6A5C}'
+      + '.pi-arrow{position:fixed;z-index:96;left:50%;bottom:calc(4px + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:46px;line-height:1;color:#FFC62D;text-shadow:0 2px 6px rgba(0,0,0,.5);animation:pibob 1s ease-in-out infinite}'
+      + '.pi-arrow.top{bottom:auto;top:calc(4px + env(safe-area-inset-top));left:auto;right:18px;transform:none;animation-name:pibobu}'
+      + '@keyframes pibob{50%{transform:translate(-50%,8px)}}@keyframes pibobu{50%{transform:translateY(-8px)}}'
+      + '@media (prefers-reduced-motion:reduce){.pi-arrow{animation:none}}';
+    document.head.appendChild(st);
+  }
+  function overlay(html, arrow) {
+    css(); var v = document.createElement('div'); v.className = 'pi-ov'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', '앱 설치');
+    v.innerHTML = '<div class="pi-card">' + html + '</div>' + (arrow ? '<div class="pi-arrow' + (ENV.ipad ? ' top' : '') + '" aria-hidden="true">' + (ENV.ipad ? '↑' : '↓') + '</div>' : '');
+    document.body.appendChild(v);
+    var f = v.querySelector('.pi-big') || v.querySelector('button'); if (f) f.focus();
+    v.addEventListener('click', function (e) { if (e.target === v || e.target.closest('[data-pi-x]')) v.remove(); });
+    return v;
+  }
+  // 안드로이드: 한 번 누르면 휴대폰 설치 창
+  PP.oneTapInstall = function (o) {
+    if (document.querySelector('.pi-ov')) return;
+    var v = overlay('<img src="' + o.icon + '" alt=""><h2>' + o.name + ' 앱 설치</h2><p>아래 버튼을 누르고, 뜨는 창에서 <b>[설치]</b>만 누르면 홈 화면에 아이콘이 생겨요.</p>'
+      + '<button class="pi-big" type="button">📲 설치하기</button><button class="pi-later" type="button" data-pi-x>나중에</button>');
+    v.querySelector('.pi-big').addEventListener('click', function () { v.remove(); o.install(); });
+  };
+  // 아이폰 사파리: 누를 곳을 그림으로
+  var SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M6 11H5v10h14V11h-1"/></svg>';
+  var ADDSQ = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+  PP.iosGuide = function (o) {
+    if (document.querySelector('.pi-ov')) return;
+    overlay('<img src="' + o.icon + '" alt=""><h2>아이폰은 두 번만 누르면 돼요</h2><p>사파리에서 홈 화면에 <b>' + o.name + '</b> 아이콘을 추가해요.</p>'
+      + '<ol class="pi-steps"><li><span class="ic">' + SHARE + '</span><div><b>① ' + (ENV.ipad ? '위쪽' : '아래쪽') + ' [공유] 버튼</b><small>안 보이면 [⋯] 버튼 → [공유]</small></div></li>'
+      + '<li><span class="ic">' + ADDSQ + '</span><div><b>② [홈 화면에 추가] → [추가]</b><small>목록을 조금 올리면 있어요</small></div></li></ol>'
+      + '<button class="pi-later" type="button" data-pi-x>알겠어요</button>', true);
+  };
+  // 앱을 열 때 한 번: 설치 안 된 브라우저면 알맞은 방법으로 안내
+  PP.autoInstall = function (o) {
+    if (o.standalone()) return;
+    var forced = /[?&]install=1/.test(location.search);
+    if ((ENV.kakao || (ENV.android && ENV.inapp)) && !ses('pp-kx')) {
+      ses('pp-kx', '1'); PP.openOutside();
+      setTimeout(function () { if (!document.hidden) o.guide(); }, 2500);
+      return;
+    }
+    var n = +(loc('pp-ia-n') || 0);
+    if (ses('pp-ia') || (!forced && n >= 3)) return;
+    ses('pp-ia', '1'); loc('pp-ia-n', String(n + 1));
+    if (ENV.ios) { setTimeout(function () { if (ENV.inapp || ENV.otherIos || ENV.kakao) o.guide(); else PP.iosGuide(o); }, 900); return; }
+    var t0 = Date.now();
+    (function wait() { if (o.evt()) return PP.oneTapInstall(o); if (Date.now() - t0 < 6000) setTimeout(wait, 300); else if (forced) o.guide(); })();
+  };
 })();
