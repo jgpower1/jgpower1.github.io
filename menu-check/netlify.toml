@@ -1,0 +1,9 @@
+# 메뉴 퀄리티 셀프점검 — Netlify(https://bhc-menu-check.netlify.app) 배포 설정
+# Netlify 프로젝트의 Base directory를 menu-check 로 두면, 이 폴더만 사이트로 올라간다(빌드 없음).
+# AI 판정 함수(netlify/functions/judge.mjs)는 Netlify AI Gateway로 Claude를 부른다. API 키를 따로 넣지 않는다.
+# 교육게임 앱(jgpower1.github.io)과 주소가 달라야 폰에 따로 설치되기 때문에 따로 올린다.
+[build]
+  publish = "."
+
+[functions]
+  directory = "netlify/functions"
