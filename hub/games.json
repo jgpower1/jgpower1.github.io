@@ -29,10 +29,9 @@
     },
     {
       "id": "qcs", "cat": "check", "title": "QCS점검", "ver": "1",
-      "url": "qcs/", "img": "hub/img/qcs.jpg",
+      "url": "https://bhc-qcs.github.io/", "img": "hub/img/qcs.jpg",
       "desc": "품질 · 서비스 · 청결 체크리스트로 우리 매장 셀프 점검",
-      "tags": ["매장 투어 8곳", "OK도장", "결과는 시트로"],
-      "record": { "type": "qcs", "key": "bhc-qcs-tour-v1" }
+      "tags": ["매장 투어 8곳", "OK도장", "결과는 시트로"]
     }
   ]
 }
