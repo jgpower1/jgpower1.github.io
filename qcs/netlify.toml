@@ -3,6 +3,8 @@
 # 예전 QR · 예전에 설치한 아이콘으로 들어와도 GitHub 주소로 바로 넘긴다(영상은 Netlify에서 받지 않음).
 [build]
   publish = "."
+  # 넘기기 규칙은 이미 올라가 있으니, 앞으로 QCS를 고쳐도 Netlify는 새로 올리지 않는다(크레딧 아끼기)
+  ignore = "exit 0"
 
 [[redirects]]
   from = "/*"
