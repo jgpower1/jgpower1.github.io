@@ -354,7 +354,7 @@ const RL={good:'GOOD',warn:'보완',bad:'Not Good',unknown:'확인 불가',none:
 const HOST=location.hostname;
 const WEBAPP=/github\.io$/.test(HOST)||/^(localhost|127\.0\.0\.1)$/.test(HOST);
 /* 'menu-check 기록' 시트 전용 (교육게임·매출기록·QCS 시트와 별개). endpoint가 비어 있으면 아직 연결 전: 보내지 않고 휴대폰에 보관 */
-const SHEET={endpoint:'',token:'menu-check-0ffdc463'};
+const SHEET={endpoint:'https://script.google.com/macros/s/AKfycbzGCCM2HHWsSfx2BAdjwShr1CXCuJfRhrNEYCkYzrpo4bY5-6b6irKGolld9kRBYSkE/exec',token:'menu-check-0ffdc463'};
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
