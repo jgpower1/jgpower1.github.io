@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>메뉴 퀄리티 셀프점검</title>
-<meta name="claude:search" content="bhc 치킨 메뉴별 퀄리티 CHECK 매뉴얼을 바탕으로 한 셀프 점검 앱. 매장명이나 강사 이름을 적고 메뉴를 고른 뒤 완성품 사진을 찍거나 첨부하면 AI가 GOOD·Not Good 기준 사진과 비교해 시즈닝·배터링·컬·절각·소싱·포장 상태를 항목별로 판정하고 조치 방법을 알려준다. 결과는 본사 시트에 기록되고, 기준 사진 학습과 GOOD/Not Good 맞히기 퀴즈, 점검 기록 탭이 있다. 크림색 시작 화면에 노란 카드 속 캐릭터와 'bhc 메뉴 퀄리티 SELF 점검' 타이틀이 있는 모바일 앱 형태.">
+<meta name="claude:search" content="bhc 치킨 메뉴별 퀄리티 CHECK 매뉴얼을 바탕으로 한 셀프 점검 앱. 매장명이나 강사 이름을 적고 메뉴를 고른 뒤 완성품 사진을 찍거나 첨부해 GOOD·Not Good 기준 사진과 나란히 비교하며 시즈닝·배터링·컬·절각·소싱·포장 상태를 항목별로 체크하고(Claude 안에서는 AI 판정) 조치 방법을 본다. 결과는 본사 시트에 기록되고, 기준 사진 학습과 GOOD/Not Good 맞히기 퀴즈, 점검 기록 탭이 있다. 크림색 시작 화면에 노란 카드 속 캐릭터와 'bhc 메뉴 퀄리티 SELF 점검' 타이틀이 있는 모바일 앱 형태.">
 <meta name="theme-color" content="#FFC20E">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
@@ -348,12 +348,11 @@ const M=[
 const SIZES=['한마리','반반','콤보','윙','스틱','순살'];
 const RL={good:'GOOD',warn:'보완',bad:'Not Good',unknown:'확인 불가',none:'미체크'};
 
-/* ---------- 어디서 열렸는지: 설치용 사이트(Netlify·GitHub)면 시트 기록·서버 AI, claude.ai면 Claude AI ---------- */
-const APP_URL='https://bhc-menu-check.netlify.app';
+/* ---------- 어디서 열렸는지 ----------
+   설치용 주소(jgpower1.github.io/menu-check)면 본사 시트 기록 + 직접 비교 체크 (비용 드는 AI 서버는 쓰지 않음)
+   claude.ai 링크면 Claude AI 판정 (Claude 요금제 안에서) */
 const HOST=location.hostname;
-const ON_PAGES=/github\.io$/.test(HOST);
-const WEBAPP=/netlify\.app$/.test(HOST)||ON_PAGES||/^(localhost|127\.0\.0\.1)$/.test(HOST);
-const API=ON_PAGES?APP_URL+'/api/judge':'/api/judge';
+const WEBAPP=/github\.io$/.test(HOST)||/^(localhost|127\.0\.0\.1)$/.test(HOST);
 /* 'menu-check 기록' 시트 전용 (교육게임·매출기록·QCS 시트와 별개). endpoint가 비어 있으면 아직 연결 전: 보내지 않고 휴대폰에 보관 */
 const SHEET={endpoint:'',token:'menu-check-0ffdc463'};
 
@@ -399,7 +398,7 @@ function paintWho(){const b=$('#whoChip');b.hidden=!profOk(S.prof);b.innerHTML=`
 function aiBadge(){
   if(AI.state==='on')return '<div class="ai on"><i></i>AI 판정 준비됨 · 매뉴얼 GOOD·Not Good 사진과 비교해요</div>';
   if(AI.state==='checking')return '<div class="ai"><i></i>AI 판정 연결 확인 중…</div>';
-  return '<div class="ai off"><i></i>지금은 AI 판정을 쓸 수 없어요 · 기준 사진과 직접 비교해 체크해요</div>';
+  return '<div class="ai"><i></i>내 사진을 GOOD·Not Good 기준 사진과 나란히 놓고 항목별로 체크해요</div>';
 }
 function stepsBar(){return `<div class="steps">${['메뉴','사진','판정'].map((t,i)=>`<span class="${S.step===i+1?'on':''}">${i+1} ${t}</span>`).join('')}</div>`}
 const methodLabel=r=>r.src==='manual'?'직접 체크':(r.mode==='careful'?'AI 꼼꼼':'AI 빠른')+(r.edited?'+수정':'');
@@ -416,7 +415,7 @@ function renderCheck(){
   if(S.step===2){
     const who=isCoach()?`<div class="who"><label for="wName">교육생 이름<input id="wName" data-who="name" value="${esc(S.who.name)}" autocomplete="off"></label><label for="wStore">교육생 점포 (점포 수 집계)<input id="wStore" data-who="store" value="${esc(S.who.store)}" placeholder="예) 하남미사점" autocomplete="off"></label></div>`:'';
     const shot=S.photo?`<div class="prev"><img src="${S.photo}" alt="점검할 사진"></div>
-      <div class="brow"><button class="btn pri big" data-act="ai" ${AI.state==='off'?'disabled':''}>AI로 판정하기</button><button class="btn big" data-act="manual">직접 비교해서 체크</button></div>
+      <div class="brow">${AI.state==='off'?'<button class="btn pri big" data-act="manual">기준 사진과 비교해서 체크</button>':'<button class="btn pri big" data-act="ai">AI로 판정하기</button><button class="btn big" data-act="manual">직접 비교해서 체크</button>'}</div>
       <div class="brow"><label class="btn"><input type="file" accept="image/*" capture="environment" id="camIn" hidden>다시 찍기</label><label class="btn"><input type="file" accept="image/*" id="albIn" hidden>다른 사진 고르기</label></div>`
      :`<div class="guide"><b>이렇게 찍어 주세요</b><ol><li>박스 전체가 화면에 꽉 차게, 위에서 내려다보며</li><li>밝은 곳에서, 흔들리지 않게</li><li>소스·토핑을 올린 뒤 포장 직전 상태로</li></ol></div>
       <div class="brow"><label class="btn pri big"><input type="file" accept="image/*" capture="environment" id="camIn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>카메라로 찍기</label>
@@ -486,14 +485,6 @@ ${items(m).map(x=>`- ${x.id}: ${x.n} — ${x.s}`).join('\n')}
 {"photo_ok":true,"photo_issue":"","menu_ok":true,"items":[{"id":"","r":"","why":""}],"summary":"30자 안 총평","fixes":["바로 할 행동, 2개까지"]${isCoach()?',"coach":"강사가 교육생에게 할 코칭 한 문장"':''}}`;
 }
 const parse=t=>{t=String(t||'');const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('형식 오류');return JSON.parse(t.slice(a,b+1))};
-const b64=blob=>new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=no;fr.readAsDataURL(blob)});
-async function askServer(p,blobs,careful,signal){
-  const images=await Promise.all(blobs.map(b64));
-  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:p,images,mode:careful?'careful':'fast'}),signal});
-  const j=await r.json().catch(()=>null);
-  if(!r.ok||!j||!j.ok){const e=new Error(j&&j.error||'server');e.code=r.status===429?'rate_limited':'server';throw e}
-  return j.text;
-}
 async function askClaude(p,blobs,careful,onText,signal){
   const r=await AI.s(p,{images:blobs,modelTier:careful?'default':'quick',signal,onText:o=>onText(o&&o.text)});return r.text;
 }
@@ -508,7 +499,7 @@ async function runAI(careful){
   try{
     const refs=(await refBlobs(m)).filter(Boolean).slice(0,Math.max(0,AI.max-1)),blobs=[...refs,S.blob];
     const p=prompt(m,blobs.length);
-    const text=AI.kind==='claude'?await askClaude(p,blobs,careful,prog,ctl.signal):(prog(''),await askServer(p,blobs,careful,ctl.signal));
+    const text=await askClaude(p,blobs,careful,prog,ctl.signal);
     out=parse(text);
   }catch(e){err=e}
   clearInterval(tick);
@@ -738,7 +729,7 @@ document.addEventListener('change',e=>{if(e.target.matches('#camIn,#albIn'))onFi
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.who;if(k){S.who[k]=e.target.value;LS.set('qc.who',S.who)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#inst').classList.contains('on'))closeInst();else if(!$('#lb').hidden)$('#lb').hidden=true}});
 
-/* ---------- AI 연결 확인: claude.ai 안이면 Claude, 설치용 사이트면 판정 서버 ---------- */
+/* ---------- AI 연결 확인: claude.ai 안에서 열렸을 때만 Claude AI 판정 (설치용 주소는 비용이 들지 않게 직접 체크만) ---------- */
 async function detectAI(){
   if(!WEBAPP){
     for(let k=0;k<6&&!(window.claude&&typeof window.claude.use==='function');k++)await sleep(500);
@@ -746,8 +737,6 @@ async function detectAI(){
     if(c&&typeof c.use==='function'){try{const s=await c.use('sample');if(s){let lim=null;try{lim=await s.limits()}catch(e){}
       const n=lim&&typeof lim==='object'&&'images' in lim?(typeof lim.images==='number'?lim.images:(lim.images?3:0)):3;
       if(n>0){AI={kind:'claude',state:'on',max:n,s};return}}}catch(e){}}
-  }else{
-    try{const r=await fetch(API,{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&j.ok&&j.ready){AI={kind:'server',state:'on',max:3,s:null};return}}}catch(e){}
   }
   AI={kind:null,state:'off',max:0,s:null};
 }
@@ -758,6 +747,6 @@ try{autoInstall()}catch(e){}
 flush();
 }
 </script>
-<script>if('serviceWorker' in navigator&&/netlify\.app$|github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
+<script>if('serviceWorker' in navigator&&/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 </body>
 </html>
