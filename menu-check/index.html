@@ -550,12 +550,20 @@ function loadQ(){try{const q=JSON.parse(localStorage.getItem(KQ)||'[]');return A
 function saveQ(q){memQ=q.slice(-40);try{localStorage.setItem(KQ,JSON.stringify(memQ))}catch(e){}}
 function markSent(sid,st){const m=LS.get(KS,{});m[sid]={s:st.s,at:Date.now(),err:st.err||''};const ks=Object.keys(m);if(ks.length>80)delete m[ks[0]];LS.set(KS,m)}
 function queueRec(rec){if(!WEBAPP)return;saveQ(loadQ().filter(x=>x.sid!==rec.sid).concat([rec]));retryMs=20000;flush()}
+/* 시트 스크립트가 로그인 없이 응답하는지 확인 (쿠키 없이 보내므로 시크릿 창에서 연 것과 같다) */
+function checkSheet(){if(!SHEET.endpoint)return Promise.resolve({ok:false,why:'none'});
+ const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),12000);
+ return fetch(SHEET.endpoint+'?t='+Date.now(),{method:'GET',mode:'cors',credentials:'omit',cache:'no-store',redirect:'follow',signal:ctl.signal})
+  .then(r=>r.text()).then(tx=>{clearTimeout(t);let j;try{j=JSON.parse(tx)}catch(e){return {ok:false,why:'setup'}}
+   return j&&j.ok&&j.service==='bhc-menu-check'?{ok:true,check:j.check,quiz:j.quiz}:{ok:false,why:'setup'}})
+  .catch(()=>{clearTimeout(t);return {ok:false,why:navigator.onLine===false?'net':'setup'}})}
 function postRec(rec,mode){return fetch(SHEET.endpoint,{method:'POST',mode,redirect:'follow',credentials:'omit',cache:'no-store',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(rec)})}
 function sendRec(rec){if(!SHEET.endpoint)return Promise.resolve({s:'wait',why:'server'});rec.k=SHEET.token;
  return postRec(rec,'cors').then(r=>r.text()).then(t=>{let j;try{j=JSON.parse(t)}catch(e){return {s:'wait',why:'net'}}
   if(j&&j.ok)return {s:'done'};if(j&&j.error==='bad token')return {s:'reject',err:'앱 설정이 맞지 않아요. 가맹교육팀에 알려 주세요.'};
   if(j&&j.error==='no store')return {s:'reject',err:'매장명이나 이름을 2자 이상 적어 주세요.'};return {s:'wait',why:'server'}},
-  ()=>{if(navigator.onLine===false)return {s:'wait',why:'net'};return postRec(rec,'no-cors').then(()=>({s:'sent'}),()=>({s:'wait',why:'net'}))})}
+  ()=>{if(navigator.onLine===false)return {s:'wait',why:'net'};
+   return checkSheet().then(h=>h.ok?postRec(rec,'no-cors').then(()=>({s:'sent'}),()=>({s:'wait',why:'net'})):{s:'wait',why:h.why==='net'?'net':'setup'})})}
 function later(){clearTimeout(retryT);retryT=setTimeout(flush,retryMs);retryMs=Math.min(retryMs*2,300000)}
 function flush(){if(!WEBAPP||flushing||!window.fetch)return;clearTimeout(retryT);const q=loadQ();if(!q.length){renderSend();return}
  if(navigator.onLine===false){sendNow={s:'wait',why:'net'};renderSend();later();return}
@@ -566,6 +574,7 @@ function flush(){if(!WEBAPP||flushing||!window.fetch)return;clearTimeout(retryT)
 function sendText(sid){const queued=loadQ().some(x=>x.sid===sid),st=LS.get(KS,{})[sid];
  if(queued){if(!SHEET.endpoint)return ['','…','본사 시트 연결을 준비하고 있어요. 기록은 이 휴대폰에 보관했다가 연결되면 자동으로 보내요.'];
   if(sendNow.s==='wait'&&sendNow.why==='net')return ['','…','인터넷이 연결되면 본사 시트로 자동으로 다시 보내요.'];
+  if(sendNow.s==='wait'&&sendNow.why==='setup')return ['bad','!','본사 시트 연결이 아직 안 돼요. 기록은 이 휴대폰에 보관했다가 연결되면 자동으로 보내요. (점검 기록 탭 → 본사 시트 연결 확인)'];
   if(sendNow.s==='wait')return ['','…','본사 시트가 잠시 응답하지 않아요. 조금 뒤 자동으로 다시 보내요.'];return ['','…','본사 시트로 보내는 중…']}
  if(st&&st.s==='reject')return ['bad','!',st.err];
  if(st){const d=new Date(st.at);return ['ok','✓',`본사 시트에 저장했어요 (${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}). 고쳐서 다시 저장하면 같은 줄이 바뀌어요.`]}
@@ -628,6 +637,7 @@ function renderLog(){
   el.innerHTML=`<h2>점검 기록</h2><button class="inst" data-act="install" hidden></button>
    <div class="stats"><div><b>${log.length}</b><span>점검 횟수</span></div><div><b>${avg}</b><span>평균 점수</span></div><div><b>${log.filter(x=>x.v==='good').length}</b><span>GOOD 판정</span></div><div><b>${stores}</b><span>점포 수</span></div></div>
    <div class="sendst" id="logWait" hidden><i>…</i><span></span></div>
+   ${WEBAPP?'<div class="brow"><button class="btn" data-act="sheetchk">본사 시트 연결 확인</button><button class="btn" data-act="flushnow">보관된 기록 지금 보내기</button></div><div class="sendst" id="sheetRes" hidden></div>':''}
    ${log.length?log.map((x,i)=>`<div class="lg">${x.thumb?`<img src="${x.thumb}" alt="">`:`<img src="${img(x.mid,'gc')}" alt="">`}<div><div class="t">${esc(x.menu)} · <span style="color:var(--${x.v==='good'?'g':x.v==='warn'?'w':'r'})">${RL[x.v]||'-'} ${x.sc??''}${x.sc!=null?'점':''}</span></div><div class="m">${esc(x.t)} · ${x.mode==='coach'?'강사용':'점주용'} · ${x.src==='ai'?'AI':'직접'}${x.who&&(x.who.name||x.who.store)?' · '+esc(x.who.name)+' '+esc(x.who.store):''}</div><div class="a"><button data-act="lcopy" data-i="${i}">복사</button><button data-act="ldel" data-i="${i}">이 기기에서 지우기</button></div></div></div>`).join('')+'<div id="logCopy"></div><div class="brow"><button class="btn" data-act="lclear">이 기기 기록 모두 지우기</button></div>':'<div class="empty">아직 기록이 없어요.<br>사진 점검 후 \'기록 저장\'을 누르면 여기에 쌓여요.</div>'}
    <p class="small">${WEBAPP?'저장한 기록은 본사 시트로도 보내요. 여기서 지워도 본사 시트 기록은 그대로예요.':'기록은 이 기기의 브라우저에만 남아요.'}</p>`;
   renderInstallBtn();renderSend();
@@ -715,6 +725,10 @@ document.addEventListener('click',e=>{
   else if(a==='manual')startManual();
   else if(a==='set'){const it=S.res.items[+b.dataset.i];if(S.res.src==='ai'&&it.r!==v)S.res.edited=true;it.r=v;renderCheck()}
   else if(a==='save')saveLog();
+  else if(a==='sheetchk'){const el=$('#sheetRes');el.hidden=false;el.className='sendst';el.innerHTML='<i>…</i><span>본사 시트에 물어보는 중…</span>';
+    checkSheet().then(h=>{const t=h.ok?['ok','✓',`연결 정상이에요. 시트에 점검 ${h.check}건 · 퀴즈 ${h.quiz}건이 있어요.`]:h.why==='net'?['bad','!','인터넷이 연결되지 않았어요.']:h.why==='none'?['bad','!','본사 시트 주소가 아직 앱에 없어요.']:['bad','!','본사 시트가 응답하지 않아요. Apps Script 배포에서 \'액세스 권한이 있는 사용자\'가 모든 사용자인지 확인해 주세요.'];
+      el.className='sendst '+t[0];el.innerHTML=`<i>${t[1]}</i><span>${esc(t[2])}</span>`;if(h.ok){retryMs=20000;flush()}})}
+  else if(a==='flushnow'){retryMs=20000;flush();toast(loadQ().length?'보관된 기록을 보내고 있어요':'보낼 기록이 없어요')}
   else if(a==='copy')copyText(summaryText(),'#copyBox');
   else if(a==='qa')qAnswer(v==='g');
   else if(a==='qd')qDefect(+v);

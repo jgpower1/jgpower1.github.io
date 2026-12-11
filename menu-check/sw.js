@@ -1,7 +1,7 @@
 /* 메뉴점검 — 홈 화면 앱용 서비스 워커
    화면(HTML)은 항상 최신을 먼저 받고, 신호가 안 잡히면 저장해 둔 화면으로 연다.
    기준 사진·아이콘은 한 번 받으면 저장해 두고 쓴다. AI 판정(/api/)과 다른 사이트 요청은 건드리지 않는다. */
-const CACHE = 'menu-check-v2';
+const CACHE = 'menu-check-v3';
 const CORE = ['./', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png', './icons/favicon-32.png', './img/purungi.webp'];
 self.addEventListener('install', e => {
