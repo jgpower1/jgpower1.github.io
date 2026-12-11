@@ -452,7 +452,7 @@ const ST=[
   spots:[{x:48,y:45,l:'후라이어 내부',it:['fryerClean']},{x:84,y:86,l:'바닥·배수 트렌치',it:['wall','clean']},{x:82,y:30,l:'쓰레기통',it:['trash']}],
   q:{q:'튀김유 산패도(산가) 본사 관리기준은?',o:['2.5','3.0','5.0'],a:0,e:'법적기준은 3.0, 본사기준은 2.5예요. 영상처럼 2.5 미만이면 여과, 넘으면 폐유해요.'}}
 ];
-ST.forEach((s,i)=>{s.img=`assets/s${i+1}.jpg`;s.clip=`assets/s${i+1}.mp4`;s.items=s.spots.flatMap(p=>p.it)});
+ST.forEach((s,i)=>{s.img=`assets/s${i+1}.jpg?v=2`;s.clip=`assets/s${i+1}.mp4?v=2`;s.items=s.spots.flatMap(p=>p.it)});
 const TOTAL=IT.length;
 
 /* ---------- 상태 저장 ---------- */
