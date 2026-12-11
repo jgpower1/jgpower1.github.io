@@ -1,7 +1,7 @@
 /* QCS점검 — 홈 화면 앱용 서비스 워커
    화면(HTML)은 항상 최신을 먼저 받고, 신호가 안 잡히면 저장해 둔 화면으로 연다.
    이동 영상(.mp4)은 휴대폰이 부분 요청으로 받으므로 저장하지 않고 그대로 인터넷에서 받는다. */
-const CACHE = 'qcs-check-v8';
+const CACHE = 'qcs-check-v9';
 const CORE = ['./', './manifest.json', './icons/icon-192.png?v=2', './icons/icon-512.png?v=2', './icons/icon-maskable-512.png?v=2', './icons/apple-touch-icon.png?v=2', './icons/favicon-32.png?v=2',
   './assets/cover.jpg', './assets/s1.jpg?v=2', './assets/s2.jpg?v=2', './assets/s3.jpg?v=2', './assets/s4.jpg?v=2', './assets/s5.jpg?v=2', './assets/s6.jpg?v=2', './assets/s7.jpg?v=2', './assets/s8.jpg?v=2', './assets/checklist.jpg', './assets/guideline.jpg', './assets/emblem.png'];
 self.addEventListener('install', e => {

@@ -2,7 +2,8 @@
   "version": 1,
   "categories": [
     { "id": "chicken", "name": "치킨 조리", "icon": "🍗", "desc": "물기제거부터 포장까지 3D 주방에서 연습해요" },
-    { "id": "burger", "name": "버거", "icon": "🍔", "desc": "소스 계량 · 조립 · 랩핑을 연습해요" }
+    { "id": "burger", "name": "버거", "icon": "🍔", "desc": "소스 계량 · 조립 · 랩핑을 연습해요" },
+    { "id": "check", "name": "매장 점검", "icon": "✅", "desc": "실제 매장 영상으로 둘러보며 QCS를 스스로 점검해요" }
   ],
   "games": [
     {
@@ -25,6 +26,13 @@
       "desc": "bhc 버거 4종 소스 계량 · 조립 · 랩핑",
       "tags": ["영업 DAY", "연습 모드", "100점 만점"],
       "record": { "type": "burger", "key": "bhc-burger-build-tycoon-v1" }
+    },
+    {
+      "id": "qcs", "cat": "check", "title": "QCS점검", "ver": "1",
+      "url": "qcs/", "img": "hub/img/qcs.jpg",
+      "desc": "품질 · 서비스 · 청결 체크리스트로 우리 매장 셀프 점검",
+      "tags": ["매장 투어 8곳", "OK도장", "결과는 시트로"],
+      "record": { "type": "qcs", "key": "bhc-qcs-tour-v1" }
     }
   ]
 }

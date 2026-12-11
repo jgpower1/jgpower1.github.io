@@ -1,5 +1,11 @@
-# QCS점검 — Netlify(https://bhc-qcs.netlify.app) 배포 설정
-# Netlify 프로젝트의 Base directory를 qcs 로 두면, 이 폴더만 사이트로 올라간다(빌드 없음).
-# 교육게임 앱(jgpower1.github.io)과 주소가 달라야 폰에 따로 설치되기 때문에 따로 올린다.
+# QCS점검 — 예전 Netlify 주소(https://bhc-qcs.netlify.app)
+# 2026-12: 영상 전송량만큼 크레딧이 들어서 교육게임 앱(GitHub)으로 옮겼다.
+# 예전 QR · 예전에 설치한 아이콘으로 들어와도 GitHub 주소로 바로 넘긴다(영상은 Netlify에서 받지 않음).
 [build]
   publish = "."
+
+[[redirects]]
+  from = "/*"
+  to = "https://jgpower1.github.io/qcs/:splat"
+  status = 301
+  force = true

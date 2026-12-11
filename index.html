@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>bhc 교육 게임</title>
-<meta name="description" content="알싹킹 · 뿌링클 · 버거 조리 교육 게임을 한 앱에서 골라 연습해요">
+<meta name="description" content="알싹킹 · 뿌링클 · 버거 조리 교육 게임과 QCS점검을 한 앱에서 골라 연습해요">
 <meta name="theme-color" content="#10213a">
 <meta name="color-scheme" content="light">
 <link rel="manifest" href="manifest.webmanifest">
@@ -166,6 +166,10 @@ a{color:inherit}
       const vals = Object.values((o && o.bestPt) || {}).filter(v => typeof v === 'number'), u = (o && o.unlocked) || 1;
       if (!vals.length) return u > 1 ? '🔓 DAY ' + u + '까지 열렸어요' : null;
       return '🏆 내 최고 ' + Math.max.apply(null, vals) + '점' + (u > 1 ? ' · DAY ' + u + '까지' : '');
+    }
+    if (r.type === 'qcs') {                                                                 // QCS점검: 받은 OK도장 수(8곳)
+      const q = (o && o.quiz) || {}, n = Object.keys(q).filter(k => q[k]).length;
+      return n ? (n >= 8 ? '✅ OK도장 8/8 · 점검 완료' : '✅ OK도장 ' + n + '/8 · 이어서 점검해요') : null;
     }
     return null;
   }

@@ -3,9 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>/* 예전 주소(jgpower1.github.io/qcs)를 브라우저로 열면 새 주소로 보낸다: 교육게임 앱과 주소가 겹치면 폰에 따로 설치되지 않아서.
-   교육게임 앱 안(홈 화면 앱 화면)에서 연 경우는 그대로 둔다. */
-(function(){try{if(location.hostname==='jgpower1.github.io'&&!(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true))location.replace('https://bhc-qcs.netlify.app/'+location.search+location.hash)}catch(e){}})();</script>
 <script>addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;dispatchEvent(new Event('qcs-bip'))});</script>
 <title>QCS점검</title>
 <meta name="application-name" content="QCS점검">
@@ -16,7 +13,8 @@
 <meta name="theme-color" content="#D42A2F">
 <meta name="author" content="J.G">
 <meta name="robots" content="noindex,nofollow">
-<link rel="manifest" href="manifest.json">
+<!-- 교육게임 앱(jgpower1.github.io)에 편입: 설치하면 교육게임 앱 하나가 깔리고, 그 안에서 QCS점검을 연다 -->
+<link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=2">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=2">
@@ -83,7 +81,7 @@ h1.tletters{font-family:"Rubik Dirt","Black Han Sans",sans-serif;font-weight:400
 @media(prefers-reduced-motion:reduce){.tcover,.tletters span{animation:none}}
 @media(max-height:700px){.tcover{width:min(190px,52vw)}.tchips i{padding:7px 10px;font-size:15px;min-width:78px}}
 </style>
-<section id="v-title" class="view on">
+<section id="v-title" class="view on" data-hub-title>
   <div class="tcap y" aria-hidden="true"></div><div class="tcap b" aria-hidden="true"></div>
   <div class="tcover"><img src="assets/emblem.png" alt="bhc chicken"><b>QCS점검</b><small>bhc STORE QCS<br>SELF-CHECK TOUR</small></div>
   <h1 class="tletters" aria-label="Quality, Service, Cleanliness!"><span>QUALITY,</span><span>SERVICE,</span><span>CLEANLINESS!</span></h1>
@@ -718,18 +716,21 @@ const ses=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);sessionS
 const loc=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 const otherIos=/CriOS|FxiOS|EdgiOS/i.test(UA),ipad=/iPad/i.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const iosSafari=ENV.ios&&!ENV.kakao&&!ENV.inapp&&!otherIos;
-function renderInstallBtn(){document.querySelectorAll('.inst').forEach(b=>{b.hidden=isStandalone();
- b.innerHTML=`<img src="icons/apple-touch-icon.png?v=2" alt="" width="46" height="46"><span><b>QCS점검 앱 설치하기</b><small>${iosSafari?'두 번 누르면':'한 번 누르면'} 홈 화면에 아이콘이 생겨요</small></span><i>설치</i>`})}
+const HUB_ICON='../hub/icons/hub-apple-180.png';
+const fromHub=/[?&]from=hub(&|#|$)/.test(location.search)||ses('bhc_hub')==='1';
+function goHubInstall(){location.href=new URL('../?install=1',location.href).href}   // 교육게임 앱 첫 화면이 카톡·크롬·아이폰별 설치를 안내
+function renderInstallBtn(){document.querySelectorAll('.inst').forEach(b=>{b.hidden=isStandalone()||fromHub;
+ b.innerHTML=`<img src="${HUB_ICON}" alt="" width="46" height="46"><span><b>bhc 교육게임 앱 설치하기</b><small>QCS점검이 이 앱 안에 들어 있어요</small></span><i>설치</i>`})}
 function openInst(html,ios){$('#inst-in').innerHTML=html;const m=$('#inst');m.classList.toggle('ios',!!ios);m.classList.toggle('ipad',!!ios&&ipad);
  $('.iarrow').textContent=ipad?'↑':'↓';m.classList.add('on');const f=$('#inst-in .btn');if(f)try{f.focus()}catch(e){}}
 function closeInst(){$('#inst').classList.remove('on','ios','ipad');clearTimeout(waitT)}
 function withInstall(){const u=new URL(location.href);u.searchParams.set('install','1');u.hash='';return u.href}
 function chromeIntentURL(){const u=new URL(withInstall());return 'intent://'+u.host+u.pathname+u.search+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(u.href)+';end'}
 function openOutside(){if(ENV.kakao)location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(withInstall());else if(ENV.android)location.href=chromeIntentURL()}
-const appIcon='<img class="appic" src="icons/apple-touch-icon.png?v=2" alt="" width="84" height="84">';
+const appIcon='<img class="appic" src="'+HUB_ICON+'" alt="" width="84" height="84">';
 const SHARE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M6 11H5v10h14V11h-1"/></svg>';
 const ADDSQ='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
-function showOneTap(){openInst(appIcon+'<h3>QCS점검 앱 설치</h3><p class="legend">아래 버튼을 누르고, 뜨는 창에서 <b>[설치]</b>만 누르면 홈 화면에 아이콘이 생겨요.</p><div class="m-btns"><button class="btn big" data-act="i-do">설치하기</button><button class="btn ghost" data-act="i-close">나중에</button></div>')}
+function showOneTap(){openInst(appIcon+'<h3>bhc 교육게임 앱 설치</h3><p class="legend">아래 버튼을 누르고, 뜨는 창에서 <b>[설치]</b>만 누르면 홈 화면에 아이콘이 생겨요. QCS점검은 이 앱 안에 있어요.</p><div class="m-btns"><button class="btn big" data-act="i-do">설치하기</button><button class="btn ghost" data-act="i-close">나중에</button></div>')}
 function showWaiting(){openInst(appIcon+'<h3>설치 준비 중…</h3><p class="legend">잠깐만 기다려 주세요. 준비되면 [설치하기] 버튼이 나와요.</p><div class="m-btns"><button class="btn ghost" data-act="i-close">닫기</button></div>')}
 function showIosGuide(){openInst(appIcon+'<h3>아이폰은 두 번만 누르면 돼요</h3><p class="legend">사파리에서 홈 화면에 <b>QCS점검</b> 아이콘을 추가해요.</p><ol class="pisteps"><li><span class="ic">'+SHARE+'</span><span><b>① '+(ipad?'위쪽':'아래쪽')+' [공유] 버튼</b><small>안 보이면 [⋯] 버튼 → [공유]</small></span></li><li><span class="ic">'+ADDSQ+'</span><span><b>② [홈 화면에 추가] → [추가]</b><small>목록을 조금 올리면 있어요</small></span></li></ol><div class="m-btns"><button class="btn" data-act="i-close">알겠어요</button></div>',true)}
 function showInstallGuide(){let warn='',steps,btns='<button class="btn" data-act="i-close">확인</button>';
@@ -748,21 +749,18 @@ function showInstallGuide(){let warn='',steps,btns='<button class="btn" data-act
  else steps=['주소창 오른쪽의 [설치] 아이콘을 누르거나','브라우저 메뉴 → [앱 설치] 또는 [홈 화면에 추가]를 눌러요'];
  openInst(appIcon+'<h3>홈 화면에 앱 설치</h3>'+(warn?'<p class="warn">'+warn+'</p>':'')+'<ol class="isteps" style="text-align:left">'+steps.map(x=>'<li>'+x+'</li>').join('')+'</ol><div class="m-btns">'+btns+'</div>')}
 function waitEvt(ms,then){clearTimeout(waitT);const t0=Date.now();(function w(){if(installEvt)return showOneTap();if(Date.now()-t0<ms)waitT=setTimeout(w,300);else if(then)then()})()}
-function doInstall(){const ev=installEvt;if(!ev){showInstallGuide();return}installEvt=null;window.__bip=null;
+function doInstall(){const ev=installEvt;if(!ev){goHubInstall();return}installEvt=null;window.__bip=null;
  Promise.resolve().then(()=>ev.prompt()).then(()=>ev.userChoice).catch(()=>{}).then(()=>{closeInst();renderInstallBtn()})}
-// [QCS점검 앱 설치하기] 띠를 눌렀을 때
-function installTap(){if(installEvt)return doInstall();
- if(ENV.kakao||(ENV.android&&ENV.inapp))return openOutside();
- if(ENV.ios)return iosSafari?showIosGuide():showInstallGuide();
- showWaiting();waitEvt(5000,showInstallGuide)}
+// [bhc 교육게임 앱 설치하기] 띠를 눌렀을 때: 안드로이드 크롬은 여기서 바로 한 번에, 그 밖은 교육게임 앱 첫 화면의 설치 안내로
+function installTap(){if(installEvt)return doInstall();goHubInstall()}
 // 앱을 처음 열 때: 설치 안 된 브라우저면 알맞은 방법으로 바로 안내 (한 기기에 3번까지, 같은 창에서는 1번)
-function autoInstall(){if(isStandalone())return;const forced=/[?&]install=1/.test(location.search);
+function autoInstall(){return; /* 교육게임 앱에 편입: 설치 안내는 교육게임 앱 첫 화면이 맡는다 */ if(isStandalone())return;const forced=/[?&]install=1/.test(location.search);
  if((ENV.kakao||(ENV.android&&ENV.inapp))&&!ses('qcs-kx')){ses('qcs-kx','1');openOutside();setTimeout(()=>{if(!document.hidden)showInstallGuide()},2500);return}
  const n=+(loc('qcs-ia-n')||0);if(ses('qcs-ia')||(!forced&&n>=3))return;ses('qcs-ia','1');loc('qcs-ia-n',String(n+1));
  if(ENV.ios){setTimeout(()=>{iosSafari?showIosGuide():showInstallGuide()},900);return}
  waitEvt(6000,()=>{if(forced)showInstallGuide()})}
 addEventListener('qcs-bip',()=>{installEvt=window.__bip;renderInstallBtn()});
-addEventListener('appinstalled',()=>{installEvt=null;renderInstallBtn();closeInst();toast('설치됐어요! 홈 화면의 QCS점검 아이콘으로 열어 주세요')});
+addEventListener('appinstalled',()=>{installEvt=null;renderInstallBtn();closeInst();toast('설치됐어요! 홈 화면의 [bhc 교육게임] → QCS점검으로 들어오세요')});
 renderInstallBtn();
 try{autoInstall()}catch(e){}
 
@@ -770,5 +768,6 @@ initIntro();flush();
 }
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
+<script src="../hub/link.js?v=20261204" defer></script>
 </body>
 </html>

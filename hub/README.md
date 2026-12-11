@@ -26,7 +26,7 @@
    ```
    - 새 종류(예: 사이드 메뉴)는 `categories`에 `{ "id", "name", "icon", "desc" }`를 더하면 위쪽 종류 버튼이 자동으로 생겨요.
    - 같은 게임의 새 버전은 그 줄의 `url` · `ver` · `img`만 바꿔요(목록에는 최신 버전만).
-   - `record.type`: `3d`(알싹킹 · 뿌링클 방식 `{pt, grade}`), `burger`(버거 방식 `{bestPt, unlocked}`). 없으면 지워도 돼요.
+   - `record.type`: `3d`(알싹킹 · 뿌링클 방식 `{pt, grade}`), `burger`(버거 방식 `{bestPt, unlocked}`), `qcs`(QCS점검: 받은 OK도장 수). 없으면 지워도 돼요.
 
 ## 파일
 
