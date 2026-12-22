@@ -903,6 +903,7 @@ body.intro #hud,body.intro #sheet{visibility:hidden;overflow:hidden;padding:0;bo
     <div id="fx"></div>
     <div id="vig"></div>
     <div id="fryHud" hidden>
+      <span>🔥 <b id="fTemp">163</b><em>℃</em></span>
       <span>⏱ <b id="fTime">00:00</b><em>/ <i id="fGoal" style="font-style:normal">12:00</i></em></span>
       <div class="bar"><i id="fBar"></i></div>
     </div>
@@ -960,7 +961,7 @@ body.intro #hud,body.intro #sheet{visibility:hidden;overflow:hidden;padding:0;bo
         </div>
         <div class="t-best" id="tBest"></div>
       </div>
-      <div class="t-foot">교육용 시뮬레이션 · 표준 용량 · 시간은 매뉴얼 기준이에요</div>
+      <div class="t-foot">교육용 시뮬레이션 · 표준 용량 · 온도 · 시간은 매뉴얼 기준이에요</div>
     </div>
   </div>
 
@@ -1080,7 +1081,7 @@ const STEPS = [
   { nm: '껍질 찌르기', ico: '🔪', title: '껍질 찌르기', guide: '각 장각을 칼로 껍질에 구멍을 내서 조리 중에 부풀어 오르는 것을 방지한다.', why: '껍질에 구멍을 내야 조리 중에 껍질이 부풀어 오르는 것을 막을 수 있어요.', photos: [['t2_poke', '칼로 껍질 찌르기']] },
   { nm: '배터링', ico: '🥣', title: '배터링', guide: '후라이드 배터믹스 85g과 냉정수 95g(합계 180g)에 물빼기한 장각 4조각을 넣고 고무주걱으로 배터링한다.', why: '표준 비율(배터믹스 85 : 냉정수 95)을 지켜야 배터가 고르게 입혀집니다.', note: '콰삭토마호킹은 고무주걱으로 배터링해요.', photos: [['t3_batter', '고무주걱으로 배터링']] },
   { nm: '브래더', ico: '🍞', title: '콰삭킹 브래더 묻히기', guide: '집게로 장각을 1개씩 잡아 콰삭킹 브래더에 스킨 쪽을 먼저 놓는다. 브래더를 손으로 잡아 위에 흩뿌려 묻히고, 장각 4개를 차례대로 돌려서 한 번 더 묻힌다.', why: '스킨 쪽을 먼저 놓고, 뿌리고, 돌려서 한 번 더 묻혀야 튀김옷이 빈 곳 없이 입혀집니다.', note: '튀김옷이 벗겨진 곳이 없게 골고루 묻혀요. (사진의 안 좋은 예시 참고)', photos: [['t4_first', '스킨 쪽 먼저 놓기'], ['t4_cover', '손으로 뿌려 묻히기'], ['t4_bad', '안 좋은 예시: 튀김옷이 벗겨진 모습'], ['t4_turn', '돌려서 한 번 더 묻히기']] },
-  { nm: '후라잉', ico: '🍗', title: '후라잉 (12분)', guide: '묻힌 장각의 살 쪽을 잡고 뼈가 아래로, 스킨이 위로 가게 후라이어에 4개를 넣고 12분 조리한다.', why: '뼈가 아래, 스킨이 위로 가게 넣고 12분을 지켜야 매장마다 같은 품질이 나와요.', photos: [['t5_in', '살 쪽을 잡고 투입'], ['t5_fry', '후라잉']] },
+  { nm: '후라잉', ico: '🍗', title: '후라잉 (163℃ / 12분)', guide: '묻힌 장각의 살 쪽을 잡고 뼈가 아래로, 스킨이 위로 가게 후라이어에 4개를 넣고 163℃에서 12분 조리한다.', why: '뼈가 아래, 스킨이 위로 가게 넣고 163℃와 12분을 지켜야 매장마다 같은 품질이 나와요.', photos: [['t5_in', '살 쪽을 잡고 투입'], ['t5_fry', '후라잉']] },
   { nm: '기름떨이', ico: '⏱️', title: '기름떨이 (1분 30초)', guide: '조리 완료 후 1분 30초 기름떨이를 진행한다.', why: '여분의 기름을 빼야 바삭한 식감이 오래 유지됩니다.', photos: [['t6_drain', '기름떨이']] },
   { nm: '포장', ico: '📦', title: '포장 · 라이더 전달', guide: '특대박스 안에 대트레이를 넣고 장각 2개를 뼈가 겹치게 담은 뒤 2개를 위에 올린다. 뚜껑을 닫고 안심라벨스티커를 붙여 스윗하바네로 소스 90g 1개와 함께 제공한다.', why: '정해진 박스와 담는 순서, 구성품을 지켜야 어느 매장에서나 같은 상품을 받을 수 있고, 안심라벨스티커가 있어야 고객이 안심하고 받을 수 있어요.', note: '특대박스 + 대트레이 · 장각 2개 + 2개 · 안심라벨스티커 · 스윗하바네로 소스 90g 1개', photos: [['t7_pack', '뼈가 겹치게 2개 담기']] }
 ];
@@ -1088,7 +1089,7 @@ const GRADES = [
   { g: 'S', max: 1, name: '퍼펙트 셰프', msg: '표준 레시피를 거의 완벽하게 지켰어요. 매장 어디서든 같은 맛을 낼 수 있는 실력입니다!' },
   { g: 'A', max: 2, name: '우수 조리사', msg: '핵심 기준을 잘 지켰어요. 놓친 단계만 복습하면 퍼펙트 셰프예요.' },
   { g: 'B', max: 5, name: '견습 조리사', msg: '기본기는 좋아요. 단계별 리포트에서 틀린 기준을 다시 확인해 보세요.' },
-  { g: 'C', max: 99, name: '재교육 필요', msg: '표준 용량·시간을 다시 한번 익히고 재도전해 보세요.' }
+  { g: 'C', max: 99, name: '재교육 필요', msg: '표준 용량·온도·시간을 다시 한번 익히고 재도전해 보세요.' }
 ];
 const gradeOf = m => GRADES.find(x => m <= x.max);
 
@@ -1096,7 +1097,7 @@ const gradeOf = m => GRADES.find(x => m <= x.max);
 const S = {
   started: false, cur: -1, run: 0, score: 0, combo: 0, bestCombo: 0, mistakes: 0, hints: 0, finished: false,
   stepMis: Array(7).fill(0), stepPts: Array(7).fill(0), stepDone: Array(7).fill(false),
-  fry: { t: 0, goal: 720, on: false, level: 0 }
+  fry: { t: 0, temp: 163, goal: 720, on: false, level: 0 }
 };
 const BEST = (() => { try { return JSON.parse(localStorage.getItem('bhc3d_toma_best') || '{}') || {}; } catch (e) { return {}; } })();
 function saveBest() { try { localStorage.setItem('bhc3d_toma_best', JSON.stringify(BEST)); } catch (e) { /* ignore */ } }
@@ -1838,8 +1839,8 @@ function buildS4() {
   const bez = mk(rbox(.56, .31, .02, .008), M.black, .42, CY + .27, .5495, { cast: false }); g.add(bez);
   [[M.red, -.62], [M.green, -.46], [M.yellow, -.30]].forEach(([m, x]) => { g.add(mk(new THREE.CylinderGeometry(.04, .04, .02, 20), m, x, CY + .3, .56, { rx: Math.PI / 2 })); g.add(mk(new THREE.TorusGeometry(.045, .008, 8, 24), M.steelPlain, x, CY + .3, .565)); });
   const lamp = mk(new THREE.SphereGeometry(.028, 12, 8), new THREE.MeshBasicMaterial({ color: 0x40ff90, toneMapped: false }), -.62, CY + .17, .56, { cast: false }); g.add(lamp); s.heatLamp = lamp;
-  s.setLcd = (t, goal, on) => s.disp.draw([{ t: fmtTime(t), s: 92, y: 66, a: 'center' }, { t: '/ ' + fmtTime(goal), s: 42, y: 130, c: on ? '#ffd9a0' : '#a87c46' }]);
-  s.setLcd(0, 720, false);
+  s.setLcd = (temp, t, goal, on) => s.disp.draw([{ t: temp + '℃', s: 84, y: 66, a: 'center' }, { t: fmtTime(t) + ' / ' + fmtTime(goal), s: 42, y: 128, c: on ? '#ffd9a0' : '#a87c46' }]);
+  s.setLcd(163, 0, 720, false);
   // everything floating in the oil lives under fryRoot (origin = oil surface)
   s.fryRoot = new THREE.Group(); s.fryRoot.position.set(0, FRY_Y, 0); g.add(s.fryRoot); s.fryPcs = [];
   // 왼쪽: 브래더를 묻힌 장각이 놓인 통
@@ -2485,7 +2486,7 @@ const KEY = [
   '칼로 <b>껍질 쪽</b>에 구멍 내기',
   '배터믹스 <b>85g</b> + 냉정수 <b>95g</b> · <b>고무주걱</b>',
   '<b>스킨 쪽 먼저</b> → 손으로 뿌리기 → <b>돌려서 한 번 더</b>',
-  '<b>뼈 아래 · 스킨 위</b> · <b>12분</b>',
+  '<b>뼈 아래 · 스킨 위</b> · <b>163℃ / 12분</b>',
   '기름떨이 <b>1분 30초</b>',
   '<b>특대박스 + 대트레이</b> · 2개 + 2개 · <b>스윗하바네로 90g 1개</b>'
 ];
@@ -2595,7 +2596,7 @@ const Coach = (() => {
   const TUT = () => [
     { mood: 'happy', demo: 'layout', say: isWide() ? '<b>위</b>는 진행 단계, <b>왼쪽</b>은 조리 화면, <b>오른쪽</b>은 지금 할 일이에요.' : '<b>위</b>는 진행 단계, <b>가운데</b>는 조리 화면, <b>아래</b>는 지금 할 일이에요.' },
     { mood: 'cheer', demo: 'pin', say: '<b class="r">빨간 점선 원</b>을 ' + (TOUCH ? '누르면' : '클릭하면') + ' 돼요.<br><b>👆 손가락</b>이 다음 할 곳을 알려 줘요.' },
-    { mood: 'think', demo: 'quiz', say: '용량 · 시간은 <b>표준값</b>을 골라요.<br>막히면 <b>💡 힌트</b>를 ' + (TOUCH ? '누르세요!' : '클릭하세요!') }
+    { mood: 'think', demo: 'quiz', say: '용량 · 온도 · 시간은 <b>표준값</b>을 골라요.<br>막히면 <b>💡 힌트</b>를 ' + (TOUCH ? '누르세요!' : '클릭하세요!') }
   ];
   const demoHTML = d => ({
     layout: '<div class="dm dm-lay' + (isWide() ? ' side' : '') + '"><div class="l-top">진행 단계</div><div class="l-view">🍗 조리 화면</div><div class="l-sheet">👆 지금 할 일</div></div>',
@@ -2863,7 +2864,7 @@ async function handDrop(s, p, i) {
 }
 async function waitFry(t) { let guard = 0; while (Math.abs(S.fry.t - t) > 1.2 && guard++ < 200) await wait(.1); }
 async function step4() {
-  setLook({ dry: 1, batter: 1, bread: 1, fry: 0, oil: 0 }); S.fry = { t: 0, target: 0, goal: 720, on: false, show: false, level: 0 };
+  setLook({ dry: 1, batter: 1, bread: 1, fry: 0, oil: 0 }); S.fry = { t: 0, target: 0, temp: 163, goal: 720, on: false, show: false, level: 0 };
   const s = buildS4(), pcs = fillTray(s); enter(4, '① 넣을 때 <b>방향</b>은?'); P.fb(''); await flyTo('s4load', 4, 2.0);
   let tries = 0;
   for (; ;) {
@@ -2878,14 +2879,14 @@ async function step4() {
     onTap: async (k, n) => { S.fry.level = .25 + k * .1; Aud.sizzle(S.fry.level); await handDrop(s, pcs[[1, 0, 3, 2][k - 1]], [1, 0, 3, 2][k - 1]); dots.set(k); P.phase(say(k)); award(60, { obj: s.oil }); setFrac(.12 + .36 * k / n); }
   });
   P.fb('장각 4개 투입 완료!', 'ok'); await Promise.all([arcMove(s.hand, new THREE.Vector3(-.2, CY + 1.25, 1.0), 0, .6), flyTo('s4fry', 4, 1.2)]); s.hand.visible = false;
-  // --- 시간 (온도는 받은 기준에 없어 묻지 않는다)
-  P.phase('③ <b>조리 시간</b>은?'); P.fb(''); tries = 0;
+  // --- 온도 / 시간
+  P.phase('③ <b>온도</b>와 <b>시간</b>은?'); P.fb(''); tries = 0;
   for (; ;) {
-    const a = await P.ask([{ id: 'm', title: '조리 시간 (분)', opts: [10, 11, 12].map(v => ({ v, t: v + '분' })) }], '조리 시작 🔥', { key: 's4ask', ans: { m: 12 }, hint: ['제목을 다시 봐요 📖 “후라잉 (12분)”', '정답: 12분 🔥'] });
-    if (a.m === '12') { await P.askRight(); break; }
-    tries++; mistake(tries >= 2 ? '표준 조리 시간은 12분이에요.' : '시간이 표준보다 짧아요. 다시 선택해 보세요.', { obj: s.oil }); await P.askWrong();
+    const a = await P.ask([{ id: 't', title: '후라이어 온도 (℃)', opts: [150, 163, 175].map(v => ({ v, t: v + '℃' })) }, { id: 'm', title: '조리 시간 (분)', opts: [10, 11, 12].map(v => ({ v, t: v + '분' })) }], '조리 시작 🔥', { key: 's4ask', ans: { t: 163, m: 12 }, hint: ['제목을 다시 봐요 📖 “후라잉 (163℃ / 12분)” 괄호 안에 표준값이 있어요!', '정답: 163℃ · 12분 🔥'] });
+    if (a.t === '163' && a.m === '12') { await P.askRight(); break; }
+    tries++; mistake(tries >= 2 ? '표준은 163℃ / 12분이에요.' : (a.t !== '163' && a.m !== '12' ? '온도와 시간이 모두 표준과 달라요.' : a.t !== '163' ? '온도가 표준과 달라요.' : '시간이 표준보다 짧아요.') + ' 다시 선택해 보세요.', { obj: s.oil }); await P.askWrong();
   }
-  good(300, { obj: s.oil }); S.fry.show = true; S.fry.on = true; S.fry.level = .85; Aud.sizzle(.85); setFrac(.6); P.fb('🔥 후라잉 시작! 12분', 'ok');
+  good(300, { obj: s.oil }); S.fry.show = true; S.fry.on = true; S.fry.level = .85; Aud.sizzle(.85); setFrac(.6); P.fb('🔥 후라잉 시작! 163℃ · 12분', 'ok');
   P.phase('④ <b>🔥 조리중</b>을 눌러 <b>12분</b>까지');
   await tapSeries({
     n: 6, label: '🔥 조리중 ▶▶', hold: true, hint: ['정답: 🔥 조리중을 한 번 누르면 12분까지 조리돼요!'], pin: { id: 'cook', label: '조리중', icon: '🔥', obj: s.oil, off: [0, .5, 0] },
@@ -2990,7 +2991,7 @@ async function step6() {
 
 /* ---------------- debug helpers (jump straight into a later step) ---------------- */
 function debugPrepFryer(t) {
-  setLook({ dry: 1, batter: 1, bread: 1, fry: 0, oil: 0 }); S.fry = { t, target: t, goal: 720, on: true, show: true, level: .85 };
+  setLook({ dry: 1, batter: 1, bread: 1, fry: 0, oil: 0 }); S.fry = { t, target: t, temp: 163, goal: 720, on: true, show: true, level: .85 };
   const s = buildS4(); fullSet(.8).forEach((p, i) => fryAdd(s, p, i)); Aud.sizzle(.85); return s;
 }
 const STEP_FNS = [step0, step1, step2, step3, step4, step5, step6];
@@ -3223,10 +3224,10 @@ function updateWorld(dt, t) {
   const F = S.fry;
   if (F.target !== undefined) { F.t += (F.target - F.t) * (1 - Math.pow(.03, dt)); if (Math.abs(F.target - F.t) < .06) F.t = F.target; }
   if (F.show) { const fp = clamp(F.t / F.goal, 0, 1); if (Math.abs(fp - LOOK.fry) > .004) setLook({ fry: fp }); }
-  const h = F.show + '|' + Math.round(F.t); if (h !== lastHud) { lastHud = h; $('fryHud').hidden = !F.show; if (F.show) { $('fTime').textContent = fmtTime(F.t); $('fGoal').textContent = fmtTime(F.goal); $('fBar').style.width = (F.t / F.goal * 100) + '%'; } }
+  const h = F.show + '|' + Math.round(F.t) + '|' + F.temp; if (h !== lastHud) { lastHud = h; $('fryHud').hidden = !F.show; if (F.show) { $('fTemp').textContent = F.temp; $('fTime').textContent = fmtTime(F.t); $('fGoal').textContent = fmtTime(F.goal); $('fBar').style.width = (F.t / F.goal * 100) + '%'; } }
   const s3 = SX[4];
   if (s3) {
-    const key = Math.round(F.t) + '|' + F.on + '|' + F.show; if (key !== lastLcd) { lastLcd = key; if (F.show) s3.setLcd(F.t, F.goal, F.on); else s3.setLcd(0, F.goal, false); }
+    const key = Math.round(F.t) + '|' + F.on + '|' + F.temp + '|' + F.show; if (key !== lastLcd) { lastLcd = key; if (F.show) s3.setLcd(F.temp, F.t, F.goal, F.on); else s3.setLcd('--', 0, F.goal, false); }
     s3.heatLamp.material.color.setHex(F.on ? 0xff3a2a : 0x40ff90);
     const lv = F.level || 0, o = s3.oil, ox = ST[4];
     if (lv > 0) {
@@ -3256,7 +3257,7 @@ function frame(ts) {
 function resetState() {
   Object.assign(S, { cur: -1, score: 0, combo: 0, bestCombo: 0, mistakes: 0, hints: 0, finished: false });
   S.stepMis.fill(0); S.stepPts.fill(0); S.stepDone.fill(false);
-  S.fry = { t: 0, target: 0, goal: 720, on: false, show: false, level: 0 }; Aud.sizzle(0);
+  S.fry = { t: 0, target: 0, temp: 163, goal: 720, on: false, show: false, level: 0 }; Aud.sizzle(0);
   setLook({ dry: 0, batter: 0, bread: 0, fry: 0, oil: 0 }); stepFrac = 0; lastLcd = ''; lastHud = ''; hudUpdate();
 }
 async function playGame() {
