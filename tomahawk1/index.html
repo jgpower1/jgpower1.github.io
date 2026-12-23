@@ -391,6 +391,7 @@ body.intro #hud,body.intro #sheet{visibility:hidden;overflow:hidden;padding:0;bo
   .sh-top{gap:6px}.sh-top .sh-now{font-size:13px;padding-left:9px;padding-right:9px}.sh-top .sh-now span{display:none}
   .sh-top .sh-cnt{font-size:13px;padding-left:8px;padding-right:8px}.sh-tools{gap:6px}.sh-top .tbtn{padding:0 7px;gap:2px}.sh-top .tbtn .ti{font-size:14px}
 }
+.chip .two-l{display:block;font-size:.8em;line-height:1.2;word-break:keep-all}
 /* ---------- 겹침 화면 공통 ---------- */
 .ovl{position:fixed;inset:0;z-index:20;display:none}
 .ovl.show{display:flex}
@@ -1079,11 +1080,11 @@ const ease = {
 const STEPS = [
   { nm: '물빼기', ico: '💧', title: '신선 장각 물빼기', guide: '신선 장각 4조각을 봉투에서 잘라서 물빼기를 진행한다.', why: '물기가 남아 있으면 배터액이 묽어질 수 있으니 물빼기를 먼저 해 주세요.', photos: [['t1_bag', '신선 장각 4조각']] },
   { nm: '껍질 찌르기', ico: '🔪', title: '껍질 찌르기', guide: '각 장각을 칼로 껍질에 구멍을 내서 조리 중에 부풀어 오르는 것을 방지한다.', why: '껍질에 구멍을 내야 조리 중에 껍질이 부풀어 오르는 것을 막을 수 있어요.', photos: [['t2_poke', '칼로 껍질 찌르기']] },
-  { nm: '배터링', ico: '🥣', title: '배터링', guide: '후라이드 배터믹스 85g과 냉정수 95g(합계 180g)에 물빼기한 장각 4조각을 넣고 고무주걱으로 배터링한다.', why: '표준 비율(배터믹스 85 : 냉정수 95)을 지켜야 배터가 고르게 입혀집니다.', note: '콰삭토마호킹은 고무주걱으로 배터링해요.', photos: [['t3_batter', '고무주걱으로 배터링']] },
+  { nm: '배터링', ico: '🥣', title: '배터링', guide: '후라이드 배터믹스 85g과 냉정수 95g(합계 180g)에 물빼기한 장각 4조각을 넣고 고무주걱으로 배터링한다. 2조각은 배터액 90g으로 배터링한다.', why: '표준 비율(배터믹스 85 : 냉정수 95)을 지켜야 배터가 고르게 입혀집니다.', note: '4조각은 배터액 180g, 2조각은 90g이에요. 나머지 조리 과정은 2조각도 똑같아요.', photos: [['t3_batter', '고무주걱으로 배터링']] },
   { nm: '브래더', ico: '🍞', title: '콰삭킹 브래더 묻히기', guide: '집게로 장각을 1개씩 잡아 콰삭킹 브래더에 스킨 쪽을 먼저 놓는다. 브래더를 손으로 잡아 위에 흩뿌려 묻히고, 장각 4개를 차례대로 돌려서 한 번 더 묻힌다.', why: '스킨 쪽을 먼저 놓고, 뿌리고, 돌려서 한 번 더 묻혀야 튀김옷이 빈 곳 없이 입혀집니다.', note: '튀김옷이 벗겨진 곳이 없게 골고루 묻혀요. (사진의 안 좋은 예시 참고)', photos: [['t4_first', '스킨 쪽 먼저 놓기'], ['t4_cover', '손으로 뿌려 묻히기'], ['t4_bad', '안 좋은 예시: 튀김옷이 벗겨진 모습'], ['t4_turn', '돌려서 한 번 더 묻히기']] },
   { nm: '후라잉', ico: '🍗', title: '후라잉 (163℃ / 12분)', guide: '묻힌 장각의 살 쪽을 잡고 뼈가 아래로, 스킨이 위로 가게 후라이어에 4개를 넣고 163℃에서 12분 조리한다.', why: '뼈가 아래, 스킨이 위로 가게 넣고 163℃와 12분을 지켜야 매장마다 같은 품질이 나와요.', photos: [['t5_in', '살 쪽을 잡고 투입'], ['t5_fry', '후라잉']] },
   { nm: '기름떨이', ico: '⏱️', title: '기름떨이 (1분 30초)', guide: '조리 완료 후 1분 30초 기름떨이를 진행한다.', why: '여분의 기름을 빼야 바삭한 식감이 오래 유지됩니다.', photos: [['t6_drain', '기름떨이']] },
-  { nm: '포장', ico: '📦', title: '포장 · 라이더 전달', guide: '특대박스 안에 대트레이를 넣고 장각 2개를 뼈가 겹치게 담은 뒤 2개를 위에 올린다. 뚜껑을 닫고 안심라벨스티커를 붙여 스윗하바네로 소스 90g 1개와 함께 제공한다.', why: '정해진 박스와 담는 순서, 구성품을 지켜야 어느 매장에서나 같은 상품을 받을 수 있고, 안심라벨스티커가 있어야 고객이 안심하고 받을 수 있어요.', note: '특대박스 + 대트레이 · 장각 2개 + 2개 · 안심라벨스티커 · 스윗하바네로 소스 90g 1개', photos: [['t7_pack', '뼈가 겹치게 2개 담기']] }
+  { nm: '포장', ico: '📦', title: '포장 · 라이더 전달', guide: '특대박스 안에 대트레이를 넣고 장각 2개를 뼈가 겹치게 담은 뒤 2개를 위에 올린다. 뚜껑을 닫고 안심라벨스티커를 붙여 스윗하바네로 소스 90g 1개와 함께 제공한다. 2조각은 대박스와 대트레이에 담고 스윗하바네로 소스 40g 1개와 함께 제공한다.', why: '정해진 박스와 담는 순서, 구성품을 지켜야 어느 매장에서나 같은 상품을 받을 수 있고, 안심라벨스티커가 있어야 고객이 안심하고 받을 수 있어요.', note: '4조각: 특대박스 + 대트레이 · 소스 90g 1개 / 2조각: 대박스 + 대트레이 · 소스 40g 1개', photos: [['t7_pack', '뼈가 겹치게 2개 담기']] }
 ];
 const GRADES = [
   { g: 'S', max: 1, name: '퍼펙트 셰프', msg: '표준 레시피를 거의 완벽하게 지켰어요. 매장 어디서든 같은 맛을 낼 수 있는 실력입니다!' },
@@ -1949,12 +1950,15 @@ function buildS6() {
   const plate = new THREE.Group(); plate.position.set(-1.5, CY, .2); g.add(plate); s.plate = plate; plate.visible = false;
   plate.add(mk(new THREE.CylinderGeometry(.56, .5, .035, 40), new THREE.MeshStandardMaterial({ color: 0xc9ced4, roughness: .35 }), 0, .0175, 0));
   s.platePcs = new THREE.Group(); plate.add(s.platePcs);
-  // 스윗하바네로 소스 90g 한 개
-  const sc0 = new THREE.Group(); sc0.position.set(1.28, CY, .3); sc0.visible = false; g.add(sc0); s.sauce = sc0;
+  // 스윗하바네로 소스: 4조각은 90g 1개, 2조각은 40g 1개
+  const mkSauce = (gram, k) => {
+  const sc0 = new THREE.Group(); sc0.visible = false; sc0.scale.setScalar(k);
   sc0.add(mk(new THREE.CylinderGeometry(.15, .12, .14, 32), new THREE.MeshStandardMaterial({ color: 0xc93a1c, roughness: .3 }), 0, .07, 0)); sc0.add(mk(new THREE.CylinderGeometry(.158, .158, .022, 36), M.white, 0, .15, 0));
   const uc = cvs(320, 320), ug = uc.getContext('2d'); ug.fillStyle = '#d8431f'; ug.beginPath(); ug.arc(160, 160, 160, 0, TAU); ug.fill(); ug.strokeStyle = '#ffd36b'; ug.lineWidth = 10; ug.beginPath(); ug.arc(160, 160, 146, 0, TAU); ug.stroke();
-  ug.fillStyle = '#fff'; ug.textAlign = 'center'; ug.textBaseline = 'middle'; ug.font = `900 66px ${FONT}`; ug.fillText('스윗', 160, 84); ug.font = `900 58px ${FONT}`; ug.fillText('하바네로', 160, 156); ug.fillStyle = '#ffd36b'; ug.font = `900 62px ${FONT}`; ug.fillText('90g', 160, 232);
+  ug.fillStyle = '#fff'; ug.textAlign = 'center'; ug.textBaseline = 'middle'; ug.font = `900 66px ${FONT}`; ug.fillText('스윗', 160, 84); ug.font = `900 58px ${FONT}`; ug.fillText('하바네로', 160, 156); ug.fillStyle = '#ffd36b'; ug.font = `900 62px ${FONT}`; ug.fillText(gram, 160, 232);
   const ul = new THREE.Mesh(new THREE.CircleGeometry(.15, 40), new THREE.MeshBasicMaterial({ map: mkTex(uc), toneMapped: false })); ul.rotation.x = -Math.PI / 2; ul.position.y = .1618; sc0.add(ul);
+  return sc0; };
+  s.sauce = mkSauce('90g', 1); s.sauce.position.set(1.28, CY, .3); g.add(s.sauce); s.sauce2 = mkSauce('40g', .8); g.add(s.sauce2);
   // 안심라벨스티커: a strip that crosses the box opening (lid edge) — it is NEVER put inside the box
   const C = s.conts.xl, seal = new THREE.Group(); seal.visible = false; g.add(seal); s.seal = seal;
   const sc = cvs(288, 80), sg = sc.getContext('2d'); sg.fillStyle = '#fff4d6'; rr(sg, 3, 3, 282, 74, 16); sg.fill(); sg.strokeStyle = '#d8332d'; sg.lineWidth = 6; rr(sg, 9, 9, 270, 62, 12); sg.stroke();
@@ -2473,22 +2477,22 @@ const chefCall = () => { const n = playerName(); return n ? n + ' 셰프님' : '
 const EASY = [
   '봉투를 가위로 자르고, 신선 장각 4조각을 체에 옮겨 물을 빼 주세요!',
   '장각의 껍질 쪽을 칼로 콕콕 찔러 구멍을 내요. 4조각 모두 해 주세요!',
-  '후라이드 배터믹스와 냉정수를 정확히 재서 넣고, 장각 4조각을 고무주걱으로 골고루 버무려요.',
+  '후라이드 배터믹스와 냉정수를 정확히 재서 넣고, 장각 4조각을 고무주걱으로 골고루 버무려요. 2조각 주문은 배터액이 달라요!',
   '집게로 장각을 하나씩, 스킨 쪽이 브래더에 닿게 놓아요. 손으로 브래더를 뿌린 다음 차례대로 돌려 한 번 더 묻혀요.',
   '장각의 살 쪽을 잡고 뼈는 아래, 스킨은 위로 가게 4개를 넣어요. 그다음 표준 조리 시간을 골라요.',
   '튀긴 장각을 1분 30초 동안 기름떨이해서 여분의 기름을 빼 줘요.',
-  '특대박스에 대트레이를 깔고 장각을 2개, 그 위에 2개 담아요. 뚜껑을 닫고 안심라벨스티커를 붙인 뒤 소스와 함께 전달해요!'
+  '특대박스에 대트레이를 깔고 장각을 2개, 그 위에 2개 담아요. 뚜껑을 닫고 안심라벨스티커를 붙인 뒤 소스와 함께 전달해요! 2조각 주문은 박스와 소스가 달라요.'
 ];
 let PRO = false;                                               // 실전 모드: 손가락 · 자동 힌트 없이 기억으로 조리한다
 /* 스테이션마다 꼭 기억할 기준 한 줄 — 매뉴얼(STEPS) 수치 그대로 */
 const KEY = [
   '신선 장각 <b>4조각</b> 물빼기',
   '칼로 <b>껍질 쪽</b>에 구멍 내기',
-  '배터믹스 <b>85g</b> + 냉정수 <b>95g</b> · <b>고무주걱</b>',
+  '4조각: 배터믹스 <b>85g</b> + 냉정수 <b>95g</b> · <b>고무주걱</b><br>2조각: 배터액 <b>90g</b>',
   '<b>스킨 쪽 먼저</b> → 손으로 뿌리기 → <b>돌려서 한 번 더</b>',
   '<b>뼈 아래 · 스킨 위</b> · <b>163℃ / 12분</b>',
   '기름떨이 <b>1분 30초</b>',
-  '<b>특대박스 + 대트레이</b> · 2개 + 2개 · <b>스윗하바네로 90g 1개</b>'
+  '4조각: <b>특대박스 + 대트레이</b> · 2개 + 2개 · <b>스윗하바네로 90g 1개</b><br>2조각: <b>대박스 + 대트레이</b> · <b>스윗하바네로 40g 1개</b>'
 ];
 const PRAISE = [['좋아요!', '잘했어요!', '굿!', '그렇죠!'], ['콤보 이어가요! 🔥', '대단해요!', '감 잡았네요!'], ['완벽해요! 🔥🔥', '손이 엄청 빨라요!', '셰프 같아요!']];
 
@@ -2729,7 +2733,7 @@ async function step1() {
 /* ================================================== 2 · 배터링 */
 async function step2() {
   setLook({ dry: 1, batter: 0, bread: 0, fry: 0, oil: 0 }); const s = buildS2();
-  enter(2, '① <b>배터믹스 · 냉정수</b> 몇 g?'); P.fb('📌 ' + STEPS[2].note, 'tip note');
+  enter(2, '① 4조각 <b>배터믹스 · 냉정수</b> 몇 g?'); P.fb('📌 콰삭토마호킹은 고무주걱으로 배터링해요.', 'tip note');
   await flyTo('s2', 2, 1.9);
   let tries = 0;
   for (; ;) {
@@ -2792,6 +2796,14 @@ async function step2() {
     }
   });
   await wait(.4); sfx.ding(); P.fb('배터가 골고루 입혀졌어요! 배터링 완료.', 'ok'); const bw = wpos(s.bowl); fx.sparkle(bw.x, CY + .5, bw.z, 20); await wait(.8);
+  // --- 2조각 주문: 달라지는 배터액 양
+  P.phase('⑥ <b>2조각</b> 주문이면 배터액은 몇 g?'); P.fb(''); tries = 0;
+  for (; ;) {
+    const a = await P.ask([{ id: 'two', title: '2조각 배터액 (g)', opts: [90, 120, 180].map(v => ({ v, t: v + 'g' })) }], '선택 확인', { key: 's2two', ans: { two: 90 }, hint: ['매뉴얼을 다시 읽어 봐요 📖 “…2조각은 배터액…”', '정답: 2조각은 배터액 90g 🍗'] });
+    if (a.two === '90') { await P.askRight(); break; }
+    tries++; mistake(tries >= 2 ? '2조각은 배터액 90g이에요.' : (a.two === '180' ? '180g은 4조각 기준이에요.' : '2조각 배터액 양이 표준과 달라요.') + ' 다시 선택해 보세요.', { obj: s.bowl }); await P.askWrong();
+  }
+  good(200, { obj: s.bowl }); sfx.ding(); floatAt(s.bowl, '2조각 = 90g', 'ok'); P.fb('4조각은 180g, 2조각은 90g! 나머지 조리 과정은 똑같아요.', 'ok'); await wait(1.4);
 }
 
 /* ================================================== 3 · 콰삭킹 브래더 묻히기 */
@@ -2930,12 +2942,12 @@ async function step5() {
 /* 박스 안 자리: 아래 2개는 뼈가 가운데에서 겹치게, 위 2개는 그 위에 */
 const BOX_SLOT = [[-.27, .075, .0, jAim(0, .1), 0], [.27, .1, .03, jAim(1, Math.PI - .1), -.12], [-.22, .2, -.04, jAim(2, -.25), .05], [.24, .215, .03, jAim(3, Math.PI + .3), -.08]];
 async function step6() {
-  setLook({ dry: 1, batter: 1, bread: 1, fry: 1, oil: .2 }); const s = buildS6(); enter(6, '① <b>포장 용기</b>는?'); P.fb(''); const dots = P.dots(8);
+  setLook({ dry: 1, batter: 1, bread: 1, fry: 1, oil: .2 }); const s = buildS6(); enter(6, '① 4조각 <b>포장 용기</b>는?'); P.fb(''); const dots = P.dots(9);
   const pcs = fullSet(.84); [[-.2, .1, -.1, .9], [.15, .1, -.15, .6], [-.17, .14, .17, .6], [.17, .16, .14, .9]].forEach(([x, y, z, a], i) => { pcs[i].position.set(x, y, z); pcs[i].rotation.y = jAim(i, a); s.platePcs.add(pcs[i]); });
   await flyTo('s6', 6, 2.2); const lab = { xl: '특대박스 + 대트레이', big: '대박스 + 대트레이', mid: '중박스 + 중트레이' };
   for (; ;) {
     const id = await choosePin(s.order.map(k => ({ id: k, label: lab[k], icon: '📦', obj: s.conts[k].g, off: [0, .4, .1], cls: 'alt' })), { key: 's6box', quiz: true, ans: ['xl'], hint: ['위의 📖 매뉴얼 버튼으로 박스 크기를 다시 볼 수 있어요.', '정답: 📦 특대박스 + 대트레이'] });
-    if (id === 'xl') break; mistake(id === 'big' ? '트레이는 맞지만 박스가 달라요. 특대박스를 써요.' : '박스와 트레이가 모두 달라요. 특대박스 + 대트레이를 써요.', { obj: s.conts[id].g }); await wiggle(s.conts[id].g, .05);
+    if (id === 'xl') break; mistake(id === 'big' ? '대박스 + 대트레이는 2조각용이에요. 4조각은 특대박스를 써요.' : '박스와 트레이가 모두 달라요. 특대박스 + 대트레이를 써요.', { obj: s.conts[id].g }); await wiggle(s.conts[id].g, .05);
   }
   const C = s.conts.xl; good(300, { obj: C.g }); P.fb(''); sfx.whoosh();
   s.order.forEach(k => { if (k !== 'xl') { const g = s.conts[k].g, x0 = g.position.x; anim(.7, e => { g.position.x = x0 + Math.sign(x0 || 1) * 3.2 * e; g.position.y = CY - .9 * e; g.scale.setScalar(1 - .5 * e); }, ease.in).then(() => { g.visible = false; }); } });
@@ -2963,8 +2975,20 @@ async function step6() {
   P.phase('⑥ 🌶️ <b>스윗하바네로 소스 90g 1개</b> 함께 놓기');
   await need('sauce', () => [{ id: 'sauce', label: '스윗하바네로 소스 90g 1개', icon: '🌶️', obj: s.sauce, off: [0, .3, 0] }], {});
   P.fb(''); sfx.whoosh(); C.g.attach(s.sauce); await arcMove(s.sauce, new THREE.Vector3(.4, C.H + .016, .16), .5, .7); sfx.thud(); good(200, { obj: s.sauce }); dots.set(6); setFrac(.72); fx.sparkle(wpos(C.g).x, CY + .6, wpos(C.g).z, 20); await wait(.5);
+  // --- 2조각 주문: 달라지는 박스와 소스 (담는 모양은 받은 자료가 없어 빈 박스만 보여 준다)
+  P.phase('⑦ <b>2조각</b> 주문이면 <b>박스와 소스</b>는?'); let tries = 0;
+  for (; ;) {
+    const a = await P.ask([
+      { id: 'box', title: '2조각 포장 용기', opts: [['mid', '중박스', '중트레이'], ['big', '대박스', '대트레이'], ['xl', '특대박스', '대트레이']].map(([v, b, t]) => ({ v, t: '<span class="two-l">' + b + '<br>+ ' + t + '</span>' })) },
+      { id: 'sau', title: '2조각 소스', opts: [{ v: 40, t: '40g 1개' }, { v: 90, t: '90g 1개' }] }], '선택 확인', { key: 's6two', ans: { box: 'big', sau: 40 }, hint: ['매뉴얼을 다시 읽어 봐요 📖 “2조각은…”', '정답: 대박스 + 대트레이 · 소스 40g 1개 📦'] });
+    if (a.box === 'big' && a.sau === '40') { await P.askRight(); break; }
+    tries++; mistake(tries >= 2 ? '2조각은 대박스 + 대트레이에 담고 소스 40g 1개예요.' : (a.box !== 'big' && a.sau !== '40' ? '박스와 소스가 모두 2조각 기준과 달라요.' : a.box === 'xl' ? '특대박스는 4조각용이에요.' : a.box !== 'big' ? '박스와 트레이가 2조각 기준과 달라요.' : '소스 90g은 4조각용이에요.') + ' 다시 선택해 보세요.', { obj: C.g }); await P.askWrong();
+  }
+  { const B2 = s.conts.big, u2 = s.sauce2; B2.g.position.set(-1.3, CY, 0); B2.g.rotation.set(0, 0, 0); B2.g.visible = true; sfx.whoosh(); popIn(B2.g, 1, .45); u2.position.set(-.68, CY, .6); u2.visible = true; await popIn(u2, .8, .45); sfx.ding();
+    good(300, { obj: B2.g }); floatAt(B2.g, '2조각용', 'ok'); P.fb('2조각은 대박스 + 대트레이, 소스 40g 1개! 4조각은 특대박스와 90g이에요.', 'ok'); dots.set(7); setFrac(.77); await wait(3);
+    await anim(.35, k => { B2.g.scale.setScalar(Math.max(.01, 1 - k)); u2.scale.setScalar(Math.max(.01, .8 * (1 - k))); }); B2.g.visible = u2.visible = false; }
   // --- 라이더
-  P.phase('⑦ 🛵 <b>라이더 호출</b>'); P.fb('포장 완료! 이제 배달 라이더를 불러요.', 'ok'); setFrac(.8);
+  P.phase('⑧ 🛵 <b>라이더 호출</b>'); P.fb('포장 완료! 이제 배달 라이더를 불러요.', 'ok'); setFrac(.8);
   await choosePin([{ id: 'call', label: '라이더 호출', icon: '🛵', obj: C.g, off: [0, .6, 0] }], { key: 's6call', hint: ['정답: 🛵 라이더 호출을 눌러요!'] });
   P.fb(''); good(200, { obj: C.g }); sfx.bell(); toast('🛵 라이더 배정 중…', 'ok', 1800);
   const R = s.rider, rg = R.g, spin = d => { R.wF.rotation.z -= d / .17; R.wR.rotation.z -= d / .17; };
@@ -2974,15 +2998,15 @@ async function step6() {
   { const sw = s.g.localToWorld(new THREE.Vector3(4.5, .7, 1.78)); fx.sparkle(sw.x, sw.y, sw.z, 30, 0xfff1c9, 1.8, .12); fx.confetti(sw.x, sw.y, sw.z, 26); }
   sfx.rev(1.5, 60, 170); anim(.45, k => rg.scale.setScalar(Math.max(.01, k)), ease.back);
   { let px = 4.5; await anim(1.4, (k, r) => { const x = lerp(4.5, 1.95, k); spin(px - x); px = x; rg.position.x = x; rg.rotation.z = Math.sin(r * Math.PI) * -.02 - (r > .8 ? (r - .8) * .08 : 0); }, ease.out); }
-  sfx.horn(); rg.rotation.z = 0; dots.set(7);
-  P.phase('⑧ 🤝 <b>라이더에게 전달</b>');
+  sfx.horn(); rg.rotation.z = 0; dots.set(8);
+  P.phase('⑨ 🤝 <b>라이더에게 전달</b>');
   await choosePin([{ id: 'give', label: '라이더에게 전달', icon: '🤝', obj: C.g, off: [0, .6, 0] }], { key: 's6give', hint: ['정답: 🤝 라이더에게 전달을 눌러요!'] });
   P.fb(''); good(300, { obj: C.g });
   anim(.45, k => { R.armR.rotation.set(0, -1.1 * k, -.28 + .2 * k); }); anim(.4, k => { R.lid.rotation.z = 1.35 * k; }, ease.back);
   await wait(.35); sfx.whoosh(); const G = C.g; R.slot.attach(G); const b0 = G.position.clone(), bq = G.rotation.clone(), bs = G.scale.x;
   await anim(1.0, (k, r) => { G.position.set(lerp(b0.x, 0, k), lerp(b0.y, -.06, k) + Math.sin(r * Math.PI) * .45, lerp(b0.z, 0, k)); G.rotation.set(lerp(bq.x, 0, k), lerp(bq.y, 0, k), lerp(bq.z, 0, k)); G.scale.setScalar(lerp(bs, .38, k)); }, ease.io);
   sfx.thud(); anim(.4, k => { R.armR.rotation.set(0, -1.1 * (1 - k), -.08 - .2 * k); }); await anim(.4, k => { R.lid.rotation.z = 1.35 * (1 - k); }, ease.io); sfx.thud();
-  dots.set(8); good(300, { obj: rg }); setFrac(.97);
+  dots.set(9); good(300, { obj: rg }); setFrac(.97);
   const hp = R.head.getWorldPosition(new THREE.Vector3()), hs = worldToScreen(hp.clone().add(new THREE.Vector3(0, .35, 0))); floatText('배달 출발! 🛵', hs.x, hs.y, ''); fx.confetti(hp.x, hp.y + .2, hp.z, 70); fx.sparkle(hp.x, hp.y, hp.z, 24);
   P.fb('🛵 배달 출발! 따뜻한 콰삭토마호킹이 고객님께 가고 있어요.', 'ok'); sfx.horn(); await wait(1.0); sfx.rev(1.6, 80, 230);
   { let px = 1.95; await anim(1.7, k => { const x = lerp(1.95, -5.5, k); spin(px - x); px = x; rg.position.x = x; rg.rotation.z = Math.sin(Math.min(1, k * 4) * Math.PI) * .03; }, ease.in); }
