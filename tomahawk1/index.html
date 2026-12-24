@@ -2868,14 +2868,14 @@ async function step3() {
     }
   });
   // --- 차례대로 뒤집어서 한 번 더 덮기
-  const tsay = n => '④ <b>뒤집어서 한 번 더</b> 덮기 (' + n + '/4)'; P.phase(tsay(0)); dots.set(0);
+  const tsay = n => '④ <b>뒤집어서 한 번 더</b> 덮기 (' + n + '/4)'; P.phase(tsay(0)); P.fb(''); dots.set(0);
   await tapSeries({
     n: 4, label: '🔄 뒤집어 한 번 더 덮기', seq: true, gap: .1, key: 's3turn', hint: ['정답: 🔄 뒤집어 한 번 더 덮기를 한 번 누르면 장각 4개를 차례대로 뒤집어 브래더를 덮어요!'], pin: { id: 'turn', label: '차례대로 뒤집기', icon: '🔄', obj: B.g, off: [0, .3, 0] },
     onTap: async (k, n) => {
       const i = k - 1, p = pcs[i], y0 = p.position.y; await arcMove(h, hp(i, .3), .12, .4); await anim(.12, e => h.userData.grip(e * .8)); sfx.whoosh();
       await anim(.75, (e, r) => { const u = Math.sin(r * Math.PI); p.position.y = y0 + u * .22; p.rotation.x = Math.PI * (1 - e); h.position.y = CY + .3 + u * .2; }); h.userData.grip(0); sfx.thud(); const w = wpos(p); fx.powder(w.x, w.y + .08, w.z, 16, FLK);
-      await arcMove(h, hp(i, .44), .05, .2); sfx.pour(); await anim(.4, () => { const q = wpos(h); fx.powder(q.x + rnd(-.12, .12), q.y - .1, q.z + rnd(-.16, 0), 4, FLK); }, ease.lin); await arcMove(h, hp(i, .3), 0, .16);      // 뒤집은 면에도 덮는다
-      const hy = h.position.y; await anim(.5, (e, r) => { p.position.y = y0 + .012 - Math.abs(Math.sin(r * TAU)) * .014; h.position.y = hy - Math.abs(Math.sin(r * TAU)) * .05; p.userData.bread = lerp(.86, 1, r); }, ease.lin); fx.powder(w.x, w.y + .08, w.z, 10, FLK);
+      await arcMove(h, hp(i, .46), .05, .22); sfx.pour();      // 뒤집은 면에도 브래더를 덮는다(두드리지 않는다)
+      await anim(.6, (e, r) => { h.position.x += Math.sin(r * 24) * .008; const q = wpos(h); if (Math.random() < .9) fx.powder(q.x + rnd(-.12, .12), q.y - .1, q.z + rnd(-.16, 0), 4, FLK); p.position.y = y0 + .012 * r; p.userData.bread = lerp(.86, 1, r); }, ease.lin);
       dots.set(k); P.phase(tsay(k)); met.set(.6 + k / n * .4); award(60, { obj: p }); setFrac(.64 + .31 * k / n);
     }
   });
