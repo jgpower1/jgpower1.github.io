@@ -33,7 +33,9 @@
       "desc": "bhc 버거 4종 소스 계량 · 조립 · 랩핑",
       "tags": ["영업 DAY", "연습 모드", "100점 만점"],
       "record": { "type": "burger", "key": "bhc-burger-build-tycoon-v1" }
-    },
+    }
+  ],
+  "paused": [
     {
       "id": "qcs", "cat": "check", "title": "QCS점검", "ver": "1",
       "url": "https://bhc-qcs.github.io/", "img": "hub/img/qcs.jpg",

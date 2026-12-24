@@ -28,6 +28,11 @@
    - 같은 게임의 새 버전은 그 줄의 `url` · `ver` · `img`만 바꿔요(목록에는 최신 버전만).
    - `record.type`: `3d`(알싹킹 · 뿌링클 방식 `{pt, grade}`), `burger`(버거 방식 `{bestPt, unlocked}`), `qcs`(QCS점검: 받은 OK도장 수 — 지금 QCS점검은 따로 설치되는 앱이라 https://bhc-qcs.github.io/ 에 있어 기록은 안 보여요). 없으면 지워도 돼요.
 
+## 잠시 빼 둔 카드 되살리기
+
+`hub/games.json`의 `paused`에 있는 카드는 목록에 나오지 않아요. 카드 묶음을 `games`로 옮기면 종류 버튼까지 다시 나와요.
+- QCS점검: 2026-12-24부터 잠시 뺐어요(나중에 이 앱에 합칠 예정). 되살릴 때 `index.html` · `manifest.webmanifest`의 설명 문구에도 QCS점검을 다시 넣어요. 따로 쓰는 QCS점검 앱(https://bhc-qcs.github.io/)과 `qcs/` 이동 페이지는 그대로예요.
+
 ## 파일
 
 - `/index.html` 게임 목록 화면 · `/manifest.webmanifest` 앱 정보 · `/sw.js` 서비스 워커(허브 파일만 저장, 게임 요청은 건드리지 않음)
