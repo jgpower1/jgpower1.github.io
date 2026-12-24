@@ -23,7 +23,7 @@
     {
       "id": "tomahawk1", "cat": "chicken", "title": "콰삭토마호킹 마스터 키친", "ver": "1",
       "url": "tomahawk1/", "img": "hub/img/tomahawk1.jpg",
-      "desc": "껍질 찌르기 · 배터링 · 브래더 · 후라잉 · 포장까지 7단계",
+      "desc": "칼집 넣기 · 배터링 · 브래딩 · 후라잉 · 포장까지 7단계",
       "tags": ["3D 조리", "7단계", "100점 만점"],
       "record": { "type": "3d", "key": "bhc3d_toma_best" }
     },
