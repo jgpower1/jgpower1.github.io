@@ -1,0 +1,30 @@
+{
+ "id": "/keunmam-pick/",
+ "name": "큰맘을 PICK해줘!",
+ "short_name": "큰맘 PICK",
+ "description": "30초 만에 큰맘할매순대국 메뉴를 골라 주는 맛의 내비게이션",
+ "lang": "ko",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#f2eadc",
+ "theme_color": "#f2eadc",
+ "icons": [
+  {
+   "src": "icons/192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/mask.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
