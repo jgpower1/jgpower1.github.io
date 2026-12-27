@@ -8,8 +8,8 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/180.png">
 <script>addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bip=e})</script>
 <link rel="stylesheet" href="fonts/fonts.css">
-<style>:root{color-scheme:light;--bg:#fdf6e0;--hero:#fac600;--brown:#865d39;--dark:#3a1d0f;--ink:#3a1d0f;--card:#fbefcf;--soft:#fff3c4;--red:#d3281c;--dis:"Black Han Sans",Pretendard,sans-serif;--en:"Rubik Dirt","Black Han Sans",sans-serif}</style><link rel="stylesheet" href="pick.css"></head><body>
-<header class="top"><button id="back" type="button" hidden>처음으로</button><img id="brand" class="logo" src="img/logo.webp" alt="bhc CHICKEN"><div><button id="voice" type="button" aria-pressed="false">음성 안내</button><button id="big" type="button" aria-pressed="false">글자 크게</button></div></header>
+<style>:root{color-scheme:light;--bg:#fdf6e0;--hero:#fac600;--brown:#865d39;--dark:#3a1d0f;--ink:#3a1d0f;--card:#fbefcf;--soft:#fff3c4;--red:#d3281c;--dis:"Black Han Sans",Pretendard,sans-serif;--en:"Rubik Dirt","Black Han Sans",sans-serif}</style><link rel="stylesheet" href="pick.css"></head><body class="bhc">
+<header class="top"><button id="back" type="button" hidden>처음으로</button><img id="brand" class="logo" src="img/logo.webp" alt="bhc CHICKEN"><div><button id="bgm" type="button" aria-pressed="true" aria-label="배경음" title="배경음 켜기·끄기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l11-2v12"/><circle cx="6.5" cy="17" r="2.5"/><circle cx="17.5" cy="15" r="2.5"/><path class="x" d="M3 3l18 18"/></svg></button><button id="voice" type="button" aria-pressed="false">음성 안내</button><button id="big" type="button" aria-pressed="false">글자 크게</button></div></header>
 <main id="app" aria-live="polite"></main>
 <dialog id="dlg"><h3>홈 화면에 앱으로 두기</h3><ol id="howto"></ol><button class="btn go wide" id="dlgx">확인</button></dialog>
 <script src="data.js"></script><script src="pick.js"></script></body></html>

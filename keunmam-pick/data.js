@@ -4,6 +4,12 @@
 const one=w=>[['b','한 그릇','하나',w]],ml=(m,l)=>[['m','중','중 하나',m],['l','대','대 하나',l]];
 const PICK={
 title:'<span>큰맘을</span><span><i>PICK</i>해줘!</span>',subtitle:'큰맘 맛의 내비게이션',lead:['뭐 먹을지 고민되세요?','큰맘이 30초 만에 안내할게요.'],hello:'큰맘을 픽해줘! 안내 시작을 눌러 주세요.',
+home:()=>`<section class="kh">
+<div class="kl"><h1 tabindex="-1">큰맘을<br>PICK해줘!</h1><hr><p class="en">MENU NAVIGATION</p><p class="tx">뭐 먹을지 고민되세요?<br>큰맘이 30초 만에 안내할게요.</p>
+<button class="btn go" data-go="quiz">안내 시작</button><div class="two"><button class="btn ln" data-go="cup">맛 월드컵</button><button class="btn ln" data-go="menu">메뉴 한눈에</button></div></div>
+<div class="kc"><img src="img/logo_v.webp" alt="큰맘할매순대국"></div>
+<div class="kr"><div class="in"><p class="h">기분과 입맛만 고르면<br>오늘의 한 그릇까지</p><hr><p class="en">NAVIGATION</p></div><img class="bowl" src="img/tomato.webp" alt=""><img class="me" src="img/k_guide.webp" alt="길을 안내하는 큰맘할매순대국 캐릭터"></div></section>
+<button class="inst" id="inst" data-inst hidden><b>홈 화면에 앱으로 두기</b><span>설치</span></button>`,
 guide:{home:'k_guide',move:'k_guide_s',done:'k_head',round:1,alt:'길을 안내하는 큰맘할매순대국 캐릭터'},goal:'sundae',wide:1,site:null,
 luckTitle:'재미로 보는 오늘의 밥상 운세',note:'가격은 메뉴판 기준이며 매장과 배달앱에 따라 다를 수 있어요. 알레르기가 있으면 주문 전에 매장에 확인해 주세요. 메뉴 사진은 연출된 이미지입니다.',
 HEAT:['안 매운 편','살짝 얼큰','얼큰해요'],

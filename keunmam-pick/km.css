@@ -1,0 +1,54 @@
+/* 큰맘할매순대국 테마 (made by J.G): 홈페이지처럼 겨자색 사진 판과 회색 돌 판, 가운데 흰 동그라미 로고, 검은 네모 버튼 */
+body.km{background:var(--bg)}
+.km :is(.btn,.top button,.board,.sign,.duel button,.res,.row,.sub,.fb,.side,.seg button,.chips button,.inst,.inst span,.heat,.new,dialog,.route b,.route i,.hi){border-radius:0}
+.km .btn{background:#fff;color:var(--ink);border:1px solid #d8cfc3}
+.km .go,.km .hot{background:#000;color:#fff;border-color:#000}
+.km .top button{background:#fff;border:1px solid #ddd3c6;color:var(--ink)}.km .top button[aria-pressed=true]{background:#000;color:#fff;border-color:#000}
+body.km[data-v=home] #brand{display:none}
+.km h1,.km h2{letter-spacing:-.035em}
+
+/* 첫 화면 */
+.km main.v-home{max-width:none;padding:0}
+.kh{display:grid;position:relative}
+.kl{background:linear-gradient(rgba(146,88,1,.88),rgba(146,88,1,.88)),url(img/bg.webp) center/cover;color:#fff;padding:40px max(24px,6vw) 92px}
+.kl h1{font:900 clamp(2.7rem,12.5vw,4.6rem)/1.08 var(--dis)}
+.kh hr{border:0;height:2px;width:min(48%,200px);background:#fff;margin:22px 0 14px}
+.kh .en{font-weight:800;font-size:1.4rem;letter-spacing:-.01em;line-height:1.2}
+.kl .tx{font-size:1.12rem;line-height:1.65;margin:14px 0 24px;font-weight:400}
+.kl .go{min-height:3.7rem;font-size:1.35rem;padding:0 2.4rem;font-weight:800}
+.kl .two{display:flex;gap:8px;margin-top:10px;max-width:420px}.kl .two .btn{flex:1;padding:.7rem .4rem;font-size:1.05rem}
+.kl .ln{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.8)}
+.kc{position:relative;justify-self:center;margin:-64px 0;width:128px;height:128px;border-radius:50%;background:#fff;display:grid;place-items:center;z-index:3;box-shadow:0 8px 26px rgba(0,0,0,.18)}
+.kc img{width:76%}
+.kr{position:relative;overflow:hidden;min-height:560px;padding:84px max(24px,6vw) 0;color:#2a1d12;background:radial-gradient(120% 90% at 75% 15%,#eee9e3,#cdc3b8 70%,#bfb3a7)}
+.kr .h{font:900 clamp(1.6rem,7vw,2.4rem)/1.22 var(--dis);letter-spacing:-.035em}
+.kr hr{background:#e56900}
+.kr .bowl{position:absolute;right:-8%;bottom:-6%;width:min(66%,460px);filter:drop-shadow(0 18px 24px rgba(40,20,0,.25))}
+.kr .me{position:absolute;left:2%;bottom:0;height:min(51%,300px);width:auto;z-index:2}
+.km .inst{border:1px solid #d8cfc3;margin:16px auto 24px;width:calc(100% - 32px)}.km .inst span{background:#000;color:#fff}
+@media(min-width:820px){
+ .kh{grid-template-columns:1fr 1fr;min-height:max(620px,calc(100vh - 64px))}
+ .kl,.kr{padding:clamp(56px,8vh,110px) clamp(32px,5vw,90px)}
+ .kl{display:flex;flex-direction:column;justify-content:center;align-items:flex-start}.kl .two{width:100%}
+ .kr{text-align:right}.kr hr{margin-left:auto}
+ .kc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;width:clamp(160px,17vw,250px);height:clamp(160px,17vw,250px)}
+ .kr .bowl{width:min(62%,520px);right:auto;left:10%;bottom:-8%}.kr .me{height:min(54%,480px);left:auto;right:3%}}
+
+/* 길 안내·카드 */
+.km .route i{background:repeating-linear-gradient(90deg,#e56900 0 12px,transparent 12px 24px) 0 6px/100% 2px no-repeat,#2a2018}
+.km .route b{background:#e56900}
+.km .board{background:var(--brown)}.km .board p{color:#f5e4c6}
+.km .sign,.km .duel button,.km .row,.km .sub,.km .fb,.km .res{border:1px solid #e2d9cd}
+.km .sign small{color:#7a5a2a}.km .sign svg{stroke:#925801}
+.km .duel .ph,.km .arr,.km .row .ph{background:radial-gradient(120% 100% at 50% 25%,#f1ece6,#d6ccc1)}
+.km .duel::after{background:#000;font:900 1.25rem var(--dis)}
+.km .duel em{color:#7a5a2a}
+.km .arr{color:var(--ink)}.km .hi{background:#000}.km .hi img.r{background:#fff}
+.km .nm{background:var(--brown)}.km .nm h2{color:#fff;font-weight:900;letter-spacing:-.04em}
+.km .side{background:var(--soft);border:1px solid #e4dbcf}.km .side::before{border-radius:0}
+.km .side[aria-pressed=true]{background:var(--brown);color:#fff;border-color:var(--brown)}.km .side[aria-pressed=true]::before{background:#000}
+.km .seg button,.km .chips button{background:#fff;border:1px solid #d8cfc3}
+.km .seg [aria-pressed=true],.km .chips [aria-pressed=true]{background:#000;color:#fff;border-color:#000}
+.km .box+.box{border-top-color:#ece4d9}.km .heat.h0{background:#f1e9dd}
+.km .score{font-weight:900;letter-spacing:-.04em}
+.km .plain{border-color:#e2d9cd!important}
