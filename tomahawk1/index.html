@@ -1084,7 +1084,7 @@ const STEPS = [
   { nm: '브래딩', ico: '🍞', title: '콰삭킹 브래더 브래딩', guide: '밧드에 브래더를 넉넉히 담고, 집게로 장각을 겹치지 않게, 껍질 부분이 아래로 가도록 놓는다. 브래더를 위에 덮어 잘 부착되게 하고, 뒤집어 브래더를 한 번 더 덮어 골고루 브래딩한다.', why: '껍질 부분이 아래로 가도록 놓아야 브래더가 잘 붙고, 뒤집어 한 번 더 덮어야 빈 곳 없이 입혀집니다.', note: '브래딩이 오래 지체되면 브래더가 뭉쳐서 딱딱해질 수 있어요.', photos: [['t4_first', '껍질이 아래로 가게 놓기'], ['t4_cover', '브래더를 위에 덮기'], ['t4_bad', '안 좋은 예시: 튀김옷이 벗겨진 모습'], ['t4_turn', '뒤집어서 한 번 더 덮기']] },
   { nm: '후라잉', ico: '🍗', title: '후라잉 (163℃ / 12분)', guide: '장각의 넓적다리 부분을 가볍게 잡고, 껍질이 위로 향하도록 펼쳐 후라이어에 뭉치지 않도록 4개를 투입한다. 163℃에서 12분 조리한다.', why: '껍질이 위로 가게 펼쳐 넣고 163℃와 12분을 지켜야 매장마다 같은 품질이 나와요.', note: '투입할 때 브래더가 벗겨지지 않도록 주의해요.', photos: [['t5_in', '넓적다리 부분을 잡고 투입'], ['t5_fry', '후라잉']] },
   { nm: '기름떨이', ico: '⏱️', title: '기름떨이 (1분 30초)', guide: '치킨의 발목뼈 부분이 위쪽으로 향하도록 세워 1분 30초간 기름떨이를 진행한다.', why: '여분의 기름을 빼야 바삭한 식감이 오래 유지됩니다.', photos: [['t6_drain', '기름떨이']] },
-  { nm: '포장', ico: '📦', title: '포장 · 제공', guide: '친환경치킨박스(특대)와 친환경트레이(대)에 2단으로 2조각씩 반대 방향으로 엇갈리게 담는다. 안심스티커를 붙이고 스윗하바네로(90g) 1ea, 치킨무 1ea와 함께 제공한다. 2조각은 대박스와 대트레이에 담아 스윗하바네로(40g) 1ea, 치킨무와 함께 제공한다.', why: '정해진 박스와 담는 방법, 구성품을 지켜야 어느 매장에서나 같은 상품을 받을 수 있고, 안심스티커가 있어야 고객이 안심하고 받을 수 있어요.', note: '4조각: 특대박스 + 대트레이 · 소스 90g · 치킨무 / 2조각: 대박스 + 대트레이 · 소스 40g · 치킨무', photos: [['t7_pack', '반대 방향으로 엇갈리게 담기'], ['t7_give', '스윗하바네로 90g 1ea · 치킨무 1ea']] }
+  { nm: '포장', ico: '📦', title: '포장 · 제공', guide: '친환경치킨박스(특대)와 친환경트레이(대)에 2단으로 2조각씩 반대 방향으로 엇갈리게 담는다. 안심스티커를 붙이고 스윗하바네로(90g) 1ea, 치킨무 1ea와 함께 제공한다. 2조각은 대박스와 콤보트레이에 담아 스윗하바네로(40g) 1ea, 치킨무와 함께 제공한다.', why: '정해진 박스와 담는 방법, 구성품을 지켜야 어느 매장에서나 같은 상품을 받을 수 있고, 안심스티커가 있어야 고객이 안심하고 받을 수 있어요.', note: '4조각: 특대박스 + 대트레이 · 소스 90g · 치킨무 / 2조각: 대박스 + 콤보트레이 · 소스 40g · 치킨무', photos: [['t7_pack', '반대 방향으로 엇갈리게 담기'], ['t7_give', '스윗하바네로 90g 1ea · 치킨무 1ea']] }
 ];
 const GRADES = [
   { g: 'S', max: 1, name: '퍼펙트 셰프', msg: '표준 레시피를 거의 완벽하게 지켰어요. 매장 어디서든 같은 맛을 낼 수 있는 실력입니다!' },
@@ -1937,7 +1937,7 @@ function buildRider() {
 function buildS6() {
   const g = new THREE.Group(), s = { g };
   s.conts = { xl: buildContainer('xl'), big: buildContainer('big'), mid: buildContainer('mid') };
-  const names = { xl: ['특대박스', '대트레이'], big: ['대박스', '대트레이'], mid: ['중박스', '중트레이'] };
+  const names = { xl: ['특대박스', '대트레이'], big: ['대박스', '콤보트레이'], mid: ['중박스', '중트레이'] };
   Object.keys(s.conts).forEach(k => {
     const c = s.conts[k], tg = cvs(512, 128), tgc = tg.getContext('2d'); tgc.fillStyle = 'rgba(10,21,31,.9)'; rr(tgc, 4, 4, 504, 120, 24); tgc.fill(); tgc.strokeStyle = 'rgba(255,255,255,.5)'; tgc.lineWidth = 4; rr(tgc, 4, 4, 504, 120, 24); tgc.stroke();
     tgc.fillStyle = '#fff'; tgc.textAlign = 'center'; tgc.textBaseline = 'middle'; tgc.font = `800 36px ${FONT}`; tgc.fillText(names[k][0], 256, 44); tgc.fillStyle = '#ffc247'; tgc.fillText('+ ' + names[k][1], 256, 90);
@@ -2489,7 +2489,7 @@ const EASY = [
   '집게로 장각을 겹치지 않게, 껍질이 아래로 가게 놓아요. 브래더를 위에 덮고, 뒤집어서 한 번 더 덮어요.',
   '장각의 넓적다리 부분을 가볍게 잡고, 껍질이 위로 가게 펼쳐 넣어요. 그다음 온도와 시간을 골라요.',
   '튀긴 장각을 발목뼈가 위로 가게 세워서 1분 30초 동안 기름을 빼 줘요.',
-  '특대박스에 대트레이를 깔고 장각을 2조각씩 엇갈리게 2단으로 담아요. 안심스티커를 붙이고 소스, 치킨무와 함께 전달해요! 2조각 주문은 박스와 소스가 달라요.'
+  '특대박스에 대트레이를 깔고 장각을 2조각씩 엇갈리게 2단으로 담아요. 안심스티커를 붙이고 소스, 치킨무와 함께 전달해요! 2조각 주문은 박스와 트레이, 소스가 달라요.'
 ];
 let PRO = false;                                               // 실전 모드: 손가락 · 자동 힌트 없이 기억으로 조리한다
 /* 스테이션마다 꼭 기억할 기준 한 줄 — 매뉴얼(STEPS) 수치 그대로 */
@@ -2500,7 +2500,7 @@ const KEY = [
   '<b>껍질 아래 · 겹치지 않게</b> → 덮기 → <b>뒤집어 한 번 더 덮기</b>',
   '<b>넓적다리</b> 잡고 <b>껍질 위로</b> · <b>163℃ / 12분</b>',
   '<b>발목뼈가 위로</b> 세워 <b>1분 30초</b>',
-  '4조각: <b>특대박스 + 대트레이</b> · <b>2단 엇갈리게</b> · <b>스윗하바네로 90g + 치킨무</b><br>2조각: <b>대박스 + 대트레이</b> · <b>스윗하바네로 40g + 치킨무</b>'
+  '4조각: <b>특대박스 + 대트레이</b> · <b>2단 엇갈리게</b> · <b>스윗하바네로 90g + 치킨무</b><br>2조각: <b>대박스 + 콤보트레이</b> · <b>스윗하바네로 40g + 치킨무</b>'
 ];
 const PRAISE = [['좋아요!', '잘했어요!', '굿!', '그렇죠!'], ['콤보 이어가요! 🔥', '대단해요!', '감 잡았네요!'], ['완벽해요! 🔥🔥', '손이 엄청 빨라요!', '셰프 같아요!']];
 
@@ -2975,10 +2975,10 @@ const BOX_SLOT = [[-.27, .075, .0, jAim(0, .1), 0], [.27, .1, .03, jAim(1, Math.
 async function step6() {
   setLook({ dry: 1, batter: 1, bread: 1, fry: 1, oil: .2 }); const s = buildS6(); enter(6, '① 4조각 <b>포장 용기</b>는?'); P.fb(''); const dots = P.dots(10);
   const pcs = fullSet(.84); [[-.2, .1, -.1, .9], [.15, .1, -.15, .6], [-.17, .14, .17, .6], [.17, .16, .14, .9]].forEach(([x, y, z, a], i) => { pcs[i].position.set(x, y, z); pcs[i].rotation.y = jAim(i, a); s.platePcs.add(pcs[i]); });
-  await flyTo('s6', 6, 2.2); const lab = { xl: '특대박스 + 대트레이', big: '대박스 + 대트레이', mid: '중박스 + 중트레이' };
+  await flyTo('s6', 6, 2.2); const lab = { xl: '특대박스 + 대트레이', big: '대박스 + 콤보트레이', mid: '중박스 + 중트레이' };
   for (; ;) {
     const id = await choosePin(s.order.map(k => ({ id: k, label: lab[k], icon: '📦', obj: s.conts[k].g, off: [0, .4, .1], cls: 'alt' })), { key: 's6box', quiz: true, ans: ['xl'], hint: ['위의 📖 매뉴얼 버튼으로 박스 크기를 다시 볼 수 있어요.', '정답: 📦 특대박스 + 대트레이'] });
-    if (id === 'xl') break; mistake(id === 'big' ? '대박스 + 대트레이는 2조각용이에요. 4조각은 특대박스를 써요.' : '박스와 트레이가 모두 달라요. 특대박스 + 대트레이를 써요.', { obj: s.conts[id].g }); await wiggle(s.conts[id].g, .05);
+    if (id === 'xl') break; mistake(id === 'big' ? '대박스 + 콤보트레이는 2조각용이에요. 4조각은 특대박스 + 대트레이를 써요.' : '박스와 트레이가 모두 달라요. 특대박스 + 대트레이를 써요.', { obj: s.conts[id].g }); await wiggle(s.conts[id].g, .05);
   }
   const C = s.conts.xl; good(300, { obj: C.g }); P.fb(''); sfx.whoosh();
   s.order.forEach(k => { if (k !== 'xl') { const g = s.conts[k].g, x0 = g.position.x; anim(.7, e => { g.position.x = x0 + Math.sign(x0 || 1) * 3.2 * e; g.position.y = CY - .9 * e; g.scale.setScalar(1 - .5 * e); }, ease.in).then(() => { g.visible = false; }); } });
@@ -3027,13 +3027,13 @@ async function step6() {
       n++; mistake(n >= 2 ? '2조각 기준은 “' + answer + '”예요.' : (bad.length > 1 ? '소스와 치킨무가 모두 2조각 기준과 달라요.' : why(bad[0], a)) + ' 다시 선택해 보세요.', { obj: C.g }); await P.askWrong();
     }
   };
-  await askTwo('⑧ <b>2조각</b> 주문이면 <b>포장 용기</b>는?', [{ id: 'box', title: '2조각 포장 용기', opts: [['mid', '중박스', '중트레이'], ['big', '대박스', '대트레이'], ['xl', '특대박스', '대트레이']].map(([v, b, u]) => ({ v, t: '<span class="two-l">' + b + '<br>+ ' + u + '</span>' })) }],
-    's6two', { box: 'big' }, '대박스 + 대트레이', (k, a) => a.box === 'xl' ? '특대박스는 4조각용이에요.' : '박스와 트레이가 2조각 기준과 달라요.');
+  await askTwo('⑧ <b>2조각</b> 주문이면 <b>포장 용기</b>는?', [{ id: 'box', title: '2조각 포장 용기', opts: [['mid', '중박스', '중트레이'], ['big', '대박스', '콤보트레이'], ['xl', '특대박스', '대트레이']].map(([v, b, u]) => ({ v, t: '<span class="two-l">' + b + '<br>+ ' + u + '</span>' })) }],
+    's6two', { box: 'big' }, '대박스 + 콤보트레이', (k, a) => a.box === 'xl' ? '특대박스 + 대트레이는 4조각용이에요.' : '박스와 트레이가 2조각 기준과 달라요.');
   good(150, { obj: C.g });
   await askTwo('⑧ <b>2조각</b>은 무엇과 <b>함께 제공</b>할까요?', [{ id: 'sau', title: '스윗하바네로', opts: [{ v: 40, t: '40g 1개' }, { v: 90, t: '90g 1개' }] }, { id: 'mu', title: '치킨무', opts: [{ v: 'no', t: '제공 안 함' }, { v: 'yes', t: '함께 제공' }] }],
     's6two2', { sau: 40, mu: 'yes' }, '소스 40g 1개 · 치킨무 함께 제공', k => k === 'sau' ? '소스 90g은 4조각용이에요.' : '치킨무는 2조각에도 함께 제공해요.');
   { const B2 = s.conts.big, u2 = s.sauce2; B2.g.position.set(-1.3, CY, 0); B2.g.rotation.set(0, 0, 0); B2.g.visible = true; sfx.whoosh(); popIn(B2.g, 1, .45); u2.position.set(-.68, CY, .6); u2.visible = true; s.mu2.position.set(-.3, CY, .62); popIn(s.mu2, .8, .45); await popIn(u2, .8, .45); sfx.ding();
-    good(300, { obj: B2.g }); floatAt(B2.g, '2조각용', 'ok'); P.fb('2조각은 대박스 + 대트레이, 소스 40g, 치킨무! 4조각은 특대박스와 소스 90g이에요.', 'ok'); dots.set(8); setFrac(.77); await wait(3);
+    good(300, { obj: B2.g }); floatAt(B2.g, '2조각용', 'ok'); P.fb('2조각은 대박스 + 콤보트레이, 소스 40g, 치킨무! 4조각은 특대박스와 소스 90g이에요.', 'ok'); dots.set(8); setFrac(.77); await wait(3);
     await anim(.35, k => { B2.g.scale.setScalar(Math.max(.01, 1 - k)); [u2, s.mu2].forEach(o => o.scale.setScalar(Math.max(.01, .8 * (1 - k)))); }); B2.g.visible = u2.visible = s.mu2.visible = false; }
   // --- 라이더
   P.phase('⑨ 🛵 <b>라이더 호출</b>'); P.fb('포장 완료! 이제 배달 라이더를 불러요.', 'ok'); setFrac(.8);
